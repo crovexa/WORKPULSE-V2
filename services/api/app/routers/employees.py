@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import audit, current_user, tenant_org
-from ..models import Device, Employee, Organization, User
+from ..models import AgentEvent, ApplicationSession, BrowserEvent, Device, Employee, Organization, User
 from ..schemas import DeviceOut, EmployeeCreate, EmployeeOut
 
 router = APIRouter(prefix="/api", tags=["employees"])
@@ -50,3 +50,42 @@ def activity_summary(db: Session = Depends(get_db), user: User = Depends(current
     online = sum(1 for d in devices if d.status == "online")
     return {"organization_id": org, "devices": len(devices), "online": online,
             "employees": db.query(Employee).filter(Employee.organization_id == org).count()}
+
+
+@router.get("/activity/live")
+def activity_live(limit: int = 25, db: Session = Depends(get_db),
+                  user: User = Depends(current_user)):
+    """Real-time merged feed: latest app usage + browser + agent events.
+
+    Each item is normalized to {ts, device, type, app, detail}. Ordered newest
+    first. Powers the HR dashboard live wall (polled every few seconds).
+    """
+    org = tenant_org(user)
+    limit = max(1, min(int(limit), 100))
+    idmap = {d.device_id: d.identity for d in
+             db.query(Device).filter(Device.organization_id == org).all()}
+
+    items: list[dict] = []
+
+    for s in db.query(ApplicationSession).filter(
+            ApplicationSession.organization_id == org)\
+            .order_by(ApplicationSession.session_id.desc()).limit(limit).all():
+        items.append({"ts": str(s.day), "device": idmap.get(s.device_id, "?"),
+                      "type": "app", "app": s.app,
+                      "detail": f"{s.duration_secs}s"})
+
+    for b in db.query(BrowserEvent).filter(BrowserEvent.organization_id == org)\
+            .order_by(BrowserEvent.event_id.desc()).limit(limit).all():
+        items.append({"ts": b.ts.isoformat() if b.ts else "",
+                      "device": idmap.get(b.device_id, "?"),
+                      "type": b.kind, "app": "Browser",
+                      "detail": b.title or b.detail})
+
+    for e in db.query(AgentEvent).filter(AgentEvent.organization_id == org)\
+            .order_by(AgentEvent.event_id.desc()).limit(limit).all():
+        items.append({"ts": e.ts.isoformat() if e.ts else "",
+                      "device": idmap.get(e.device_id, "?"),
+                      "type": "event", "app": e.event_type, "detail": ""})
+
+    items.sort(key=lambda x: x["ts"], reverse=True)
+    return items[:limit]

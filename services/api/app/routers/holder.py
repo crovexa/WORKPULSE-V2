@@ -18,6 +18,7 @@ from ..models import (
     Subscription,
     User,
 )
+from ..cache import cached
 from ..schemas import AdminOut, OrgCreate, OrgOut, OrgStatusIn
 from ..security import hash_password
 
@@ -28,28 +29,58 @@ def _holder(user: User = Depends(require_roles("holder"))) -> User:
     return user
 
 
+@cached(ttl=6.0)
+def _dashboard_stats() -> dict:
+    """Global holder stats. Cached briefly so the dashboard loads instantly
+    instead of waiting on 8 separate TiDB round-trips every poll."""
+    from ..database import SessionLocal
+    db = SessionLocal()
+    try:
+        orgs = db.query(Organization).count()
+        admins = db.query(User).filter(User.role == "hr").count()
+        employees = db.query(Employee).count()
+        devices = db.query(Device).count()
+        online = db.query(Device).filter(Device.status == "online").count()
+        active_subs = db.query(Subscription).filter(Subscription.status == "active").count()
+        revenue = db.query(func.coalesce(func.sum(Payment.amount), 0.0))\
+            .filter(Payment.status == "paid").scalar() or 0.0
+        unhealthy = db.query(AgentHealth).filter(AgentHealth.status != "healthy").count()
+        return {
+            "organizations": orgs, "admins": admins, "employees": employees,
+            "devices": devices, "devices_online": online,
+            "active_subscriptions": active_subs, "revenue": revenue,
+            "agents_unhealthy": unhealthy,
+        }
+    finally:
+        db.close()
+
+
+@cached(ttl=6.0)
+def _orgs_list() -> list:
+    from ..database import SessionLocal
+    db = SessionLocal()
+    try:
+        rows = db.query(Organization).order_by(Organization.organization_id).all()
+        return [
+            {
+                "organization_id": o.organization_id, "name": o.name,
+                "status": o.status, "plan": o.plan, "seat_limit": o.seat_limit,
+                "created_at": o.created_at,
+            }
+            for o in rows
+        ]
+    finally:
+        db.close()
+
+
 @router.get("/dashboard")
 def dashboard(db: Session = Depends(get_db), _=Depends(_holder)):
-    orgs = db.query(Organization).count()
-    admins = db.query(User).filter(User.role == "hr").count()
-    employees = db.query(Employee).count()
-    devices = db.query(Device).count()
-    online = db.query(Device).filter(Device.status == "online").count()
-    active_subs = db.query(Subscription).filter(Subscription.status == "active").count()
-    revenue = db.query(func.coalesce(func.sum(Payment.amount), 0.0))\
-        .filter(Payment.status == "paid").scalar() or 0.0
-    unhealthy = db.query(AgentHealth).filter(AgentHealth.status != "healthy").count()
-    return {
-        "organizations": orgs, "admins": admins, "employees": employees,
-        "devices": devices, "devices_online": online,
-        "active_subscriptions": active_subs, "revenue": revenue,
-        "agents_unhealthy": unhealthy,
-    }
+    return _dashboard_stats()
 
 
 @router.get("/organizations", response_model=list[OrgOut])
 def list_orgs(db: Session = Depends(get_db), _=Depends(_holder)):
-    return db.query(Organization).order_by(Organization.organization_id).all()
+    return _orgs_list()
 
 
 @router.post("/organizations", response_model=OrgOut)
