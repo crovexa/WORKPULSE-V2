@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html><head> <title>College Event</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script> </head>
+
+<body class="bg-gray-100">
+    <!-- Header -->
+    <header class="bg-blue-700 text-white text-center p-8">  *padding*
+        <h1 class="text-4xl font-bold"> NIRMITHI 2026-27: College Cultural Fest </h1>
+        <p class="mt-2 hover:italic"> Sri Aurobindo College </p>    </header> *margin*
+  
+  <!-- Event Details -->
+    <section class="max-w-4xl mx-auto p-8">
+        <h2 class="text-3xl font-bold text-center">  Event Details  </h2>
+        <p class="text-center mt-4"> Join us for a day filled with cultural and technical events. </p>  
+
+ <!-- Event Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
+            <div class="bg-white hover:bg-red-100 p-5 rounded-lg shadow">
+                <h3 class="font-bold text-xl">Dance</h3> <p class="mt-2">10:00 AM</p> </div>
+            <div class="bg-white hover:bg-blue-100 p-5 rounded-lg shadow">
+		<h3 class="font-bold text-xl">Quiz</h3>  <p class="mt-2">11:30 AM</p> </div>
+            <div class="bg-white hover:bg-green-100 p-5 rounded-lg shadow">
+                <h3 class="font-bold text-xl">Coding</h3> <p class="mt-2">2:00 PM</p> </div> </div>
+      
+  <!-- Button -->
+        <div class="text-center mt-8"> <button class="bg-green-600 text-white px-6 py-3 rounded-lg *padding*
+                           hover:bg-green-800"> Register Now </button> </div> </section>
+    
+<!-- Footer -->
+    <footer class="bg-gray-800 text-white text-center p-5"> © 2026 Sri Aurobindo College </footer></body></html>

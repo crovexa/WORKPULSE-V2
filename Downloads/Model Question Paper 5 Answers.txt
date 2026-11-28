@@ -1,0 +1,288 @@
+Model Question Paper 5: Answers
+
+## Section A (2 marks each, answer any 8)
+
+**1. Naive Bayes Classifier** (Sec 1.6.2)
+It is a simple classification algorithm based on Bayes' Theorem. It assumes the features are independent of each other, i.e., the presence of one feature does not affect another. It picks the class with the highest posterior probability. Example: spam filtering.
+
+**2. Ensemble Learning** (Sec 1.10)
+It is a technique that combines the predictions of multiple machine learning models to get a more accurate and reliable result than a single model.
+
+**3. Cross-Validation** (Sec 1.11.7)
+It is a technique to evaluate how well a model performs on different subsets of the data. In K-Fold Cross-Validation the data is split into K folds. The model is trained K times, using one fold for validation and the rest for training each time.
+
+**4. Agglomerative Clustering** (Sec 2.3.7)
+It is a bottom-up hierarchical clustering method. Each data point starts as its own cluster, and the two closest clusters are repeatedly merged until one cluster remains. The result is shown as a dendrogram.
+
+**5. Outlier** (Sec 2.8)
+An outlier (anomaly) is a data point that differs significantly from the normal observations in a dataset. Example: a sudden ₹2,00,000 transaction in an account that usually has small transactions.
+
+**6. Linear Perceptron** (Sec 3.3)
+It is a simple artificial neuron used for binary classification. It calculates the weighted sum of its inputs plus a bias and applies a step function to give output 0 or 1. It is a linear classifier, so it separates classes with a straight line or hyperplane.
+
+**7. Error Minimization** (Sec 3.7.1)
+It is the process of reducing a neural network's loss by repeatedly adjusting its weights and biases during training to improve prediction accuracy.
+
+**8. Backpropagation** (Sec 3.7.6)
+It is an algorithm that calculates the gradients of the loss function by working backward from the output layer to the earlier layers. These gradients are used to update the weights and biases.
+
+**9. Global Minimum** (Sec 4.2.7)
+It is the point where the loss has the lowest possible value over the entire loss function.
+
+**10. Few-Shot Prompting** (Sec 4.6.2)
+It is a prompt engineering technique in which a small number of examples are given in the prompt to show the model the task. Example: giving 3 labelled sentences (Positive/Negative/Neutral) before asking the model to classify a new one.
+
+---
+
+## Section B (6 marks each, answer any 4)
+
+### 11. Working of Logistic Regression for classification (Sec 1.4.4)
+
+- Logistic Regression is actually a **classification algorithm**. It predicts the **probability** that an observation belongs to a certain class.
+- It uses a **logistic function** to map the output to a value between **0 and 1**, so it suits binary classification.
+- **Example:** to predict whether an email is spam, it models the probability of spam from features such as keywords, email length and sender information.
+- **Decision rule:** if the predicted probability is above a threshold (e.g., 0.5), the item goes to class 1. Otherwise it goes to class 0.
+- **Example:** a student who studied 5 hours gets a pass probability of 0.8. That is above 0.5, so the student is classified as "Pass".
+- For more than two classes, **multinomial logistic regression** predicts a probability for each class. The class with the highest probability is chosen (e.g., apple, orange, banana).
+
+### 12. Purpose of Classification and Regression Evaluation Metrics (Sec 1.11)
+
+**Purpose of evaluation metrics:** They are mathematical measures that compare the actual output with the predicted output. They are used to:
+- measure the prediction accuracy of the model and identify its errors,
+- compare different algorithms,
+- identify overfitting and underfitting,
+- check performance on unseen data and select a suitable model.
+
+| | Classification metrics | Regression metrics |
+|---|---|---|
+| Used for | Models that predict classes | Models that predict continuous numbers |
+| Metrics | Accuracy, Precision, Recall, F1 Score, ROC-AUC (using a Confusion Matrix) | MAE, MSE, RMSE, R², MAPE |
+| Compares | Predicted vs actual class labels | Predicted vs actual numerical values |
+| Examples | Spam detection, fraud detection | House price, sales forecasting |
+
+Key formulas for classification:
+- Accuracy = (TP+TN) / (TP+FP+TN+FN)
+- Precision = TP / (TP+FP)
+- Recall = TP / (TP+FN)
+- F1 = 2 × (Precision × Recall) / (Precision + Recall)
+
+### 13. Advantages and applications of Hierarchical Clustering (Sec 2.3.7)
+
+**Advantages**
+- The number of clusters need not be specified in advance.
+- The dendrogram gives a clear visual picture of how clusters are related.
+- It supports different distance measures and linkage methods.
+- It shows clusters at different levels of similarity.
+- It is useful for understanding the natural structure of small and medium datasets.
+
+**Applications**
+- **Customer segmentation:** groups customers by buying behaviour, preferences and demographics.
+- **Document clustering:** organizes similar documents into categories by content.
+- **Biology and genetics:** groups genes, proteins and species by similarity.
+- **Healthcare:** groups patients by symptoms and medical history.
+- **Image analysis:** groups image regions for segmentation.
+
+### 14. Characteristics and working of the Perceptron (Linear) Model (Sec 3.3)
+
+**Characteristics**
+1. It accepts numerical inputs.
+2. Each input has an adjustable weight.
+3. A bias shifts the decision boundary.
+4. It calculates the weighted sum of the inputs plus the bias.
+5. It uses a step (threshold) activation function to give a binary output.
+6. It learns by adjusting weights and bias during training.
+7. It can correctly separate only **linearly separable** data.
+
+**Working**
+1. Receive the inputs (x₁, x₂, … xₙ).
+2. Multiply each input by its weight.
+3. Add the weighted values and the bias.
+4. Apply the step activation function.
+5. Produce a binary output (0 or 1).
+6. During training, compare the output with the actual output.
+7. If the prediction is wrong, update the weights and bias using the perceptron learning rule.
+8. Repeat until the examples are classified correctly or the training limit is reached.
+
+The decision boundary is w₁x₁ + w₂x₂ + b = 0. The output is 1 if the sum is ≥ 0 and 0 if it is < 0.
+
+### 15. Limitations of SLP in handling non-linear problems (Sec 4.2.8)
+
+A Single-Layer Perceptron gives only a **linear decision boundary**, because it uses a weighted sum and a step function. Its limitations are:
+- It cannot learn complex non-linear relationships with a single computational layer.
+- It cannot solve non-linearly separable problems such as **XOR**.
+- A single straight boundary cannot represent complex patterns.
+- The perceptron learning rule is not guaranteed to converge when the data is not linearly separable.
+
+**XOR problem:** XOR gives 1 when the inputs differ and 0 when they are the same. (0,0) and (1,1) are Class 0, and (0,1) and (1,0) are Class 1. No single straight line can separate them. For an SLP to solve XOR, it would need:
+- b < 0, w₁ + b ≥ 0 and w₂ + b ≥ 0. Adding the last two gives w₁ + w₂ + b > 0.
+- But for input (1,1) it needs w₁ + w₂ + b < 0.
+
+These conditions contradict each other, so no weights can solve XOR. A **Multilayer Perceptron** with hidden layers and non-linear activation overcomes this.
+
+### 16. Working of Large Language Models (Sec 4.4.2)
+
+An LLM is an AI model trained on large amounts of text. It works by predicting a sequence of tokens, and many LLMs use a **Transformer** network.
+
+1. **Input prompt:** the model receives a question, instruction or text.
+2. **Tokenization:** the text is divided into tokens (a word, part of a word or punctuation).
+3. **Numerical representation:** tokens are converted into number vectors called **embeddings**.
+4. **Contextual processing:** the Transformer layers process the tokens. Attention mechanisms capture the relationships between tokens.
+5. **Token prediction:** the model calculates probabilities for the next token.
+6. **Response generation:** tokens are generated one after another and converted into readable text.
+
+Example: the prompt "Explain machine learning in two simple sentences" gives a two-sentence answer. Applications include question answering, content generation, summarization, translation and code generation.
+
+---
+
+## Section C (8 marks each, answer any 5)
+
+### 17. (a) Stacking in Ensemble Learning (4 marks) (Sec 1.10.2)
+
+Stacking combines the predictions of multiple models using another model called a **meta-model**. Unlike bagging and boosting, it can combine **different types** of algorithms, such as Decision Tree, SVM and Logistic Regression. The individual models are **base models**.
+
+**Working**
+1. Select two or more base algorithms.
+2. Train each base model on the training data.
+3. Base models generate predictions (usually through cross-validation).
+4. Use these predictions to train the meta-model.
+5. The meta-model combines them to give the final prediction.
+
+**Example:** a Decision Tree, Logistic Regression and SVM predict loan approval (Approved, Approved, Rejected). A meta-model learns how to combine them and gives the final decision.
+
+**Advantages:** it combines the strengths of different algorithms, can improve accuracy and supports complex problems.
+
+### 17. (b) Overfitting and Underfitting (4 marks) (Sec 1.11.8)
+
+| | Overfitting | Underfitting |
+|---|---|---|
+| Meaning | Model learns training data too closely, including noise | Model is too simple to learn the important patterns |
+| Performance | Good on training data, poor on new data | Poor on both training and test data |
+| Example | 99% training vs 70% testing accuracy | 65% training vs 63% testing accuracy |
+| Remedies | More data, regularization, simpler model, cross-validation, bagging, early stopping | A more flexible algorithm, more model complexity |
+
+### 18. (a) Agglomerative vs Divisive Clustering (4 marks) (Sec 2.3.7)
+
+| Agglomerative | Divisive |
+|---|---|
+| Bottom-up approach | Top-down approach |
+| Starts with individual data points | Starts with all points in one cluster |
+| Repeatedly merges the closest clusters | Repeatedly divides clusters into smaller groups |
+| Number of clusters decreases | Number of clusters increases |
+| Ends when all points form a single cluster | Ends when each point is separate, or a stopping condition is met |
+
+### 18. (b) Evaluation of Unsupervised Learning Models (4 marks) (Sec 2.9)
+
+Unsupervised data has no labels, so accuracy, precision and recall cannot be used directly. Models are evaluated by the **quality of the patterns** they find. This includes the similarity of points within clusters, the separation between clusters and the information retained.
+
+| Technique | Evaluation methods |
+|---|---|
+| Clustering | **Silhouette Score** (−1 to +1, higher is better), **Davies-Bouldin Index** (lower is better), **Calinski-Harabasz Index** (higher is better) |
+| Dimensionality reduction | **Explained Variance Ratio**, **Reconstruction Error** |
+| Association rule mining | **Support, Confidence, Lift** |
+| Anomaly detection | Anomaly scores, statistical thresholds (e.g., Z-score above 3) |
+
+When labels are available separately, you can also use the Adjusted Rand Index for clustering and precision, recall and F1 for anomaly detection.
+
+### 19. (a) Binary Cross-Entropy Loss (4 marks) (Sec 3.6.6)
+
+BCE is a **classification loss function** for two-class problems. The actual output is 0 or 1, and the predicted probability usually comes from a **Sigmoid** function. It measures the difference between the actual class and the predicted probability.
+
+**Formula:** BCE = −[ y·ln(p) + (1−y)·ln(1−p) ]
+- If y = 1, BCE = −ln(p).
+- If y = 0, BCE = −ln(1−p).
+
+**Example:** fraud transaction (y = 1) with predicted p = 0.8 gives BCE = −ln(0.8) = **0.2231**, which is a low loss. If p = 0.2, BCE = **1.6094**, a high loss, so a confident wrong prediction is punished heavily.
+
+**Advantages:** it suits binary classification, measures the quality of probabilities and works well with Sigmoid.
+**Disadvantages:** it is only for binary targets and needs logarithm calculations.
+
+### 19. (b) Error Minimization in ANN (4 marks) (Sec 3.7)
+
+**Meaning:** reducing the loss by repeatedly adjusting weights and biases during training. It is done by an optimization algorithm such as **Gradient Descent**.
+
+**Gradient Descent update rule:**
+- w_new = w_old − η (∂L/∂w)
+- b_new = b_old − η (∂L/∂b)
+
+Here η is the learning rate. The negative sign means we move opposite to the gradient.
+
+**Steps**
+1. Initialize weights and biases.
+2. Provide training data.
+3. Forward propagation to get predicted outputs.
+4. Calculate the loss using a loss function.
+5. Backpropagation to calculate the gradients.
+6. Update the weights and biases.
+7. Repeat until the stopping condition is met (fixed epochs, satisfactory loss or very small improvement).
+
+**Example:** with w = 1, b = 0, x = 2, y = 4 and η = 0.1, one update changes w to 1.4 and b to 0.2. The loss falls from 2 to 0.5.
+
+### 20. Random Forests and their advantages (Sec 1.8)
+
+Random Forest is a supervised ensemble algorithm that combines **multiple Decision Trees**. For classification the final answer comes from **majority voting**. For regression it is the **average** of the tree predictions.
+
+**Working**
+1. **Construct multiple trees** using different samples of the training data.
+2. **Random feature selection:** at each split only a random subset of features is considered, which gives diversity.
+3. **Individual predictions:** each tree predicts independently.
+4. **Combine predictions** by majority vote (classification) or average (regression).
+5. **Improved generalization:** individual errors are reduced, so the model is more stable.
+
+**Advantages**
+- Strong predictive performance for classification and regression.
+- Lower risk of overfitting than a single decision tree.
+- Captures non-linear relationships and feature interactions.
+- Generally needs no feature normalization.
+- Can estimate feature importance.
+- Works well with many features and observations.
+
+(Limitations in the book: it needs more computation and memory, and it is harder to interpret than one tree.)
+
+### 21. Isolation Forest and One-Class SVM for Anomaly Detection (Sec 2.8.4)
+
+**Isolation Forest**
+- It is an unsupervised method that repeatedly splits the data using **random features and random split values**.
+- Anomalies are different, so they get isolated in **fewer splits**, giving a shorter average path length.
+- **Working:** take random samples, randomly pick a feature and split value, build isolation trees, calculate the average path length, assign anomaly scores and flag the high scores.
+- **Example:** in the values ₹1,000, 1,200, 1,500, 1,800, 2,000 and 90,000, the value ₹90,000 is isolated quickly.
+
+**One-Class SVM**
+- It learns a **decision boundary around normal data**. Points outside the boundary are potential anomalies.
+- It is trained mainly on normal data and uses a kernel such as RBF.
+- **Working:** collect mostly normal data, choose a kernel and parameters, train the model to learn the boundary, then classify new points as inside (normal) or outside (anomaly).
+- **Example:** it learns normal network traffic and flags unusual traffic.
+
+| Isolation Forest | One-Class SVM |
+|---|---|
+| Random splits to isolate points | Learns a boundary around normal data |
+| Ensemble of isolation trees | SVM with a kernel |
+| Efficient on large datasets | Can be costly on large datasets |
+| Little feature scaling needed | Sensitive to feature scaling |
+
+### 22. Compare Single-Layer Perceptron and Multilayer Perceptron (Sec 4.3)
+
+| Parameter | SLP | MLP |
+|---|---|---|
+| Architecture | One computational layer | Multiple computational layers |
+| Hidden layers | Absent | One or more |
+| Relationships learned | Linear only | Linear and non-linear |
+| XOR problem | Cannot solve | Can solve with suitable hidden neurons |
+| Training | Perceptron Learning Rule | Backpropagation with an optimizer |
+| Complexity | Relatively low | Higher |
+| Classification | Linearly separable problems | More complex problems |
+| Estimation | Only simple linear estimation | Complex numerical relationships |
+
+### 23. Local and Global Minima and difficulties caused by Local Minima (Sec 4.2.7)
+
+- **Local Minimum:** a point where the loss is lower than at nearby points, but not necessarily the lowest overall.
+- **Global Minimum:** the point where the loss is the lowest possible over the entire loss function.
+
+**Difficulties caused by local minima**
+- Gradient Descent may get stuck at a local minimum and stop improving, even though a better solution exists elsewhere.
+- At a smooth local minimum the gradient is zero, so ordinary Gradient Descent gives no update.
+- Results depend on the **initial weights**, since different starting points can lead to different minima.
+- A **very low learning rate** makes progress slow.
+- It mainly affects **non-convex** loss functions, such as those in MLPs and deeper networks. For a convex loss, every local minimum is also the global minimum.
+
+**Helpful methods:** random weight initialization, momentum, Stochastic Gradient Descent and a suitable learning rate. These do not guarantee reaching the global minimum.
+

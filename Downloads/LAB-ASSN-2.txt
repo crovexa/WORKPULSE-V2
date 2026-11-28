@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Responsive Layout</title>
+
+    <style>
+
+        /* Box Model */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial;
+        }
+
+        /* CSS Grid */
+        .container {
+            display: grid;
+
+            grid-template-columns: 200px 1fr;
+
+            grid-template-rows: 70px 1fr 50px;
+
+            grid-template-areas:
+                "header header"
+                "sidebar content"
+                "footer footer";
+
+            min-height: 100vh;
+        }
+
+        /* Header */
+        header {
+            grid-area: header;
+            background-color: navy;
+            color: white;
+
+            /* Flexbox */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Sidebar */
+        aside {
+            grid-area: sidebar;
+            background-color: lightgray;
+            padding: 20px;
+        }
+
+        aside a {
+            display: block;
+            padding: 10px;
+            text-decoration: none;
+        }
+
+        /* Content */
+        main {
+            grid-area: content;
+            padding: 20px;
+        }
+
+        /* Flexbox for cards */
+        .cards {
+            display: flex;
+            gap: 15px;
+        }
+
+        .card {
+            background-color: lightblue;
+            padding: 20px;
+            flex: 1;
+            text-align: center;
+        }
+
+        /* Footer */
+        footer {
+            grid-area: footer;
+            background-color: navy;
+            color: white;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+
+            .container {
+                grid-template-columns: 1fr;
+
+                grid-template-areas:
+                    "header"
+                    "sidebar"
+                    "content"
+                    "footer";
+            }
+
+            .cards {
+                flex-direction: column;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header>
+	<h2>SRI AUROBINDO COLLEGE, DEPARTMENT OF BCA</h2>
+
+    </header>
+
+    <aside>
+        <h3>Menu</h3>
+
+        <a href="#">Home</a>
+        <a href="#">Courses</a>
+        <a href="#">Students</a>
+        <a href="#">Contact</a>
+    </aside>
+
+    <main>
+
+        <h3>Welcome</h3>
+<p style="text-align: centre;"><h4>Vision: To develop Sri Aurobindo College as an excellent quality based institution 
+to empower the youth with education that hones Competence, Confidence and Conduct.</p></h4>
+
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>HTML</h3>
+<p style="text-align: justify;">HTML (HyperText Markup Language) is the standard 
+markup language used to create and structure web pages. 
+It tells the web browser how different elements such 
+as headings, paragraphs, images, links, tables, forms, 
+and videos should be displayed.
+
+<ul style="text-align: left;">
+<li>HTML stands for HyperText Markup Language.</li>
+<li>It is a markup language, not a programming language.</li>
+<li>HTML files normally have the extension .html or .htm.</li>
+<li>HTML works with CSS for styling and JavaScript for interactivity.</li></ul></p>
+</div>
+
+<div class="card">
+<h3>CSS</h3>
+<p style="text-align: justify;">CSS (Cascading Style Sheets) is a stylesheet 
+language used to design and style HTML web pages. While HTML provides the 
+structure of a webpage, CSS controls how the webpage looks and appears.
+
+<ul style="text-align: left;">
+<li>CSS stands for Cascading Style Sheets.</li>
+<li>CSS can control the appearance of multiple HTML elements at the same time.</li>
+<li>CSS helps create responsive web pages that work on different screen sizes.</li></ul></p></p>
+</div>
+
+<div class="card">
+<h3>JavaScript</h3>
+<p><p style="text-align: justify;">JavaScript (JS) is a programming language used 
+to make web pages interactive and dynamic. While HTML creates the structure 
+and CSS provides the design, JavaScript adds behaviour and functionality to a webpage.
+
+<ul style="text-align: left;">
+<li>JavaScript is a popular programming language used mainly for web development.</li>
+<li>It can respond to user actions such as clicks, typing, mouse movements, and form submission.</li>
+<li>avaScript can run directly in web browsers such as Chrome, Edge, Firefox, and Safari.</li></ul></p></p>
+</div></div>
+</main>
+<footer> <p>© 2026 BCA Department</p> </footer>
+</div></body></html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Simple Product Page</title>
+  <style>
+    	/* ---------- MOBILE FIRST (default styles) ---------- */
+    	* {margin: 0; 	padding: 0; box-sizing: border-box;}
+
+    		body {
+      		font-family: Arial, sans-serif;
+      		background: #f0f0f0;
+      		padding: 20px;
+      		text-align: center;}
+
+    	.card {
+      	background: white;
+      	border-radius: 12px;
+      	padding: 20px;
+      	max-width: 500px;
+      	margin: 0 auto;
+      	box-shadow: 0 4px 10px rgba(0,0,0,0.1);	}
+
+    		/* Image area */
+    		.product-img {
+      		background: #dbeafe;
+      		border-radius: 10px;
+      		padding: 30px;
+      		font-size: 60px;
+      		margin-bottom: 20px;}
+
+    	/* Title */
+    	h1 {font-size: 24px; margin-bottom: 10px; color: #1e293b;}
+	/* Description */
+	p {font-size: 14px; color: #555;margin-bottom: 20px;}
+
+    	/* Price */
+    	.price {font-size: 26px; font-weight: bold; color: #0f172a;margin-bottom: 15px;}
+
+    		/* Button */
+    		button {background: #0f172a; color: white; border: none;
+      		padding: 12px 30px; font-size: 16px; border-radius: 30px;
+      		cursor: pointer; width: 100%;}
+
+    	button:hover {background: #334155;}
+
+    	/* Extra info - hidden on mobile */
+    	.extra {display: none;}
+
+    		/* ---------- TABLET (600px and up) ---------- */
+    		@media (min-width: 600px) {
+      		.card {display: flex; align-items: center; text-align: left;
+        	max-width: 700px; padding: 30px; gap: 30px;}
+
+      	.product-img {flex: 1; margin-bottom: 0; padding: 50px 20px;}
+	.info {flex: 1;} h1 {font-size: 30px;}	p {font-size: 16px;} 
+	.price {font-size: 32px;}
+
+      button {width: auto;padding: 14px 40px;}
+
+      /* Show extra info on tablet and up */
+      .extra {display: block;margin-top: 15px;font-size: 14px;color: #16a34a;}}
+
+    /* ---------- DESKTOP (1000px and up) ---------- */
+    @media (min-width: 1000px) {body {padding: 50px;}
+      .card {max-width: 8000px;padding: 50px;gap: 60px; align-items: center;}
+      .product-img {font-size: 100px;padding: 80px 40px;}
+      h1 {font-size: 42px;}
+      p {font-size: 18px;}
+      .price {font-size: 40px;}
+      button {font-size: 18px;padding: 16px 50px;}
+      .extra {font-size: 16px;}}
+  </style></head>
+<body>
+<div class="card">
+<!-- Product Image (emoji used as simple image) -->
+    <div class="product-img"><img src="laptop.jpg" alt="College Building"  width="350" height="250"></div>
+
+<!-- Product Info -->
+    <div class="info">
+	<h1>HP Envy x360 2-in-1 (AMD, 2023)</h1>
+      <p>CPU: AMD Ryzen 7 7730UGPU: AMD integrated Radeon GraphicsRAM: 16GBStorage: 1TBDisplay: 15.6-inch (1920 x 1080) 60Hz OLED touchSize: 14.1 x 9 x 0.7 inchesWeight: 4 pounds</p>
+      <div class="price">82,490/-</div>
+      <button>Add to Cart</button>
+      <div class="extra">✓ Free shipping & 30-day trial</div>
+    </div></div></body></html>

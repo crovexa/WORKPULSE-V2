@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PU Fest — Prelims Round</title>
+<style>
+  :root{
+    --bg: #0e0b1f;
+    --bg2: #171233;
+    --card: #1e1840;
+    --accent: #ffd447;
+    --accent2: #ff5d73;
+    --text: #f5f3ff;
+    --muted: #a79fd1;
+    --good: #4ade80;
+    --bad: #ff5d73;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,212,71,0.10), transparent 45%),
+      radial-gradient(circle at 85% 90%, rgba(255,93,115,0.12), transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display:flex;
+    justify-content:center;
+    padding:24px 16px 60px;
+  }
+  .wrap{ width:100%; max-width:640px; }
+
+  .topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--bg2);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:16px;
+    padding:14px 20px;
+    margin-bottom:22px;
+  }
+  .fest-name{ font-weight:800; letter-spacing:0.5px; font-size:15px; color:var(--muted); text-transform:uppercase; }
+  .timer{
+    font-variant-numeric: tabular-nums;
+    font-weight:800;
+    font-size:22px;
+    background: linear-gradient(135deg, var(--accent), #ffb347);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+  }
+  .timer::before{ content:"⏱ "; -webkit-text-fill-color: var(--accent); }
+
+  .progress-row{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-bottom:10px; font-size:13px; color:var(--muted); font-weight:600;
+  }
+  .progress-track{
+    height:8px; border-radius:6px; background:rgba(255,255,255,0.08); overflow:hidden; margin-bottom:26px;
+  }
+  .progress-fill{
+    height:100%; background:linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius:6px; transition:width .35s ease;
+  }
+
+  .card{
+    background:var(--card);
+    border:1px solid rgba(255,255,255,0.08);
+    border-radius:20px;
+    padding:28px 26px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+  }
+  .qnum{ color:var(--accent2); font-weight:800; font-size:13px; letter-spacing:1px; text-transform:uppercase; margin-bottom:10px;}
+  .qtext{ font-size:19px; font-weight:700; line-height:1.5; margin-bottom:22px; }
+
+  .options{ display:flex; flex-direction:column; gap:12px; }
+  .opt{
+    text-align:left;
+    background:rgba(255,255,255,0.04);
+    border:1.5px solid rgba(255,255,255,0.1);
+    color:var(--text);
+    padding:14px 16px;
+    border-radius:12px;
+    font-size:15.5px;
+    cursor:pointer;
+    transition: all .15s ease;
+  }
+  .opt:hover{ border-color: var(--accent); background:rgba(255,212,71,0.08); transform: translateY(-1px); }
+  .opt:disabled{ cursor:default; }
+  .opt.selected{ border-color: var(--accent); background:rgba(255,212,71,0.14); }
+  .opt.correct{ border-color: var(--good); background:rgba(74,222,128,0.14); }
+  .opt.wrong{ border-color: var(--bad); background:rgba(255,93,115,0.14); }
+
+  .next-row{ display:flex; justify-content:flex-end; margin-top:22px; }
+  .btn{
+    border:none; border-radius:12px; padding:13px 26px; font-size:15px; font-weight:800;
+    cursor:pointer; transition: transform .15s ease, opacity .15s ease;
+  }
+  .btn:disabled{ opacity:0.35; cursor:not-allowed; }
+  .btn-primary{ background: linear-gradient(135deg, var(--accent2), #ff8a5c); color:#1a0e12; }
+  .btn-primary:not(:disabled):hover{ transform: translateY(-2px); }
+  .btn-ghost{ background:transparent; border:1.5px solid rgba(255,255,255,0.2); color:var(--text); }
+
+  .done-screen{ text-align:center; padding:20px 10px; }
+  .done-emoji{ font-size:48px; margin-bottom:6px; }
+  .done-title{ font-size:22px; font-weight:800; margin-bottom:8px; }
+  .done-sub{ color:var(--muted); font-size:15px; margin-bottom:30px; line-height:1.6; }
+
+  .volunteer-only{ margin-top:6px; font-size:12px; color:var(--muted); }
+
+  .modal-backdrop{
+    position:fixed; inset:0; background:rgba(0,0,0,0.6);
+    display:flex; align-items:center; justify-content:center; padding:20px; z-index:10;
+  }
+  .modal{
+    background:var(--card); border:1px solid rgba(255,255,255,0.1); border-radius:18px;
+    padding:26px; width:100%; max-width:340px;
+  }
+  .modal h3{ margin:0 0 6px; font-size:17px; }
+  .modal p{ margin:0 0 16px; color:var(--muted); font-size:13.5px; }
+  .modal input{
+    width:100%; padding:12px 14px; border-radius:10px; border:1.5px solid rgba(255,255,255,0.15);
+    background:rgba(255,255,255,0.05); color:var(--text); font-size:15px; margin-bottom:8px;
+  }
+  .modal .error{ color:var(--bad); font-size:13px; min-height:18px; margin-bottom:8px; }
+  .modal-actions{ display:flex; gap:10px; justify-content:flex-end; margin-top:6px; }
+
+  .score-panel{ text-align:left; margin-top:16px; }
+  .score-row{ display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid rgba(255,255,255,0.08); font-size:15px; }
+  .score-row:last-child{ border-bottom:none; }
+  .score-row b{ color:var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="fest-name">Prelims Round</div>
+    <div class="timer" id="timer">00:00</div>
+  </div>
+
+  <div id="quizArea">
+    <div class="progress-row">
+      <span id="qcount">Question 1 of 20</span>
+      <span id="answeredCount">0 answered</span>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:5%"></div></div>
+
+    <div class="card" id="quizCard">
+      <!-- filled by JS -->
+    </div>
+  </div>
+
+  <div id="doneArea" style="display:none;">
+    <div class="card done-screen">
+      <div class="done-emoji">🎉</div>
+      <div class="done-title">You have completed your Prelims round!</div>
+      <div class="done-sub">Thank you for participating. Please wait for the volunteers<br>to announce qualifiers for the next round.</div>
+      <button class="btn btn-primary" id="viewScoreBtn">View Score</button>
+      <div class="volunteer-only">Volunteer access only</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Volunteer code modal -->
+<div class="modal-backdrop" id="modalBackdrop" style="display:none;">
+  <div class="modal">
+    <h3>Volunteer Access</h3>
+    <p>Enter the volunteer code to view this student's score.</p>
+    <input type="password" id="codeInput" placeholder="Enter code" autocomplete="off">
+    <div class="error" id="codeError"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="cancelModal">Cancel</button>
+      <button class="btn btn-primary" id="submitCode">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Score modal -->
+<div class="modal-backdrop" id="scoreBackdrop" style="display:none;">
+  <div class="modal" style="max-width:380px;">
+    <h3>Result</h3>
+    <p>Visible to volunteers only.</p>
+    <div class="score-panel">
+      <div class="score-row"><span>Score</span><b id="scoreVal"></b></div>
+      <div class="score-row"><span>Time taken</span><b id="timeVal"></b></div>
+      <div class="score-row"><span>Answered</span><b id="answeredVal"></b></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-primary" id="closeScore">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------------- QUESTION BANK ----------------
+   Replace these 20 sample questions with your fest's actual questions.
+   Format: { q: "...", options: [4 strings], correct: index (0-3) }
+--------------------------------------------------- */
+const QUESTIONS = [
+  { q:"Who is the current Secretary-General of the United Nations?", options:["Ban Ki-moon","António Guterres","Kofi Annan","Javier Pérez de Cuéllar"], correct:1 },
+  { q:"What does 'HTTP' stand for?", options:["HyperText Transfer Protocol","High Transfer Text Protocol","HyperText Transmission Process","Host Transfer Text Protocol"], correct:0 },
+  { q:"Which planet is known as the Red Planet?", options:["Venus","Jupiter","Mars","Saturn"], correct:2 },
+  { q:"Who wrote the Indian national anthem 'Jana Gana Mana'?", options:["Bankim Chandra Chatterjee","Rabindranath Tagore","Sarojini Naidu","Muhammad Iqbal"], correct:1 },
+  { q:"What is the chemical symbol for Gold?", options:["Go","Gd","Au","Ag"], correct:2 },
+  { q:"Which Indian state has the largest coastline?", options:["Tamil Nadu","Gujarat","Kerala","Andhra Pradesh"], correct:1 },
+  { q:"The 2026 Commonwealth Games were scheduled to be hosted by which country?", options:["Australia","Scotland (Glasgow)","England","Canada"], correct:1 },
+  { q:"Who is known as the father of the Indian Constitution?", options:["Mahatma Gandhi","B.R. Ambedkar","Jawaharlal Nehru","Sardar Patel"], correct:1 },
+  { q:"Which company developed the Android operating system?", options:["Apple","Microsoft","Google","IBM"], correct:2 },
+  { q:"What is the capital of Karnataka?", options:["Mysuru","Hubli","Bengaluru","Mangaluru"], correct:2 },
+  { q:"Which gas do plants primarily absorb for photosynthesis?", options:["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"], correct:2 },
+  { q:"The Ballon d'Or is awarded in which sport?", options:["Cricket","Football","Tennis","Basketball"], correct:1 },
+  { q:"Who painted the Mona Lisa?", options:["Vincent van Gogh","Pablo Picasso","Leonardo da Vinci","Michelangelo"], correct:2 },
+  { q:"Which is the largest ocean on Earth?", options:["Atlantic","Indian","Arctic","Pacific"], correct:3 },
+  { q:"ISRO's Chandrayaan-3 mission successfully landed near which lunar region?", options:["North Pole","South Pole","Equator","Sea of Tranquility"], correct:1 },
+  { q:"Which programming language is primarily used for iOS app development?", options:["Kotlin","Swift","Java","Dart"], correct:1 },
+  { q:"Who was the first Indian woman to go to space?", options:["Sunita Williams","Kalpana Chawla","Ravish Malhotra","Rakesh Sharma"], correct:1 },
+  { q:"What does 'RAM' stand for in computing?", options:["Random Access Memory","Read Access Memory","Rapid Access Module","Run Access Memory"], correct:0 },
+  { q:"Which river is known as the Ganga of the South?", options:["Krishna","Godavari","Kaveri","Tungabhadra"], correct:2 },
+  { q:"The 2026 FIFA World Cup is being hosted by which countries?", options:["Qatar","USA, Canada & Mexico","Brazil","Germany"], correct:1 }
+];
+
+/* ---------------- CONFIG ---------------- */
+const VOLUNTEER_CODE = "Comit2026IT";
+
+/* ---------------- STATE (persisted so a refresh can't change answers) ---------------- */
+const STORAGE_KEY = 'puFestPrelimsState_v1';
+
+let current = 0;
+let answers = new Array(QUESTIONS.length).fill(null); // stores selected index or null, once set it is final
+let startTime = null;
+let endTime = null;
+let timerInterval = null;
+let finished = false;
+
+/* ---------------- ELEMENTS ---------------- */
+const quizCard = document.getElementById('quizCard');
+const qcountEl = document.getElementById('qcount');
+const answeredCountEl = document.getElementById('answeredCount');
+const progressFill = document.getElementById('progressFill');
+const timerEl = document.getElementById('timer');
+const quizArea = document.getElementById('quizArea');
+const doneArea = document.getElementById('doneArea');
+
+function formatTime(ms){
+  const totalSec = Math.floor(ms/1000);
+  const m = String(Math.floor(totalSec/60)).padStart(2,'0');
+  const s = String(totalSec%60).padStart(2,'0');
+  return m+":"+s;
+}
+
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      current, answers, startTime, endTime, finished
+    }));
+  }catch(e){ /* storage unavailable, ignore */ }
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return false;
+    const s = JSON.parse(raw);
+    if(!s || !Array.isArray(s.answers) || s.answers.length !== QUESTIONS.length) return false;
+    current = s.current || 0;
+    answers = s.answers;
+    startTime = s.startTime || null;
+    endTime = s.endTime || null;
+    finished = !!s.finished;
+    return true;
+  }catch(e){ return false; }
+}
+
+function startTimer(){
+  if(!startTime) startTime = Date.now();
+  saveState();
+  timerInterval = setInterval(()=>{
+    timerEl.textContent = formatTime(Date.now() - startTime);
+  }, 250);
+}
+
+function stopTimer(){
+  endTime = Date.now();
+  clearInterval(timerInterval);
+  timerEl.textContent = formatTime(endTime - startTime);
+}
+
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  qcountEl.textContent = `Question ${current+1} of ${QUESTIONS.length}`;
+  const answeredSoFar = answers.filter(a => a !== null).length;
+  answeredCountEl.textContent = `${answeredSoFar} answered`;
+  progressFill.style.width = `${((current)/QUESTIONS.length)*100 + 5}%`;
+
+  const alreadyAnswered = answers[current] !== null;
+
+  quizCard.innerHTML = `
+    <div class="qnum">Question ${current+1}</div>
+    <div class="qtext">${item.q}</div>
+    <div class="options" id="optionsWrap"></div>
+    <div class="next-row">
+      <button class="btn btn-primary" id="nextBtn" ${alreadyAnswered ? '' : 'disabled'}>
+        ${current === QUESTIONS.length-1 ? 'Finish' : 'Next'}
+      </button>
+    </div>
+  `;
+
+  const wrap = document.getElementById('optionsWrap');
+  item.options.forEach((optText, i)=>{
+    const btn = document.createElement('button');
+    btn.className = 'opt';
+    btn.textContent = optText;
+    if(alreadyAnswered){
+      // Lock in the previously chosen answer; no re-selecting after a refresh.
+      btn.disabled = true;
+      if(i === answers[current]) btn.classList.add('selected');
+    } else {
+      btn.addEventListener('click', ()=> selectOption(i));
+    }
+    wrap.appendChild(btn);
+  });
+
+  document.getElementById('nextBtn').addEventListener('click', goNext);
+}
+
+function selectOption(i){
+  // Only ever accept the first selection for this question; it's final.
+  if(answers[current] !== null) return;
+  answers[current] = i;
+  saveState();
+
+  const optionButtons = document.querySelectorAll('#optionsWrap .opt');
+  optionButtons.forEach((b, idx)=>{
+    b.disabled = true;
+    if(idx === i) b.classList.add('selected');
+  });
+
+  document.getElementById('nextBtn').disabled = false;
+}
+
+function goNext(){
+  if(current === QUESTIONS.length - 1){
+    finishQuiz();
+  } else {
+    current++;
+    saveState();
+    renderQuestion();
+  }
+}
+
+function finishQuiz(){
+  finished = true;
+  stopTimer();
+  saveState();
+  quizArea.style.display = 'none';
+  doneArea.style.display = 'block';
+}
+
+/* ---------------- VOLUNTEER SCORE FLOW ---------------- */
+const modalBackdrop = document.getElementById('modalBackdrop');
+const scoreBackdrop = document.getElementById('scoreBackdrop');
+const codeInput = document.getElementById('codeInput');
+const codeError = document.getElementById('codeError');
+
+document.getElementById('viewScoreBtn').addEventListener('click', ()=>{
+  codeInput.value = '';
+  codeError.textContent = '';
+  modalBackdrop.style.display = 'flex';
+  codeInput.focus();
+});
+
+document.getElementById('cancelModal').addEventListener('click', ()=>{
+  modalBackdrop.style.display = 'none';
+});
+
+document.getElementById('submitCode').addEventListener('click', checkCode);
+codeInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') checkCode(); });
+
+function checkCode(){
+  if(codeInput.value === VOLUNTEER_CODE){
+    modalBackdrop.style.display = 'none';
+    showScore();
+  } else {
+    codeError.textContent = 'Incorrect code. Please check with the fest coordinator.';
+  }
+}
+
+function showScore(){
+  let score = 0;
+  let answeredCount = 0;
+  answers.forEach((a, idx)=>{
+    if(a !== null){
+      answeredCount++;
+      if(a === QUESTIONS[idx].correct) score++;
+    }
+  });
+
+  document.getElementById('scoreVal').textContent = `${score} / ${QUESTIONS.length}`;
+  document.getElementById('timeVal').textContent = formatTime(endTime - startTime);
+  document.getElementById('answeredVal').textContent = `${answeredCount} / ${QUESTIONS.length}`;
+
+  scoreBackdrop.style.display = 'flex';
+}
+
+document.getElementById('closeScore').addEventListener('click', ()=>{
+  scoreBackdrop.style.display = 'none';
+});
+
+/* ---------------- INIT ---------------- */
+loadState();
+
+if(finished){
+  quizArea.style.display = 'none';
+  doneArea.style.display = 'block';
+  timerEl.textContent = formatTime((endTime || Date.now()) - (startTime || Date.now()));
+} else {
+  renderQuestion();
+  startTimer();
+}
+</script>
+</body>
+</html>

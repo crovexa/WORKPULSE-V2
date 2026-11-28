@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>View Inventories — Savi Nutrition Sales Module</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .page-title{margin-bottom:18px;}
+  .page-title h2{font-size:20px;}
+  .page-title p{margin:2px 0 0;font-size:13px;color:var(--muted);}
+  .toolbar{display:flex;gap:12px;margin-bottom:18px;flex-wrap:wrap;align-items:center;}
+  .toolbar .search-input{flex:1;min-width:240px;position:relative;}
+  .toolbar .search-input input{width:100%;padding:11px 14px 11px 36px;border:1px solid var(--line);border-radius:9px;font-size:13px;outline:none;}
+  .toolbar .search-input input:focus{border-color:var(--green);}
+  .toolbar .search-input .sic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;}
+  .prod-cell{display:flex;align-items:center;gap:10px;}
+  .prod-thumb{width:36px;height:36px;border-radius:7px;flex-shrink:0;}
+  .stock-num{font-weight:700;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="leaf">🐄</div><div><h1>SAVI NUTRITION</h1><p>Better Nutrition, Better Life</p></div></div>
+    <nav>
+      <ul>
+        <li><a href="dashboard.html"><span class="ic">🏠</span> Dashboard</a></li>
+        <li><a href="customers.html"><span class="ic">👥</span> Customer Management</a></li>
+        <li><a href="#"><span class="ic">📦</span> Product Categories</a></li>
+        <li><a href="create-order.html"><span class="ic">🧾</span> Create Sales Order</a></li>
+        <li><a href="inventory.html" class="active"><span class="ic">🗃️</span> View Inventories</a></li>
+      </ul>
+    </nav>
+    <div class="help-box">
+      <div class="ht"><div class="hi">🎧</div><div class="htext"><b>Need Help?</b><span>Contact Support Team</span></div></div>
+      <button>Contact Support</button>
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="tb-left"><span class="module-badge">Sales Module</span></div>
+      <div class="top-right">
+        <div class="date-pill">📅 Wednesday, 28 May 2025</div>
+        <div class="bell">🔔<span class="dot">3</span></div>
+        <div class="profile"><div class="avatar">👤</div><div class="info"><div class="name">Rohit Kumar</div><div class="role">Sales Executive</div></div><div class="chev">▾</div></div>
+      </div>
+    </header>
+
+    <main>
+      <div class="page-title"><h2>View Inventories</h2><p>View and manage all product inventories in stock.</p></div>
+
+      <div class="toolbar">
+        <div class="search-input"><span class="sic">🔍</span><input type="text" id="searchInput" placeholder="Search products by name..."></div>
+        <select class="select-filter" id="categoryFilter">
+          <option value="all">All Categories</option>
+          <option value="Cattle Feed">Cattle Feed</option>
+          <option value="Supplement">Supplement</option>
+        </select>
+        <button class="btn btn-outline" id="refreshBtn">⟳ Refresh Inventory</button>
+      </div>
+
+      <div class="panel">
+        <table>
+          <thead><tr><th>Product</th><th>Category</th><th>Unit</th><th>Available Stock</th><th>Status</th><th>Last Updated</th><th>Action</th></tr></thead>
+          <tbody id="invBody"></tbody>
+        </table>
+        <div class="pagination">
+          <span id="pageInfo">Showing 1 to 6 of 6 products</span>
+          <div class="pages"><button class="active">1</button></div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const inventory = [
+  {name:"Promin", category:"Cattle Feed", unit:"50 kg Bag", stock:245, status:"In Stock", updated:"28 May 2025, 09:30 AM", color:"#7c5fc4"},
+  {name:"Promin Gold", category:"Cattle Feed", unit:"50 kg Bag", stock:182, status:"In Stock", updated:"28 May 2025, 09:30 AM", color:"#e0a72e"},
+  {name:"Promin Plus", category:"Supplement", unit:"50 kg Bag", stock:98, status:"Low Stock", updated:"28 May 2025, 09:30 AM", color:"#3f9142"},
+  {name:"SAVI SUPREME", category:"Cattle Feed", unit:"50 kg Bag", stock:154, status:"In Stock", updated:"28 May 2025, 09:30 AM", color:"#1e4d8f"},
+  {name:"SAVI GOLD PLUS", category:"Supplement", unit:"50 kg Bag", stock:210, status:"In Stock", updated:"28 May 2025, 09:30 AM", color:"#c9a227"},
+  {name:"SAVI GOLD", category:"Supplement", unit:"50 kg Bag", stock:132, status:"In Stock", updated:"28 May 2025, 09:30 AM", color:"#c9a227"},
+];
+
+function statusBadge(status){
+  if(status === "In Stock") return `<span class="badge badge-green"><span class="dt" style="background:#0f9488;"></span>In Stock</span>`;
+  if(status === "Low Stock") return `<span class="badge badge-orange"><span class="dt" style="background:var(--orange);"></span>Low Stock</span>`;
+  return `<span class="badge badge-red"><span class="dt" style="background:var(--red);"></span>Out of Stock</span>`;
+}
+
+function renderInventory(){
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const cat = document.getElementById('categoryFilter').value;
+  const filtered = inventory.filter(p =>
+    p.name.toLowerCase().includes(q) && (cat === 'all' || p.category === cat)
+  );
+  const body = document.getElementById('invBody');
+  if(filtered.length === 0){
+    body.innerHTML = `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:30px;">No products match your search.</td></tr>`;
+  } else {
+    body.innerHTML = filtered.map(p=>`
+      <tr>
+        <td><div class="prod-cell"><div class="prod-thumb" style="background:${p.color};"></div>${p.name}</div></td>
+        <td>${p.category}</td>
+        <td>${p.unit}</td>
+        <td><span class="stock-num" style="color:${p.status==='Low Stock'?'var(--orange)':'var(--green)'}">${p.stock}</span> Bags</td>
+        <td>${statusBadge(p.status)}</td>
+        <td>${p.updated}</td>
+        <td><button class="btn btn-outline" style="padding:7px 14px;font-size:12px;" onclick="alert('Viewing details for ${p.name}...')">👁 View Details</button></td>
+      </tr>
+    `).join('');
+  }
+  document.getElementById('pageInfo').textContent = `Showing 1 to ${filtered.length} of ${filtered.length} products`;
+}
+
+document.getElementById('searchInput').addEventListener('input', renderInventory);
+document.getElementById('categoryFilter').addEventListener('change', renderInventory);
+document.getElementById('refreshBtn').addEventListener('click', ()=>{
+  const btn = document.getElementById('refreshBtn');
+  btn.innerHTML = '⟳ Refreshing...';
+  setTimeout(()=>{ btn.innerHTML = '⟳ Refresh Inventory'; renderInventory(); }, 700);
+});
+
+renderInventory();
+</script>
+</body>
+</html>

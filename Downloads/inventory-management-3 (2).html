@@ -1,0 +1,1549 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Saavi Nutrition — Resource Maintenance</title>
+<style>
+  :root{
+    --green-dark:#173626;
+    --green-mid:#1e4d34;
+    --green-accent:#2f8f4e;
+    --green-accent-hover:#267a41;
+    --paper:#f5f7f6;
+    --card:#ffffff;
+    --line:#e4e8e6;
+    --text:#1c2a24;
+    --muted:#6b7d74;
+    --amber:#c98a1f;
+    --amber-bg:#fdf2df;
+    --red:#c0392b;
+    --red-bg:#fbe7e4;
+    --greenpill:#1f7a44;
+    --greenpill-bg:#e4f5ea;
+    --bluepill:#2159a8;
+    --bluepill-bg:#e6eefb;
+    --radius:10px;
+    --shadow:0 1px 3px rgba(20,40,30,0.08), 0 1px 2px rgba(20,40,30,0.04);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,Roboto,Arial,sans-serif;background:var(--paper);color:var(--text);}
+  a{color:inherit;text-decoration:none;}
+
+  .app{display:flex;min-height:100vh;}
+
+  /* Sidebar */
+  .sidebar{
+    width:230px;flex-shrink:0;background:linear-gradient(180deg,var(--green-dark),var(--green-mid));
+    color:#e9f3ec;display:flex;flex-direction:column;padding:20px 0;
+  }
+  .brand{padding:0 20px 18px;border-bottom:1px solid rgba(255,255,255,0.12);margin-bottom:10px;}
+  .brand-name{font-size:17px;font-weight:700;letter-spacing:.4px;}
+  .brand-sub{font-size:10.5px;color:#a9c9b7;letter-spacing:1px;text-transform:uppercase;margin-top:2px;}
+  .nav{flex:1;padding:8px 10px;}
+  .nav-item{
+    display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;
+    font-size:13.5px;color:#cfe3d7;cursor:pointer;margin-bottom:2px;transition:background .15s;
+  }
+  .nav-item:hover{background:rgba(255,255,255,0.06);}
+  .nav-item.active{background:var(--green-accent);color:#fff;font-weight:600;}
+  .nav-item .dot{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.6;flex-shrink:0;}
+  .nav-group-label{font-size:10.5px;text-transform:uppercase;letter-spacing:1px;color:#7ea892;margin:14px 12px 6px;}
+  .sub-item{padding-left:30px;font-size:13px;}
+  .sidebar-promo{
+    margin:10px 12px 0;border-radius:10px;overflow:hidden;position:relative;
+    background:linear-gradient(160deg,#0e2a1c,#1a4a30 60%,#2f8f4e);
+    padding:14px 14px 10px;
+  }
+  .sidebar-promo .pouches{display:flex;justify-content:center;gap:6px;margin-bottom:8px;}
+  .pouch{width:30px;height:40px;border-radius:5px 5px 8px 8px;position:relative;box-shadow:0 3px 6px rgba(0,0,0,0.35);flex-shrink:0;}
+  .pouch::before{content:'';position:absolute;top:-4px;left:6px;right:6px;height:8px;background:inherit;border-radius:4px 4px 0 0;}
+  .pouch::after{content:'';position:absolute;top:14px;left:4px;right:4px;height:2px;background:rgba(255,255,255,0.35);}
+  .pouch.c1{background:linear-gradient(180deg,#e7c34d,#c99a1f);}
+  .pouch.c2{background:linear-gradient(180deg,#7b4fc9,#5a34a3);}
+  .pouch.c3{background:linear-gradient(180deg,#2a8fd0,#1c649a);}
+  .pouch.c4{background:linear-gradient(180deg,#3aa563,#227a43);}
+  .pouch.c5{background:linear-gradient(180deg,#e8746b,#c04b3f);}
+  .sidebar-promo .promo-text{font-size:11.5px;font-weight:700;text-align:center;color:#fff;line-height:1.3;}
+  .sidebar-promo .promo-sub{font-size:9.5px;text-align:center;color:#bcd9c7;margin-top:2px;}
+  .sidebar-footer{padding:12px 18px 18px;font-size:11px;color:#8fb39e;}
+
+  /* Main */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{
+    background:#fff;border-bottom:1px solid var(--line);padding:14px 26px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  .topbar-title{font-size:16px;font-weight:700;}
+  .breadcrumb{font-size:11.5px;color:var(--muted);margin-top:2px;}
+  .topbar-right{display:flex;align-items:center;gap:14px;font-size:12.5px;color:var(--muted);}
+  .user-pill{display:flex;flex-direction:column;align-items:flex-end;line-height:1.25;}
+  .user-pill b{color:var(--text);font-size:12.5px;}
+  .avatar{width:30px;height:30px;border-radius:50%;background:var(--green-accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;}
+
+  .content{padding:22px 26px;flex:1;}
+  .page{display:none;}
+  .page.active{display:block;}
+
+  /* Stat cards */
+  .stat-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:18px;}
+  .stat-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:14px 16px;min-width:170px;flex:1;box-shadow:var(--shadow);
+    display:flex;align-items:center;gap:12px;
+  }
+  .stat-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;}
+  .stat-icon.green{background:var(--greenpill-bg);color:var(--greenpill);}
+  .stat-icon.amber{background:var(--amber-bg);color:var(--amber);}
+  .stat-icon.blue{background:var(--bluepill-bg);color:var(--bluepill);}
+  .stat-icon.red{background:var(--red-bg);color:var(--red);}
+  .stat-label{font-size:11px;color:var(--muted);}
+  .stat-value{font-size:17px;font-weight:700;margin-top:1px;}
+
+  /* Panel / table card */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .panel-head{
+    display:flex;align-items:center;justify-content:space-between;padding:16px 18px;
+    border-bottom:1px solid var(--line);flex-wrap:wrap;gap:10px;
+  }
+  .panel-title{font-size:14.5px;font-weight:700;}
+  .panel-sub{font-size:11.5px;color:var(--muted);margin-top:2px;font-weight:400;}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line);}
+  .search-box{position:relative;flex:1;min-width:180px;max-width:280px;}
+  .search-box input{width:100%;padding:8px 10px 8px 30px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;background:var(--paper);}
+  .search-box svg{position:absolute;left:9px;top:50%;transform:translateY(-50%);opacity:.5;}
+  select.filter-select{
+    padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;background:var(--paper);color:var(--text);
+  }
+  .btn{
+    padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:600;border:1px solid var(--line);
+    background:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s;
+  }
+  .btn:hover{border-color:var(--green-accent);color:var(--green-accent);}
+  .btn-primary{background:var(--green-accent);border-color:var(--green-accent);color:#fff;}
+  .btn-primary:hover{background:var(--green-accent-hover);color:#fff;}
+  .btn-danger{background:var(--red);border-color:var(--red);color:#fff;}
+  .btn-danger:hover{background:#a53324;color:#fff;}
+  .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .spacer{flex:1;}
+
+  table{width:100%;border-collapse:collapse;font-size:12.5px;}
+  thead th{
+    text-align:left;padding:10px 14px;background:#fafbfa;color:var(--muted);
+    font-size:10.8px;text-transform:uppercase;letter-spacing:.4px;border-bottom:1px solid var(--line);white-space:nowrap;
+  }
+  tbody td{padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;}
+  tbody tr{cursor:pointer;transition:background .1s;}
+  tbody tr:hover{background:#f4faf6;}
+  tbody tr:last-child td{border-bottom:none;}
+  th.checkcol,td.checkcol{width:34px;white-space:nowrap;}
+  input[type="checkbox"]{width:15px;height:15px;accent-color:var(--green-accent);cursor:pointer;}
+
+  .pill{padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;display:inline-block;}
+  .pill.paid{background:var(--greenpill-bg);color:var(--greenpill);}
+  .pill.partial{background:var(--amber-bg);color:var(--amber);}
+  .pill.overdue{background:var(--red-bg);color:var(--red);}
+  .pill.instock{background:var(--greenpill-bg);color:var(--greenpill);}
+  .pill.lowstock{background:var(--red-bg);color:var(--red);}
+  .pill.pill-green{background:var(--greenpill-bg);color:var(--greenpill);}
+  .pill.pill-amber{background:var(--amber-bg);color:var(--amber);}
+  .pill.pill-red{background:var(--red-bg);color:var(--red);}
+  .pill.pill-blue{background:var(--bluepill-bg);color:var(--bluepill);}
+
+  .settings-form{padding:20px;display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:640px;}
+  .settings-form .field.full{grid-column:1/-1;}
+  .activity-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12.5px;}
+  .activity-item:last-child{border-bottom:none;}
+  .activity-dot{width:8px;height:8px;border-radius:50%;background:var(--green-accent);margin-top:4px;flex-shrink:0;}
+  .activity-time{color:var(--muted);font-size:11px;}
+  .report-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:820px){ .report-grid{grid-template-columns:1fr;} .settings-form{grid-template-columns:1fr;} }
+  .report-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line);font-size:12.5px;}
+  .report-row:last-child{border-bottom:none;}
+
+  .table-foot{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;font-size:11.5px;color:var(--muted);}
+  .pager{display:flex;gap:4px;}
+  .pager button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:11.5px;}
+  .pager button.active{background:var(--green-accent);color:#fff;border-color:var(--green-accent);}
+
+  .empty-row td{text-align:center;color:var(--muted);padding:30px 14px;}
+
+  /* Modal */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(15,30,22,0.45);display:none;align-items:center;justify-content:center;z-index:50;padding:16px;
+  }
+  .modal-overlay.open{display:flex;}
+  .modal{background:#fff;border-radius:12px;width:100%;max-width:480px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,0.25);}
+  .modal-head{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;}
+  .modal-head h3{margin:0;font-size:15px;}
+  .modal-close{cursor:pointer;font-size:18px;color:var(--muted);background:none;border:none;}
+  .modal-body{padding:18px 20px;display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .field{display:flex;flex-direction:column;gap:5px;}
+  .field.full{grid-column:1/-1;}
+  .field label{font-size:11.5px;color:var(--muted);font-weight:600;}
+  .field input,.field select{padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:12.5px;background:var(--paper);}
+  .modal-foot{padding:14px 20px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:8px;}
+
+  .toast{
+    position:fixed;bottom:22px;right:22px;background:var(--green-dark);color:#fff;padding:12px 18px;
+    border-radius:8px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,0.2);opacity:0;transform:translateY(10px);
+    transition:all .25s;pointer-events:none;z-index:99;
+  }
+  .toast.show{opacity:1;transform:translateY(0);}
+
+  @media(max-width:820px){
+    .sidebar{position:fixed;left:-230px;top:0;bottom:0;z-index:40;transition:left .2s;}
+    .sidebar.open{left:0;}
+    .menu-btn{display:inline-flex !important;}
+    .modal-body{grid-template-columns:1fr;}
+  }
+  .menu-btn{display:none;background:none;border:none;font-size:20px;cursor:pointer;margin-right:10px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Sidebar -->
+  <div class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-name">🌿 SAAVI NUTRITION</div>
+      <div class="brand-sub">Resource Maintenance</div>
+    </div>
+    <div class="nav">
+      <div class="nav-item" data-page="dashboard"><span class="dot"></span> Dashboard</div>
+      <div class="nav-group-label">Resource Maintenance</div>
+      <div class="nav-item active" data-page="purchase"><span class="dot"></span> Purchase Maintenance</div>
+      <div class="nav-item" data-page="rawmaterials"><span class="dot"></span> Raw Materials</div>
+      <div class="nav-item" data-page="medicines"><span class="dot"></span> Medicines</div>
+      <div class="nav-item" data-page="salesorders"><span class="dot"></span> Sales Orders</div>
+      <div class="nav-item" data-page="allocations"><span class="dot"></span> Allocations</div>
+      <div class="nav-item" data-page="delivery"><span class="dot"></span> Delivery Management</div>
+      <div class="nav-item" data-page="reports"><span class="dot"></span> Reports</div>
+      <div class="nav-item" data-page="settings"><span class="dot"></span> Settings</div>
+    </div>
+    <div class="sidebar-promo">
+      <div class="pouches">
+        <div class="pouch c1"></div>
+        <div class="pouch c2"></div>
+        <div class="pouch c3"></div>
+        <div class="pouch c4"></div>
+        <div class="pouch c5"></div>
+      </div>
+      <div class="promo-text">Premium Nutrition</div>
+      <div class="promo-sub">for Healthy Cattle</div>
+    </div>
+    <div class="sidebar-footer">🐄 Nourishing Health, Naturally</div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;">
+        <button class="menu-btn" id="menuBtn">☰</button>
+        <div>
+          <div class="topbar-title" id="topTitle">Purchase Maintenance</div>
+          <div class="breadcrumb" id="topCrumb">Dashboard / Resource Maintenance / Purchase Maintenance</div>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-pill"><b>Inventory Team</b><span>Inventory Manager</span></div>
+        <div class="avatar">IT</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- PURCHASE MAINTENANCE PAGE (table only, no Unit / no Action column) -->
+      <div class="page active" id="page-purchase">
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Purchase Records</div>
+              <div class="panel-sub">Manage and track all purchase transactions</div>
+            </div>
+            <button class="btn btn-primary" id="addPurchaseBtn">+ New Purchase</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="purchaseSearch" placeholder="Search vendor, product...">
+            </div>
+            <select class="filter-select" id="purchaseStatusFilter">
+              <option value="">All Status</option>
+              <option value="Paid">Paid</option>
+              <option value="Partial">Partial</option>
+              <option value="Overdue">Overdue</option>
+            </select>
+            <select class="filter-select" id="purchasePaymentFilter">
+              <option value="">All Payment Modes</option>
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+              <option value="UPI">UPI</option>
+              <option value="Credit">Credit</option>
+            </select>
+            <div class="spacer"></div>
+            <button class="btn btn-danger" id="deletePurchaseBtn" disabled>Delete Selected</button>
+            <button class="btn" id="resetPurchaseBtn">Reset</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th class="checkcol"><input type="checkbox" id="purchaseSelectAll"></th>
+                  <th>#</th>
+                  <th>Vendor Name</th>
+                  <th>Address</th>
+                  <th>Number</th>
+                  <th>Date of Purchase</th>
+                  <th>Product</th>
+                  <th>Quantity</th>
+                  <th>Amount Paid</th>
+                  <th>Remaining (₹)</th>
+                  <th>Mode of Payment</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="purchaseTableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="purchaseCount">Showing 0 records</span>
+            <div class="pager" id="purchasePager"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RAW MATERIALS PAGE (no Action column) -->
+      <div class="page" id="page-rawmaterials">
+        <div class="stat-row">
+          <div class="stat-card">
+            <div class="stat-icon green">📦</div>
+            <div><div class="stat-label">Total Raw Materials</div><div class="stat-value" id="rmTotalCount">0</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon blue">✅</div>
+            <div><div class="stat-label">In Stock</div><div class="stat-value" id="rmInStockCount">0</div></div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-icon red">⚠️</div>
+            <div><div class="stat-label">Low Stock Items</div><div class="stat-value" id="rmLowStockCount">0</div></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div>
+              <div class="panel-title">Raw Materials — Stock Summary</div>
+              <div class="panel-sub">Track opening, consumed and closing stock of raw materials</div>
+            </div>
+            <button class="btn btn-primary" id="addRmBtn">+ Add Raw Material</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="rmSearch" placeholder="Search raw material...">
+            </div>
+            <select class="filter-select" id="rmCategoryFilter">
+              <option value="">All Categories</option>
+            </select>
+            <select class="filter-select" id="rmStatusFilter">
+              <option value="">All Status</option>
+              <option value="In Stock">In Stock</option>
+              <option value="Low Stock">Low Stock</option>
+            </select>
+            <div class="spacer"></div>
+            <button class="btn btn-danger" id="deleteRmBtn" disabled>Delete Selected</button>
+            <button class="btn" id="resetRmBtn">Reset</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th class="checkcol"><input type="checkbox" id="rmSelectAll"></th>
+                  <th>#</th>
+                  <th>Raw Material</th>
+                  <th>Category</th>
+                  <th>Unit</th>
+                  <th>Opening Stock</th>
+                  <th>Consumed</th>
+                  <th>Closing Stock</th>
+                  <th>Status</th>
+                  <th>Last Updated</th>
+                </tr>
+              </thead>
+              <tbody id="rmTableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <span id="rmCount">Showing 0 records</span>
+            <div class="pager" id="rmPager"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="dynamicPages"></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Purchase Modal -->
+<div class="modal-overlay" id="purchaseModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="purchaseModalTitle">New Purchase</h3>
+      <button class="modal-close" id="purchaseModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label>Vendor Name</label><input type="text" id="f_vendor" placeholder="e.g. Agro Feed Nutrients"></div>
+      <div class="field"><label>Number</label><input type="text" id="f_number" placeholder="e.g. VN0025"></div>
+      <div class="field full"><label>Address</label><input type="text" id="f_address" placeholder="City, State"></div>
+      <div class="field"><label>Product</label><input type="text" id="f_product" placeholder="e.g. Corn Wheat"></div>
+      <div class="field"><label>Date of Purchase</label><input type="date" id="f_date"></div>
+      <div class="field"><label>Quantity</label><input type="text" id="f_qty" placeholder="e.g. 5,000 Kg"></div>
+      <div class="field"><label>Amount Paid (₹)</label><input type="number" id="f_amount" placeholder="0"></div>
+      <div class="field"><label>Remaining (₹)</label><input type="number" id="f_remaining" placeholder="0"></div>
+      <div class="field">
+        <label>Mode of Payment</label>
+        <select id="f_payment"><option>Bank Transfer</option><option>Cash</option><option>UPI</option><option>Credit</option></select>
+      </div>
+      <div class="field">
+        <label>Status</label>
+        <select id="f_status"><option>Paid</option><option>Partial</option><option>Overdue</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="purchaseCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="purchaseSaveBtn">Save Purchase</button>
+    </div>
+  </div>
+</div>
+
+<!-- Raw Material Modal -->
+<div class="modal-overlay" id="rmModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="rmModalTitle">Add Raw Material</h3>
+      <button class="modal-close" id="rmModalClose">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="field full"><label>Raw Material Name</label><input type="text" id="r_name" placeholder="e.g. Corn (maize)"></div>
+      <div class="field"><label>Category</label><input type="text" id="r_category" placeholder="e.g. Grains"></div>
+      <div class="field"><label>Unit</label><input type="text" id="r_unit" placeholder="e.g. Kg"></div>
+      <div class="field"><label>Opening Stock</label><input type="number" id="r_opening" placeholder="0"></div>
+      <div class="field"><label>Consumed</label><input type="number" id="r_consumed" placeholder="0"></div>
+      <div class="field"><label>Status</label>
+        <select id="r_status"><option>In Stock</option><option>Low Stock</option></select>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn" id="rmCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="rmSaveBtn">Save Raw Material</button>
+    </div>
+  </div>
+</div>
+
+<!-- Generic Modal (used by Medicines, Sales Orders, Allocations, Delivery) -->
+<div class="modal-overlay" id="genModalOverlay">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="genModalTitle">New Record</h3>
+      <button class="modal-close" id="genModalClose">✕</button>
+    </div>
+    <div class="modal-body" id="genModalBody"></div>
+    <div class="modal-foot">
+      <button class="btn" id="genCancelBtn">Cancel</button>
+      <button class="btn btn-primary" id="genSaveBtn">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------------- Storage helpers ---------------- */
+const LS_PURCHASE = 'saavi_purchases_v1';
+const LS_RM = 'saavi_rawmaterials_v1';
+
+async function loadData(key, fallback){
+  try{
+    const result = await window.storage.get(key, true);
+    if(result && result.value) return JSON.parse(result.value);
+  }catch(e){
+    // key not found yet — seed it
+  }
+  try{ await window.storage.set(key, JSON.stringify(fallback), true); }catch(e){}
+  return fallback;
+}
+async function saveData(key, data){
+  try{
+    await window.storage.set(key, JSON.stringify(data), true);
+    return true;
+  }catch(e){
+    toast('Could not sync — check your connection');
+    return false;
+  }
+}
+
+/* ---------------- Seed data (mirrors sample) ---------------- */
+const seedPurchases = [
+  {id:1, vendor:"Agro Feed Nutrients", address:"MP, Sonipat, Haryana", number:"VN0025", date:"2026-05-24", product:"Corn Wheat", qty:"5,000 Kg", amount:175250, remaining:0, payment:"Bank Transfer", status:"Paid"},
+  {id:2, vendor:"Ramendra Cattle & Grocers", address:"JLB, Hyderabad Telangana - 500023", number:"VN0024", date:"2026-05-22", product:"Soyabean Meal", qty:"4,562 Kg", amount:85200, remaining:0, payment:"UPI", status:"Paid"},
+  {id:3, vendor:"Sri Lakshmi Traders", address:"BR, Ferozepur Punjab - 140203", number:"VN0023", date:"2026-05-20", product:"Wheat Bran", qty:"4,000 Kg", amount:71000, remaining:0, payment:"Bank Transfer", status:"Paid"},
+  {id:4, vendor:"Green Farm Oil Traders", address:"PB, MRC Karnataka - 560012", number:"VN0022", date:"2026-05-19", product:"Groundnut Cake", qty:"1,010 Kg", amount:18500, remaining:0, payment:"Cash", status:"Paid"},
+  {id:5, vendor:"Green Field Traders", address:"73 BR Road, Chennai - 600018", number:"VN0021", date:"2026-05-18", product:"Mustard Cake", qty:"1,150 Kg", amount:70200, remaining:6500, payment:"Credit", status:"Partial"},
+  {id:6, vendor:"Farmers Shram", address:"27, Model Town, Ferozepur", number:"VN0020", date:"2026-05-16", product:"Rice Bran", qty:"3,000 Kg", amount:52200, remaining:0, payment:"UPI", status:"Paid"},
+  {id:7, vendor:"Gadha Traders", address:"29, Andra Ashok Nagar", number:"VN0019", date:"2026-05-14", product:"Maize Millet", qty:"500 Kg", amount:12200, remaining:7000, payment:"Cash", status:"Partial"},
+  {id:8, vendor:"Bhavaneshi Solutions", address:"47, Hasyongthud Prod, Meghalaya", number:"VN0018", date:"2026-05-10", product:"Limestone Powder", qty:"1,600 Kg", amount:13200, remaining:4900, payment:"Bank Transfer", status:"Partial"},
+  {id:9, vendor:"Universal Traders", address:"212, GK Central Prod, Andhra Pradesh", number:"VN0017", date:"2026-05-05", product:"Sinclair Phosphate", qty:"3,850 Kg", amount:24500, remaining:14200, payment:"Credit", status:"Overdue"},
+];
+
+const seedRawMaterials = [
+  {id:1, name:"Corn (maize)", category:"Grains", unit:"Kg", opening:5000, consumed:1250, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:2, name:"Ragi Fingar Millet", category:"Grains", unit:"Kg", opening:3200, consumed:2220, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:3, name:"Soyabean Meal", category:"Protein Meal", unit:"Kg", opening:2100, consumed:900, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:4, name:"Wheat Bran", category:"Grains", unit:"Kg", opening:4200, consumed:1500, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:5, name:"Groundnut Cake", category:"Oil Cake", unit:"Kg", opening:1900, consumed:800, status:"Low Stock", updated:"2026-05-24 10:20 AM"},
+  {id:6, name:"Mustard Cake", category:"Oil Cake", unit:"Kg", opening:1500, consumed:400, status:"Low Stock", updated:"2026-05-24 10:20 AM"},
+  {id:7, name:"Rice Bran", category:"Bran", unit:"Kg", opening:2500, consumed:900, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:8, name:"Maize Gluten", category:"By Product", unit:"Kg", opening:1250, consumed:920, status:"Low Stock", updated:"2026-05-24 10:20 AM"},
+  {id:9, name:"DORB (Dried Distillers Grain)", category:"By Product", unit:"Kg", opening:1900, consumed:762, status:"Low Stock", updated:"2026-05-24 10:20 AM"},
+  {id:10, name:"Molasses", category:"Sweetener", unit:"L", opening:900, consumed:210, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:11, name:"Dicalcium Phosphate", category:"Mineral", unit:"Kg", opening:1200, consumed:250, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:12, name:"Salt (Common Salt)", category:"Mineral", unit:"Kg", opening:2400, consumed:1190, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+  {id:13, name:"Sodium Bicarbonate", category:"Mineral", unit:"Kg", opening:900, consumed:700, status:"Low Stock", updated:"2026-05-24 10:20 AM"},
+  {id:14, name:"Magnesium Oxide", category:"Mineral", unit:"Kg", opening:700, consumed:160, status:"In Stock", updated:"2026-05-24 10:20 AM"},
+];
+
+let purchases = [];
+let rawMaterials = [];
+let dataReady = false;
+
+let purchaseSelected = new Set();
+let rmSelected = new Set();
+let purchasePage = 1, rmPage = 1;
+const PAGE_SIZE = 8;
+
+/* ---------------- Utils ---------------- */
+function inr(n){ return '₹' + Number(n||0).toLocaleString('en-IN'); }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function statusPillClass(status){
+  const s = status.toLowerCase();
+  if(s==='paid') return 'paid';
+  if(s==='partial') return 'partial';
+  if(s==='overdue') return 'overdue';
+  if(s==='in stock') return 'instock';
+  if(s==='low stock') return 'lowstock';
+  return '';
+}
+function fmtDate(d){
+  if(!d) return '';
+  const dt = new Date(d);
+  if(isNaN(dt)) return d;
+  return dt.toLocaleDateString('en-GB', {day:'2-digit', month:'short', year:'numeric'});
+}
+
+/* ---------------- PURCHASE PAGE ---------------- */
+function getFilteredPurchases(){
+  const q = document.getElementById('purchaseSearch').value.trim().toLowerCase();
+  const status = document.getElementById('purchaseStatusFilter').value;
+  const payment = document.getElementById('purchasePaymentFilter').value;
+  return purchases.filter(p=>{
+    const matchesQ = !q || p.vendor.toLowerCase().includes(q) || p.product.toLowerCase().includes(q) || p.number.toLowerCase().includes(q);
+    const matchesStatus = !status || p.status === status;
+    const matchesPayment = !payment || p.payment === payment;
+    return matchesQ && matchesStatus && matchesPayment;
+  });
+}
+
+function renderPurchaseTable(){
+  const filtered = getFilteredPurchases();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if(purchasePage > totalPages) purchasePage = totalPages;
+  const start = (purchasePage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+
+  const tbody = document.getElementById('purchaseTableBody');
+  tbody.innerHTML = '';
+
+  if(pageItems.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="11">No purchase records found.</td></tr>';
+  } else {
+    pageItems.forEach((p, idx)=>{
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="checkcol"><input type="checkbox" data-id="${p.id}" class="rowcheck-purchase" ${purchaseSelected.has(p.id)?'checked':''}></td>
+        <td>${start+idx+1}</td>
+        <td>${p.vendor}</td>
+        <td>${p.address}</td>
+        <td>${p.number}</td>
+        <td>${fmtDate(p.date)}</td>
+        <td>${p.product}</td>
+        <td>${p.qty}</td>
+        <td>${inr(p.amount)}</td>
+        <td>${p.remaining ? inr(p.remaining) : '—'}</td>
+        <td>${p.payment}</td>
+        <td><span class="pill ${statusPillClass(p.status)}">${p.status}</span></td>
+      `;
+      tr.addEventListener('click', (e)=>{
+        if(e.target.type === 'checkbox') return;
+        openPurchaseModal(p.id);
+      });
+      tr.querySelector('.rowcheck-purchase').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const id = p.id;
+        if(e.target.checked) purchaseSelected.add(id); else purchaseSelected.delete(id);
+        updatePurchaseDeleteBtn();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('purchaseCount').textContent = `Showing ${pageItems.length} of ${filtered.length} records`;
+  renderPager('purchasePager', totalPages, purchasePage, (p)=>{ purchasePage = p; renderPurchaseTable(); });
+  updatePurchaseDeleteBtn();
+}
+
+function updatePurchaseDeleteBtn(){
+  document.getElementById('deletePurchaseBtn').disabled = purchaseSelected.size === 0;
+  document.getElementById('deletePurchaseBtn').textContent = purchaseSelected.size ? `Delete Selected (${purchaseSelected.size})` : 'Delete Selected';
+}
+
+function renderPager(elId, totalPages, current, onClick){
+  const el = document.getElementById(elId);
+  el.innerHTML = '';
+  for(let i=1;i<=totalPages;i++){
+    const b = document.createElement('button');
+    b.textContent = i;
+    if(i===current) b.classList.add('active');
+    b.addEventListener('click', ()=>onClick(i));
+    el.appendChild(b);
+  }
+}
+
+let editingPurchaseId = null;
+function openPurchaseModal(id){
+  editingPurchaseId = id || null;
+  const overlay = document.getElementById('purchaseModalOverlay');
+  const title = document.getElementById('purchaseModalTitle');
+  if(id){
+    const p = purchases.find(x=>x.id===id);
+    title.textContent = 'Edit Purchase';
+    document.getElementById('f_vendor').value = p.vendor;
+    document.getElementById('f_number').value = p.number;
+    document.getElementById('f_address').value = p.address;
+    document.getElementById('f_product').value = p.product;
+    document.getElementById('f_date').value = p.date;
+    document.getElementById('f_qty').value = p.qty;
+    document.getElementById('f_amount').value = p.amount;
+    document.getElementById('f_remaining').value = p.remaining;
+    document.getElementById('f_payment').value = p.payment;
+    document.getElementById('f_status').value = p.status;
+  } else {
+    title.textContent = 'New Purchase';
+    ['f_vendor','f_number','f_address','f_product','f_qty'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('f_date').value = new Date().toISOString().slice(0,10);
+    document.getElementById('f_amount').value = '';
+    document.getElementById('f_remaining').value = '';
+    document.getElementById('f_payment').value = 'Bank Transfer';
+    document.getElementById('f_status').value = 'Paid';
+  }
+  overlay.classList.add('open');
+}
+function closePurchaseModal(){ document.getElementById('purchaseModalOverlay').classList.remove('open'); editingPurchaseId=null; }
+
+async function savePurchase(){
+  const vendor = document.getElementById('f_vendor').value.trim();
+  const product = document.getElementById('f_product').value.trim();
+  if(!vendor || !product){ toast('Vendor name and product are required'); return; }
+  const data = {
+    vendor,
+    number: document.getElementById('f_number').value.trim() || ('VN' + Math.floor(1000+Math.random()*9000)),
+    address: document.getElementById('f_address').value.trim(),
+    product,
+    date: document.getElementById('f_date').value,
+    qty: document.getElementById('f_qty').value.trim(),
+    amount: Number(document.getElementById('f_amount').value || 0),
+    remaining: Number(document.getElementById('f_remaining').value || 0),
+    payment: document.getElementById('f_payment').value,
+    status: document.getElementById('f_status').value,
+  };
+  const saveBtn = document.getElementById('purchaseSaveBtn');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
+  if(editingPurchaseId){
+    const idx = purchases.findIndex(p=>p.id===editingPurchaseId);
+    purchases[idx] = {...purchases[idx], ...data};
+  } else {
+    const newId = purchases.length ? Math.max(...purchases.map(p=>p.id))+1 : 1;
+    purchases.unshift({id:newId, ...data});
+  }
+  const ok = await saveData(LS_PURCHASE, purchases);
+  saveBtn.disabled = false; saveBtn.textContent = 'Save Purchase';
+  if(ok){
+    toast(editingPurchaseId ? 'Purchase updated' : 'Purchase added');
+    closePurchaseModal();
+    renderPurchaseTable();
+  }
+}
+
+async function deleteSelectedPurchases(){
+  if(purchaseSelected.size === 0) return;
+  if(!confirm(`Delete ${purchaseSelected.size} selected purchase record(s)?`)) return;
+  const backup = purchases;
+  purchases = purchases.filter(p=>!purchaseSelected.has(p.id));
+  const ok = await saveData(LS_PURCHASE, purchases);
+  if(ok){
+    purchaseSelected.clear();
+    renderPurchaseTable();
+    toast('Selected records deleted');
+  } else {
+    purchases = backup;
+  }
+}
+
+/* ---------------- RAW MATERIALS PAGE ---------------- */
+function populateRmCategoryFilter(){
+  const sel = document.getElementById('rmCategoryFilter');
+  const cats = [...new Set(rawMaterials.map(r=>r.category))].sort();
+  sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function getFilteredRm(){
+  const q = document.getElementById('rmSearch').value.trim().toLowerCase();
+  const category = document.getElementById('rmCategoryFilter').value;
+  const status = document.getElementById('rmStatusFilter').value;
+  return rawMaterials.filter(r=>{
+    const matchesQ = !q || r.name.toLowerCase().includes(q);
+    const matchesCat = !category || r.category === category;
+    const matchesStatus = !status || r.status === status;
+    return matchesQ && matchesCat && matchesStatus;
+  });
+}
+
+function renderRmTable(){
+  const filtered = getFilteredRm();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if(rmPage > totalPages) rmPage = totalPages;
+  const start = (rmPage-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+
+  const tbody = document.getElementById('rmTableBody');
+  tbody.innerHTML = '';
+
+  if(pageItems.length === 0){
+    tbody.innerHTML = '<tr class="empty-row"><td colspan="10">No raw materials found.</td></tr>';
+  } else {
+    pageItems.forEach((r, idx)=>{
+      const closing = Number(r.opening) - Number(r.consumed);
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="checkcol"><input type="checkbox" data-id="${r.id}" class="rowcheck-rm" ${rmSelected.has(r.id)?'checked':''}></td>
+        <td>${start+idx+1}</td>
+        <td>${r.name}</td>
+        <td>${r.category}</td>
+        <td>${r.unit}</td>
+        <td>${Number(r.opening).toLocaleString('en-IN')}</td>
+        <td>${Number(r.consumed).toLocaleString('en-IN')}</td>
+        <td>${closing.toLocaleString('en-IN')}</td>
+        <td><span class="pill ${statusPillClass(r.status)}">${r.status}</span></td>
+        <td>${r.updated}</td>
+      `;
+      tr.addEventListener('click', (e)=>{
+        if(e.target.type === 'checkbox') return;
+        openRmModal(r.id);
+      });
+      tr.querySelector('.rowcheck-rm').addEventListener('click', (e)=>{
+        e.stopPropagation();
+        const id = r.id;
+        if(e.target.checked) rmSelected.add(id); else rmSelected.delete(id);
+        updateRmDeleteBtn();
+      });
+      tbody.appendChild(tr);
+    });
+  }
+
+  document.getElementById('rmCount').textContent = `Showing ${pageItems.length} of ${filtered.length} records`;
+  renderPager('rmPager', totalPages, rmPage, (p)=>{ rmPage = p; renderRmTable(); });
+  updateRmDeleteBtn();
+  updateRmStats();
+}
+
+function updateRmDeleteBtn(){
+  document.getElementById('deleteRmBtn').disabled = rmSelected.size === 0;
+  document.getElementById('deleteRmBtn').textContent = rmSelected.size ? `Delete Selected (${rmSelected.size})` : 'Delete Selected';
+}
+
+function updateRmStats(){
+  document.getElementById('rmTotalCount').textContent = rawMaterials.length;
+  document.getElementById('rmInStockCount').textContent = rawMaterials.filter(r=>r.status==='In Stock').length;
+  document.getElementById('rmLowStockCount').textContent = rawMaterials.filter(r=>r.status==='Low Stock').length;
+}
+
+let editingRmId = null;
+function openRmModal(id){
+  editingRmId = id || null;
+  const overlay = document.getElementById('rmModalOverlay');
+  const title = document.getElementById('rmModalTitle');
+  if(id){
+    const r = rawMaterials.find(x=>x.id===id);
+    title.textContent = 'Edit Raw Material';
+    document.getElementById('r_name').value = r.name;
+    document.getElementById('r_category').value = r.category;
+    document.getElementById('r_unit').value = r.unit;
+    document.getElementById('r_opening').value = r.opening;
+    document.getElementById('r_consumed').value = r.consumed;
+    document.getElementById('r_status').value = r.status;
+  } else {
+    title.textContent = 'Add Raw Material';
+    ['r_name','r_category','r_unit'].forEach(id=>document.getElementById(id).value='');
+    document.getElementById('r_opening').value = '';
+    document.getElementById('r_consumed').value = '';
+    document.getElementById('r_status').value = 'In Stock';
+  }
+  overlay.classList.add('open');
+}
+function closeRmModal(){ document.getElementById('rmModalOverlay').classList.remove('open'); editingRmId=null; }
+
+async function saveRm(){
+  const name = document.getElementById('r_name').value.trim();
+  if(!name){ toast('Raw material name is required'); return; }
+  const now = new Date();
+  const stamp = now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+  const data = {
+    name,
+    category: document.getElementById('r_category').value.trim() || 'Uncategorized',
+    unit: document.getElementById('r_unit').value.trim() || 'Kg',
+    opening: Number(document.getElementById('r_opening').value || 0),
+    consumed: Number(document.getElementById('r_consumed').value || 0),
+    status: document.getElementById('r_status').value,
+    updated: stamp,
+  };
+  const saveBtn = document.getElementById('rmSaveBtn');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
+  if(editingRmId){
+    const idx = rawMaterials.findIndex(r=>r.id===editingRmId);
+    rawMaterials[idx] = {...rawMaterials[idx], ...data};
+  } else {
+    const newId = rawMaterials.length ? Math.max(...rawMaterials.map(r=>r.id))+1 : 1;
+    rawMaterials.unshift({id:newId, ...data});
+  }
+  const ok = await saveData(LS_RM, rawMaterials);
+  saveBtn.disabled = false; saveBtn.textContent = 'Save Raw Material';
+  if(ok){
+    toast(editingRmId ? 'Raw material updated' : 'Raw material added');
+    populateRmCategoryFilter();
+    closeRmModal();
+    renderRmTable();
+  }
+}
+
+async function deleteSelectedRm(){
+  if(rmSelected.size === 0) return;
+  if(!confirm(`Delete ${rmSelected.size} selected raw material(s)?`)) return;
+  const backup = rawMaterials;
+  rawMaterials = rawMaterials.filter(r=>!rmSelected.has(r.id));
+  const ok = await saveData(LS_RM, rawMaterials);
+  if(!ok){ rawMaterials = backup; return; }
+  rmSelected.clear();
+  populateRmCategoryFilter();
+  renderRmTable();
+  toast('Selected raw materials deleted');
+}
+
+/* ==================================================================
+   GENERIC RESOURCE ENGINE — powers Medicines, Sales Orders,
+   Allocations, and Delivery Management using one shared modal,
+   one shared table/toolbar renderer, and shared storage sync.
+   ================================================================== */
+
+function pillClassFor(status){
+  const s = (status||'').toLowerCase();
+  if(['paid','delivered','in stock','completed','allocated','dispatched','active'].includes(s)) return 'pill-green';
+  if(['partial','pending','processing','in transit'].includes(s)) return 'pill-amber';
+  if(['overdue','low stock','cancelled','failed','unpaid','expired'].includes(s)) return 'pill-red';
+  return 'pill-blue';
+}
+
+const resourceState = {}; // key -> {data:[], selected:Set, page:1}
+let currentGenKey = null;
+let editingGenId = null;
+
+const RESOURCES = {
+  medicines: {
+    key:'medicines', storageKey:'saavi_medicines_v1', idPrefix:'MD', singular:'Medicine',
+    title:'Medicines', crumb:'Dashboard / Resource Maintenance / Medicines',
+    panelTitle:'Medicines — Stock Summary', panelSub:'Track opening, consumed and closing stock of medicines',
+    addLabel:'Add Medicine',
+    searchKeys:['name'],
+    filters:[
+      {key:'category', label:'All Categories', dynamic:true},
+      {key:'status', label:'All Status', options:['In Stock','Low Stock','Expired']},
+    ],
+    columns:[
+      {key:'name', label:'Medicine'},
+      {key:'category', label:'Category'},
+      {key:'unit', label:'Unit'},
+      {key:'opening', label:'Opening Stock', render:r=>Number(r.opening).toLocaleString('en-IN')},
+      {key:'consumed', label:'Consumed', render:r=>Number(r.consumed).toLocaleString('en-IN')},
+      {key:'closing', label:'Closing Stock', render:r=>(Number(r.opening)-Number(r.consumed)).toLocaleString('en-IN')},
+      {key:'status', label:'Status', type:'pill'},
+      {key:'updated', label:'Last Updated'},
+    ],
+    fields:[
+      {key:'name', label:'Medicine Name', required:true},
+      {key:'category', label:'Category'},
+      {key:'unit', label:'Unit', placeholder:'e.g. Bottle / Kg / Vial'},
+      {key:'opening', label:'Opening Stock', type:'number'},
+      {key:'consumed', label:'Consumed', type:'number'},
+      {key:'status', label:'Status', type:'select', options:['In Stock','Low Stock','Expired']},
+    ],
+    onSave:(data)=>{ data.updated = stampNow(); return data; },
+    seed:[
+      {name:'Oxytetracycline Injection', category:'Antibiotic', unit:'Vial', opening:400, consumed:120, status:'In Stock', updated:'24 May 2026 10:20 AM'},
+      {name:'Calcium Borogluconate', category:'Mineral Supplement', unit:'Bottle', opening:250, consumed:210, status:'Low Stock', updated:'24 May 2026 10:20 AM'},
+      {name:'Ivermectin Pour-on', category:'Dewormer', unit:'Bottle', opening:180, consumed:60, status:'In Stock', updated:'24 May 2026 10:20 AM'},
+      {name:'Multivitamin Injection', category:'Supplement', unit:'Vial', opening:300, consumed:280, status:'Low Stock', updated:'24 May 2026 10:20 AM'},
+      {name:'Ceftiofur Injection', category:'Antibiotic', unit:'Vial', opening:150, consumed:40, status:'In Stock', updated:'24 May 2026 10:20 AM'},
+      {name:'Meloxicam Injection', category:'Anti-inflammatory', unit:'Bottle', opening:120, consumed:15, status:'In Stock', updated:'24 May 2026 10:20 AM'},
+    ],
+  },
+  salesorders: {
+    key:'salesorders', storageKey:'saavi_salesorders_v1', idPrefix:'SO', singular:'Order',
+    title:'Sales Orders', crumb:'Dashboard / Sales Orders',
+    panelTitle:'Sales Orders', panelSub:'Manage and track customer orders',
+    addLabel:'New Order',
+    searchKeys:['orderId','customer','product'],
+    filters:[
+      {key:'orderStatus', label:'All Order Status', options:['Pending','Processing','Delivered','Cancelled']},
+      {key:'paymentStatus', label:'All Payment Status', options:['Paid','Unpaid']},
+    ],
+    columns:[
+      {key:'orderId', label:'Order ID'},
+      {key:'customer', label:'Customer'},
+      {key:'product', label:'Product'},
+      {key:'quantity', label:'Quantity'},
+      {key:'date', label:'Order Date', render:r=>fmtDate(r.date)},
+      {key:'amount', label:'Amount', render:r=>inr(r.amount)},
+      {key:'paymentStatus', label:'Payment', type:'pill'},
+      {key:'orderStatus', label:'Order Status', type:'pill'},
+    ],
+    fields:[
+      {key:'customer', label:'Customer Name', required:true},
+      {key:'product', label:'Product', required:true},
+      {key:'quantity', label:'Quantity', placeholder:'e.g. 500 Kg'},
+      {key:'date', label:'Order Date', type:'date'},
+      {key:'amount', label:'Amount (₹)', type:'number'},
+      {key:'paymentStatus', label:'Payment Status', type:'select', options:['Paid','Unpaid']},
+      {key:'orderStatus', label:'Order Status', type:'select', options:['Pending','Processing','Delivered','Cancelled']},
+    ],
+    seed:[
+      {orderId:'SO0001', customer:'Green Valley Dairy', product:'Corn Wheat Feed', quantity:'2,000 Kg', date:'2026-05-20', amount:42000, paymentStatus:'Paid', orderStatus:'Delivered'},
+      {orderId:'SO0002', customer:'Krishna Cattle Farm', product:'Protein Meal Mix', quantity:'1,200 Kg', date:'2026-05-22', amount:28500, paymentStatus:'Unpaid', orderStatus:'Processing'},
+      {orderId:'SO0003', customer:'Sunrise Dairy Co-op', product:'Mineral Mixture', quantity:'600 Kg', date:'2026-05-23', amount:15600, paymentStatus:'Paid', orderStatus:'Pending'},
+      {orderId:'SO0004', customer:'Harvest Moon Farms', product:'Cattle Feed Pellets', quantity:'3,500 Kg', date:'2026-05-19', amount:63000, paymentStatus:'Paid', orderStatus:'Delivered'},
+      {orderId:'SO0005', customer:'Village Milk Union', product:'Silage Feed', quantity:'900 Kg', date:'2026-05-18', amount:19800, paymentStatus:'Unpaid', orderStatus:'Cancelled'},
+    ],
+  },
+  allocations: {
+    key:'allocations', storageKey:'saavi_allocations_v1', idPrefix:'AL', singular:'Allocation',
+    title:'Allocations', crumb:'Dashboard / Allocations',
+    panelTitle:'Inventory Allocations', panelSub:'Track inventory allocated against sales orders',
+    addLabel:'New Allocation',
+    searchKeys:['allocationId','orderId','product','partner'],
+    filters:[
+      {key:'status', label:'All Status', options:['Allocated','Pending','Dispatched']},
+    ],
+    columns:[
+      {key:'allocationId', label:'Allocation ID'},
+      {key:'orderId', label:'Order ID'},
+      {key:'product', label:'Product'},
+      {key:'quantity', label:'Quantity Allocated'},
+      {key:'partner', label:'Warehouse / Partner'},
+      {key:'date', label:'Date', render:r=>fmtDate(r.date)},
+      {key:'status', label:'Status', type:'pill'},
+    ],
+    fields:[
+      {key:'orderId', label:'Order ID', required:true},
+      {key:'product', label:'Product', required:true},
+      {key:'quantity', label:'Quantity Allocated', placeholder:'e.g. 1,000 Kg'},
+      {key:'partner', label:'Warehouse / Partner'},
+      {key:'date', label:'Date', type:'date'},
+      {key:'status', label:'Status', type:'select', options:['Allocated','Pending','Dispatched']},
+    ],
+    seed:[
+      {allocationId:'AL0001', orderId:'SO0001', product:'Corn Wheat Feed', quantity:'2,000 Kg', partner:'Warehouse A - Sonipat', date:'2026-05-20', status:'Dispatched'},
+      {allocationId:'AL0002', orderId:'SO0002', product:'Protein Meal Mix', quantity:'1,200 Kg', partner:'Warehouse B - Hyderabad', date:'2026-05-22', status:'Allocated'},
+      {allocationId:'AL0003', orderId:'SO0003', product:'Mineral Mixture', quantity:'600 Kg', partner:'Warehouse A - Sonipat', date:'2026-05-23', status:'Pending'},
+      {allocationId:'AL0004', orderId:'SO0004', product:'Cattle Feed Pellets', quantity:'3,500 Kg', partner:'Warehouse C - Chennai', date:'2026-05-19', status:'Dispatched'},
+    ],
+  },
+  delivery: {
+    key:'delivery', storageKey:'saavi_delivery_v1', idPrefix:'DL', singular:'Delivery',
+    title:'Delivery Management', crumb:'Dashboard / Delivery Management',
+    panelTitle:'Deliveries', panelSub:'Track deliveries handled by logistics partners',
+    addLabel:'New Delivery',
+    searchKeys:['deliveryId','orderId','partner','address'],
+    filters:[
+      {key:'status', label:'All Status', options:['Pending','In Transit','Delivered','Failed']},
+    ],
+    columns:[
+      {key:'deliveryId', label:'Delivery ID'},
+      {key:'orderId', label:'Order ID'},
+      {key:'partner', label:'Delivery Partner'},
+      {key:'address', label:'Address'},
+      {key:'date', label:'Date', render:r=>fmtDate(r.date)},
+      {key:'status', label:'Status', type:'pill'},
+    ],
+    fields:[
+      {key:'orderId', label:'Order ID', required:true},
+      {key:'partner', label:'Delivery Partner', required:true},
+      {key:'address', label:'Delivery Address'},
+      {key:'date', label:'Date', type:'date'},
+      {key:'status', label:'Status', type:'select', options:['Pending','In Transit','Delivered','Failed']},
+    ],
+    seed:[
+      {deliveryId:'DL0001', orderId:'SO0001', partner:'Navi Logistics', address:'Sonipat, Haryana', date:'2026-05-21', status:'Delivered'},
+      {deliveryId:'DL0002', orderId:'SO0002', partner:'Green Mart Express', address:'Hyderabad, Telangana', date:'2026-05-23', status:'In Transit'},
+      {deliveryId:'DL0003', orderId:'SO0004', partner:'FastTrack Carriers', address:'Chennai, Tamil Nadu', date:'2026-05-20', status:'Delivered'},
+      {deliveryId:'DL0004', orderId:'SO0003', partner:'Navi Logistics', address:'Model Town, Ferozepur', date:'2026-05-24', status:'Pending'},
+    ],
+  },
+};
+
+function stampNow(){
+  const now = new Date();
+  return now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}) + ' ' + now.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit'});
+}
+
+/* ---- Build page markup for each generic resource ---- */
+function buildResourcePageHTML(cfg){
+  const filtersHTML = cfg.filters.map(f=>`
+    <select class="filter-select" id="filter-${cfg.key}-${f.key}">
+      <option value="">${f.label}</option>
+      ${(f.dynamic ? [] : f.options).map(o=>`<option value="${o}">${o}</option>`).join('')}
+    </select>`).join('');
+  const headCols = cfg.columns.map(c=>`<th>${c.label}</th>`).join('');
+  return `
+  <div class="panel">
+    <div class="panel-head">
+      <div><div class="panel-title">${cfg.panelTitle}</div><div class="panel-sub">${cfg.panelSub}</div></div>
+      <button class="btn btn-primary" id="add-${cfg.key}-btn">+ ${cfg.addLabel}</button>
+    </div>
+    <div class="toolbar">
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="text" id="search-${cfg.key}" placeholder="Search...">
+      </div>
+      ${filtersHTML}
+      <div class="spacer"></div>
+      <button class="btn btn-danger" id="delete-${cfg.key}-btn" disabled>Delete Selected</button>
+      <button class="btn" id="reset-${cfg.key}-btn">Reset</button>
+    </div>
+    <div style="overflow-x:auto;">
+      <table>
+        <thead><tr>
+          <th class="checkcol"><input type="checkbox" id="selectall-${cfg.key}"></th>
+          <th>#</th>
+          ${headCols}
+        </tr></thead>
+        <tbody id="tbody-${cfg.key}"></tbody>
+      </table>
+    </div>
+    <div class="table-foot">
+      <span id="count-${cfg.key}">Showing 0 records</span>
+      <div class="pager" id="pager-${cfg.key}"></div>
+    </div>
+  </div>`;
+}
+
+function mountResourcePages(){
+  const container = document.getElementById('dynamicPages');
+  Object.values(RESOURCES).forEach(cfg=>{
+    const div = document.createElement('div');
+    div.className = 'page';
+    div.id = 'page-' + cfg.key;
+    div.innerHTML = buildResourcePageHTML(cfg);
+    container.appendChild(div);
+  });
+}
+
+function populateDynamicFilter(cfg){
+  cfg.filters.filter(f=>f.dynamic).forEach(f=>{
+    const sel = document.getElementById(`filter-${cfg.key}-${f.key}`);
+    const cur = sel.value;
+    const vals = [...new Set(resourceState[cfg.key].data.map(r=>r[f.key]).filter(Boolean))].sort();
+    sel.innerHTML = `<option value="">${f.label}</option>` + vals.map(v=>`<option value="${v}">${v}</option>`).join('');
+    sel.value = cur;
+  });
+}
+
+function getFilteredResource(cfg){
+  const st = resourceState[cfg.key];
+  const q = document.getElementById(`search-${cfg.key}`).value.trim().toLowerCase();
+  let rows = st.data.filter(r=>{
+    if(!q) return true;
+    return cfg.searchKeys.some(k=>(String(r[k]||'')).toLowerCase().includes(q));
+  });
+  cfg.filters.forEach(f=>{
+    const val = document.getElementById(`filter-${cfg.key}-${f.key}`).value;
+    if(val) rows = rows.filter(r=>r[f.key]===val);
+  });
+  return rows;
+}
+
+function renderResourceTable(cfg){
+  const st = resourceState[cfg.key];
+  const filtered = getFilteredResource(cfg);
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  if(st.page > totalPages) st.page = totalPages;
+  const start = (st.page-1)*PAGE_SIZE;
+  const pageItems = filtered.slice(start, start+PAGE_SIZE);
+  const tbody = document.getElementById(`tbody-${cfg.key}`);
+  tbody.innerHTML = '';
+  if(pageItems.length === 0){
+    tbody.innerHTML = `<tr class="empty-row"><td colspan="${cfg.columns.length+2}">No records found.</td></tr>`;
+  } else {
+    pageItems.forEach((row, idx)=>{
+      const tr = document.createElement('tr');
+      const cells = cfg.columns.map(c=>{
+        const val = c.render ? c.render(row) : (row[c.key] ?? '');
+        if(c.type === 'pill') return `<td><span class="pill ${pillClassFor(row[c.key])}">${row[c.key]}</span></td>`;
+        return `<td>${val}</td>`;
+      }).join('');
+      tr.innerHTML = `
+        <td class="checkcol"><input type="checkbox" data-id="${row.id}" class="rowcheck-${cfg.key}" ${st.selected.has(row.id)?'checked':''}></td>
+        <td>${start+idx+1}</td>
+        ${cells}`;
+      tr.addEventListener('click', (e)=>{
+        if(e.target.type === 'checkbox') return;
+        openGenModal(cfg.key, row.id);
+      });
+      tr.querySelector(`.rowcheck-${cfg.key}`).addEventListener('click', (e)=>{
+        e.stopPropagation();
+        if(e.target.checked) st.selected.add(row.id); else st.selected.delete(row.id);
+        updateResourceDeleteBtn(cfg);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  document.getElementById(`count-${cfg.key}`).textContent = `Showing ${pageItems.length} of ${filtered.length} records`;
+  renderPager(`pager-${cfg.key}`, totalPages, st.page, (p)=>{ st.page = p; renderResourceTable(cfg); });
+  updateResourceDeleteBtn(cfg);
+}
+
+function updateResourceDeleteBtn(cfg){
+  const st = resourceState[cfg.key];
+  const btn = document.getElementById(`delete-${cfg.key}-btn`);
+  btn.disabled = st.selected.size === 0;
+  btn.textContent = st.selected.size ? `Delete Selected (${st.selected.size})` : 'Delete Selected';
+}
+
+function openGenModal(key, id){
+  const cfg = RESOURCES[key];
+  currentGenKey = key;
+  editingGenId = id || null;
+  const row = id ? resourceState[key].data.find(r=>r.id===id) : null;
+  document.getElementById('genModalTitle').textContent = (id ? 'Edit ' : 'New ') + cfg.singular;
+  const body = document.getElementById('genModalBody');
+  body.innerHTML = cfg.fields.map(f=>{
+    const val = row ? (row[f.key] ?? '') : '';
+    const fullClass = f.full ? ' full' : '';
+    if(f.type === 'select'){
+      return `<div class="field${fullClass}"><label>${f.label}</label><select id="gf_${f.key}">${f.options.map(o=>`<option ${o===val?'selected':''}>${o}</option>`).join('')}</select></div>`;
+    }
+    return `<div class="field${fullClass}"><label>${f.label}</label><input type="${f.type||'text'}" id="gf_${f.key}" placeholder="${f.placeholder||''}" value="${val}"></div>`;
+  }).join('');
+  if(!row){
+    cfg.fields.forEach(f=>{
+      if(f.type==='date'){ const el=document.getElementById(`gf_${f.key}`); if(el) el.value = new Date().toISOString().slice(0,10); }
+    });
+  }
+  document.getElementById('genModalOverlay').classList.add('open');
+}
+function closeGenModal(){ document.getElementById('genModalOverlay').classList.remove('open'); currentGenKey=null; editingGenId=null; }
+
+async function saveGenRecord(){
+  const cfg = RESOURCES[currentGenKey];
+  const st = resourceState[currentGenKey];
+  const data = {};
+  for(const f of cfg.fields){
+    const el = document.getElementById(`gf_${f.key}`);
+    let v = el.value;
+    if(f.type==='number') v = Number(v||0);
+    data[f.key] = typeof v === 'string' ? v.trim() : v;
+  }
+  const missingRequired = cfg.fields.find(f=>f.required && !data[f.key]);
+  if(missingRequired){ toast(`${missingRequired.label} is required`); return; }
+  const saveBtn = document.getElementById('genSaveBtn');
+  saveBtn.disabled = true; saveBtn.textContent = 'Saving...';
+  if(cfg.onSave) Object.assign(data, cfg.onSave(data) || {});
+  if(editingGenId){
+    const idx = st.data.findIndex(r=>r.id===editingGenId);
+    st.data[idx] = {...st.data[idx], ...data};
+  } else {
+    const seq = (st.data.length ? Math.max(...st.data.map(r=>Number((r.id||'').toString().replace(/\D/g,'')||0))) : 0) + 1;
+    const newId = cfg.idPrefix + String(seq).padStart(4,'0');
+    const idFieldName = ['orderId','allocationId','deliveryId'].includes(cfg.columns[0].key) ? cfg.columns[0].key : null;
+    const record = {id:newId, ...data};
+    if(idFieldName && !record[idFieldName]) record[idFieldName] = newId;
+    st.data.unshift(record);
+  }
+  const ok = await saveData(cfg.storageKey, st.data);
+  saveBtn.disabled = false; saveBtn.textContent = 'Save';
+  if(ok){
+    toast(cfg.singular + (editingGenId ? ' updated' : ' added'));
+    populateDynamicFilter(cfg);
+    closeGenModal();
+    renderResourceTable(cfg);
+    refreshDashboardIfActive();
+  }
+}
+
+async function deleteSelectedResource(cfg){
+  const st = resourceState[cfg.key];
+  if(st.selected.size === 0) return;
+  if(!confirm(`Delete ${st.selected.size} selected record(s)?`)) return;
+  const backup = st.data;
+  st.data = st.data.filter(r=>!st.selected.has(r.id));
+  const ok = await saveData(cfg.storageKey, st.data);
+  if(!ok){ st.data = backup; return; }
+  st.selected.clear();
+  populateDynamicFilter(cfg);
+  renderResourceTable(cfg);
+  toast('Selected records deleted');
+  refreshDashboardIfActive();
+}
+
+function wireResourceEvents(cfg){
+  document.getElementById(`search-${cfg.key}`).addEventListener('input', ()=>{ resourceState[cfg.key].page=1; renderResourceTable(cfg); });
+  cfg.filters.forEach(f=>{
+    document.getElementById(`filter-${cfg.key}-${f.key}`).addEventListener('change', ()=>{ resourceState[cfg.key].page=1; renderResourceTable(cfg); });
+  });
+  document.getElementById(`reset-${cfg.key}-btn`).addEventListener('click', ()=>{
+    document.getElementById(`search-${cfg.key}`).value='';
+    cfg.filters.forEach(f=>document.getElementById(`filter-${cfg.key}-${f.key}`).value='');
+    resourceState[cfg.key].page=1; renderResourceTable(cfg);
+  });
+  document.getElementById(`add-${cfg.key}-btn`).addEventListener('click', ()=>openGenModal(cfg.key, null));
+  document.getElementById(`delete-${cfg.key}-btn`).addEventListener('click', ()=>deleteSelectedResource(cfg));
+  document.getElementById(`selectall-${cfg.key}`).addEventListener('change', (e)=>{
+    const filtered = getFilteredResource(cfg);
+    const st = resourceState[cfg.key];
+    if(e.target.checked) filtered.forEach(r=>st.selected.add(r.id));
+    else filtered.forEach(r=>st.selected.delete(r.id));
+    renderResourceTable(cfg);
+  });
+}
+
+document.getElementById('genModalClose').addEventListener('click', closeGenModal);
+document.getElementById('genCancelBtn').addEventListener('click', closeGenModal);
+document.getElementById('genSaveBtn').addEventListener('click', saveGenRecord);
+document.getElementById('genModalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='genModalOverlay') closeGenModal(); });
+
+/* ==================================================================
+   DASHBOARD
+   ================================================================== */
+function buildDashboardHTML(){
+  return `
+    <div class="stat-row">
+      <div class="stat-card"><div class="stat-icon green">📦</div><div><div class="stat-label">Total Products</div><div class="stat-value" id="dashTotalProducts">0</div></div></div>
+      <div class="stat-card"><div class="stat-icon amber">🧾</div><div><div class="stat-label">Pending Orders</div><div class="stat-value" id="dashPendingOrders">0</div></div></div>
+      <div class="stat-card"><div class="stat-icon blue">🚚</div><div><div class="stat-label">Deliveries</div><div class="stat-value" id="dashDeliveries">0</div></div></div>
+      <div class="stat-card"><div class="stat-icon red">⚠️</div><div><div class="stat-label">Low Stock Items</div><div class="stat-value" id="dashLowStock">0</div></div></div>
+    </div>
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start;" class="report-grid">
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Top Products by Purchase Volume</div><div class="panel-sub">Based on current purchase records</div></div></div>
+        <div style="padding:16px 18px;" id="dashTopProducts"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Recent Activity</div></div></div>
+        <div style="padding:6px 18px 12px;" id="dashActivity"></div>
+      </div>
+    </div>`;
+}
+function renderDashboard(){
+  if(!dataReady || !resourceState.medicines) return;
+  document.getElementById('dashTotalProducts').textContent = rawMaterials.length + resourceState.medicines.data.length;
+  document.getElementById('dashPendingOrders').textContent = resourceState.salesorders.data.filter(o=>o.orderStatus==='Pending' || o.orderStatus==='Processing').length;
+  document.getElementById('dashDeliveries').textContent = resourceState.delivery.data.filter(d=>d.status!=='Delivered').length;
+  document.getElementById('dashLowStock').textContent = rawMaterials.filter(r=>r.status==='Low Stock').length + resourceState.medicines.data.filter(m=>m.status==='Low Stock').length;
+
+  const byProduct = {};
+  purchases.forEach(p=>{
+    const qtyNum = parseFloat(String(p.qty).replace(/[^0-9.]/g,'')) || 0;
+    byProduct[p.product] = (byProduct[p.product]||0) + qtyNum;
+  });
+  const top = Object.entries(byProduct).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const maxVal = top.length ? top[0][1] : 1;
+  document.getElementById('dashTopProducts').innerHTML = top.length ? top.map(([name,val])=>`
+    <div style="margin-bottom:10px;">
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>${name}</span><span style="color:var(--muted);">${val.toLocaleString('en-IN')} Kg</span></div>
+      <div style="background:var(--paper);border-radius:6px;height:8px;overflow:hidden;"><div style="width:${Math.round(val/maxVal*100)}%;height:100%;background:var(--green-accent);"></div></div>
+    </div>`).join('') : '<div style="color:var(--muted);font-size:12.5px;">No purchase data yet.</div>';
+
+  const activities = [
+    ...purchases.slice(0,2).map(p=>({text:`Purchase recorded from ${p.vendor}`, time:fmtDate(p.date)})),
+    ...resourceState.salesorders.data.slice(0,2).map(o=>({text:`Order ${o.orderId} — ${o.orderStatus}`, time:fmtDate(o.date)})),
+    ...resourceState.delivery.data.slice(0,2).map(d=>({text:`Delivery ${d.deliveryId} — ${d.status}`, time:fmtDate(d.date)})),
+  ].slice(0,6);
+  document.getElementById('dashActivity').innerHTML = activities.length ? activities.map(a=>`
+    <div class="activity-item"><div class="activity-dot"></div><div><div>${a.text}</div><div class="activity-time">${a.time}</div></div></div>`).join('')
+    : '<div style="color:var(--muted);font-size:12.5px;padding:10px 0;">No recent activity.</div>';
+}
+function refreshDashboardIfActive(){
+  if(document.getElementById('page-dashboard') && document.getElementById('page-dashboard').classList.contains('active')) renderDashboard();
+  if(document.getElementById('page-reports') && document.getElementById('page-reports').classList.contains('active')) renderReports();
+}
+
+/* ==================================================================
+   REPORTS
+   ================================================================== */
+function buildReportsHTML(){
+  return `
+    <div class="report-grid">
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Purchases by Status</div></div><button class="btn" id="exportPurchasesBtn">Export CSV</button></div>
+        <div style="padding:12px 18px;" id="reportPurchaseStatus"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Sales Orders by Status</div></div><button class="btn" id="exportOrdersBtn">Export CSV</button></div>
+        <div style="padding:12px 18px;" id="reportOrderStatus"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Raw Materials — Low Stock</div></div><button class="btn" id="exportRmBtn">Export CSV</button></div>
+        <div style="padding:12px 18px;" id="reportLowStock"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><div><div class="panel-title">Deliveries by Status</div></div><button class="btn" id="exportDeliveryBtn">Export CSV</button></div>
+        <div style="padding:12px 18px;" id="reportDeliveryStatus"></div>
+      </div>
+    </div>`;
+}
+function groupCount(arr, key){
+  const out = {};
+  arr.forEach(x=>{ out[x[key]] = (out[x[key]]||0)+1; });
+  return out;
+}
+function renderReports(){
+  if(!dataReady || !resourceState.salesorders) return;
+  const pStatus = groupCount(purchases, 'status');
+  document.getElementById('reportPurchaseStatus').innerHTML = Object.entries(pStatus).map(([k,v])=>`<div class="report-row"><span>${k}</span><span><b>${v}</b></span></div>`).join('') || '<div style="color:var(--muted);font-size:12.5px;">No data.</div>';
+
+  const oStatus = groupCount(resourceState.salesorders.data, 'orderStatus');
+  document.getElementById('reportOrderStatus').innerHTML = Object.entries(oStatus).map(([k,v])=>`<div class="report-row"><span>${k}</span><span><b>${v}</b></span></div>`).join('') || '<div style="color:var(--muted);font-size:12.5px;">No data.</div>';
+
+  const low = rawMaterials.filter(r=>r.status==='Low Stock');
+  document.getElementById('reportLowStock').innerHTML = low.length ? low.map(r=>`<div class="report-row"><span>${r.name}</span><span style="color:var(--red);"><b>${r.opening-r.consumed} ${r.unit}</b></span></div>`).join('') : '<div style="color:var(--muted);font-size:12.5px;">Nothing low on stock.</div>';
+
+  const dStatus = groupCount(resourceState.delivery.data, 'status');
+  document.getElementById('reportDeliveryStatus').innerHTML = Object.entries(dStatus).map(([k,v])=>`<div class="report-row"><span>${k}</span><span><b>${v}</b></span></div>`).join('') || '<div style="color:var(--muted);font-size:12.5px;">No data.</div>';
+}
+function downloadCSV(filename, rows){
+  if(!rows.length){ toast('Nothing to export'); return; }
+  const headers = Object.keys(rows[0]);
+  const csv = [headers.join(',')].concat(rows.map(r=>headers.map(h=>`"${String(r[h]??'').replace(/"/g,'""')}"`).join(','))).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename; a.click();
+  URL.revokeObjectURL(url);
+}
+
+/* ==================================================================
+   SETTINGS
+   ================================================================== */
+const SETTINGS_KEY = 'saavi_settings_v1';
+let appSettings = {companyName:'Saavi Nutrition', contactEmail:'', lowStockThreshold:500, currency:'₹'};
+function buildSettingsHTML(){
+  return `
+    <div class="panel">
+      <div class="panel-head"><div><div class="panel-title">Company Settings</div><div class="panel-sub">These preferences are shared across everyone using this tool</div></div></div>
+      <div class="settings-form">
+        <div class="field"><label>Company Name</label><input type="text" id="set_companyName"></div>
+        <div class="field"><label>Contact Email</label><input type="email" id="set_contactEmail"></div>
+        <div class="field"><label>Low Stock Threshold (Kg)</label><input type="number" id="set_lowStockThreshold"></div>
+        <div class="field"><label>Currency Symbol</label><input type="text" id="set_currency" maxlength="3"></div>
+        <div class="field full"><button class="btn btn-primary" id="saveSettingsBtn">Save Settings</button></div>
+      </div>
+    </div>`;
+}
+function fillSettingsForm(){
+  document.getElementById('set_companyName').value = appSettings.companyName;
+  document.getElementById('set_contactEmail').value = appSettings.contactEmail;
+  document.getElementById('set_lowStockThreshold').value = appSettings.lowStockThreshold;
+  document.getElementById('set_currency').value = appSettings.currency;
+}
+async function saveSettings(){
+  appSettings = {
+    companyName: document.getElementById('set_companyName').value.trim() || 'Saavi Nutrition',
+    contactEmail: document.getElementById('set_contactEmail').value.trim(),
+    lowStockThreshold: Number(document.getElementById('set_lowStockThreshold').value || 0),
+    currency: document.getElementById('set_currency').value.trim() || '₹',
+  };
+  const btn = document.getElementById('saveSettingsBtn');
+  btn.disabled = true; btn.textContent = 'Saving...';
+  const ok = await saveData(SETTINGS_KEY, appSettings);
+  btn.disabled = false; btn.textContent = 'Save Settings';
+  if(ok){
+    toast('Settings saved');
+    document.querySelector('.brand-name').textContent = '🌿 ' + appSettings.companyName.toUpperCase();
+  }
+}
+
+/* ---------------- Navigation ---------------- */
+const pageMeta = {
+  purchase: {title:'Purchase Maintenance', crumb:'Dashboard / Resource Maintenance / Purchase Maintenance'},
+  rawmaterials: {title:'Raw Materials', crumb:'Dashboard / Resource Maintenance / Raw Materials'},
+  dashboard: {title:'Dashboard', crumb:'Dashboard'},
+  medicines: {title:'Medicines', crumb:'Dashboard / Resource Maintenance / Medicines'},
+  salesorders: {title:'Sales Orders', crumb:'Dashboard / Sales Orders'},
+  allocations: {title:'Allocations', crumb:'Dashboard / Allocations'},
+  delivery: {title:'Delivery Management', crumb:'Dashboard / Delivery Management'},
+  reports: {title:'Reports', crumb:'Dashboard / Reports'},
+  settings: {title:'Settings', crumb:'Dashboard / Settings'},
+};
+document.querySelectorAll('.nav-item').forEach(item=>{
+  item.addEventListener('click', ()=>{
+    const key = item.dataset.page;
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    item.classList.add('active');
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+key).classList.add('active');
+    document.getElementById('topTitle').textContent = pageMeta[key].title;
+    document.getElementById('topCrumb').textContent = pageMeta[key].crumb;
+    document.getElementById('sidebar').classList.remove('open');
+    if(key==='dashboard') renderDashboard();
+    if(key==='reports') renderReports();
+  });
+});
+document.getElementById('menuBtn').addEventListener('click', ()=>{
+  document.getElementById('sidebar').classList.toggle('open');
+});
+
+/* ---------------- Wire up events ---------------- */
+document.getElementById('purchaseSearch').addEventListener('input', ()=>{ purchasePage=1; renderPurchaseTable(); });
+document.getElementById('purchaseStatusFilter').addEventListener('change', ()=>{ purchasePage=1; renderPurchaseTable(); });
+document.getElementById('purchasePaymentFilter').addEventListener('change', ()=>{ purchasePage=1; renderPurchaseTable(); });
+document.getElementById('resetPurchaseBtn').addEventListener('click', ()=>{
+  document.getElementById('purchaseSearch').value='';
+  document.getElementById('purchaseStatusFilter').value='';
+  document.getElementById('purchasePaymentFilter').value='';
+  purchasePage=1; renderPurchaseTable();
+});
+document.getElementById('addPurchaseBtn').addEventListener('click', ()=>openPurchaseModal(null));
+document.getElementById('purchaseModalClose').addEventListener('click', closePurchaseModal);
+document.getElementById('purchaseCancelBtn').addEventListener('click', closePurchaseModal);
+document.getElementById('purchaseSaveBtn').addEventListener('click', savePurchase);
+document.getElementById('deletePurchaseBtn').addEventListener('click', deleteSelectedPurchases);
+document.getElementById('purchaseSelectAll').addEventListener('change', (e)=>{
+  const filtered = getFilteredPurchases();
+  if(e.target.checked) filtered.forEach(p=>purchaseSelected.add(p.id));
+  else filtered.forEach(p=>purchaseSelected.delete(p.id));
+  renderPurchaseTable();
+});
+document.getElementById('purchaseModalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='purchaseModalOverlay') closePurchaseModal(); });
+
+document.getElementById('rmSearch').addEventListener('input', ()=>{ rmPage=1; renderRmTable(); });
+document.getElementById('rmCategoryFilter').addEventListener('change', ()=>{ rmPage=1; renderRmTable(); });
+document.getElementById('rmStatusFilter').addEventListener('change', ()=>{ rmPage=1; renderRmTable(); });
+document.getElementById('resetRmBtn').addEventListener('click', ()=>{
+  document.getElementById('rmSearch').value='';
+  document.getElementById('rmCategoryFilter').value='';
+  document.getElementById('rmStatusFilter').value='';
+  rmPage=1; renderRmTable();
+});
+document.getElementById('addRmBtn').addEventListener('click', ()=>openRmModal(null));
+document.getElementById('rmModalClose').addEventListener('click', closeRmModal);
+document.getElementById('rmCancelBtn').addEventListener('click', closeRmModal);
+document.getElementById('rmSaveBtn').addEventListener('click', saveRm);
+document.getElementById('deleteRmBtn').addEventListener('click', deleteSelectedRm);
+document.getElementById('rmSelectAll').addEventListener('change', (e)=>{
+  const filtered = getFilteredRm();
+  if(e.target.checked) filtered.forEach(r=>rmSelected.add(r.id));
+  else filtered.forEach(r=>rmSelected.delete(r.id));
+  renderRmTable();
+});
+document.getElementById('rmModalOverlay').addEventListener('click', (e)=>{ if(e.target.id==='rmModalOverlay') closeRmModal(); });
+
+/* ---------------- Mount dashboard / reports / settings page shells ---------------- */
+function mountExtraPages(){
+  const container = document.getElementById('dynamicPages');
+  const dash = document.createElement('div'); dash.className='page'; dash.id='page-dashboard'; dash.innerHTML = buildDashboardHTML();
+  const rep = document.createElement('div'); rep.className='page'; rep.id='page-reports'; rep.innerHTML = buildReportsHTML();
+  const set = document.createElement('div'); set.className='page'; set.id='page-settings'; set.innerHTML = buildSettingsHTML();
+  container.appendChild(dash); container.appendChild(rep); container.appendChild(set);
+}
+
+/* ---------------- Init ---------------- */
+async function init(){
+  purchases = await loadData(LS_PURCHASE, seedPurchases);
+  rawMaterials = await loadData(LS_RM, seedRawMaterials);
+  appSettings = await loadData(SETTINGS_KEY, appSettings);
+
+  mountResourcePages();
+  mountExtraPages();
+
+  for(const cfg of Object.values(RESOURCES)){
+    resourceState[cfg.key] = {data: await loadData(cfg.storageKey, cfg.seed), selected: new Set(), page: 1};
+    populateDynamicFilter(cfg);
+    wireResourceEvents(cfg);
+    renderResourceTable(cfg);
+  }
+
+  document.getElementById('exportPurchasesBtn').addEventListener('click', ()=>downloadCSV('purchases.csv', purchases));
+  document.getElementById('exportOrdersBtn').addEventListener('click', ()=>downloadCSV('sales_orders.csv', resourceState.salesorders.data));
+  document.getElementById('exportRmBtn').addEventListener('click', ()=>downloadCSV('raw_materials.csv', rawMaterials));
+  document.getElementById('exportDeliveryBtn').addEventListener('click', ()=>downloadCSV('deliveries.csv', resourceState.delivery.data));
+  document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+  fillSettingsForm();
+  if(appSettings.companyName) document.querySelector('.brand-name').textContent = '🌿 ' + appSettings.companyName.toUpperCase();
+
+  dataReady = true;
+  populateRmCategoryFilter();
+  renderPurchaseTable();
+  renderRmTable();
+}
+init();
+
+/* Poll shared storage every few seconds so changes made by other users show up live,
+   without disturbing whatever the current person is doing (typing, an open modal, a selection). */
+setInterval(async ()=>{
+  if(!dataReady) return;
+  const modalOpen = document.getElementById('purchaseModalOverlay').classList.contains('open') ||
+                     document.getElementById('rmModalOverlay').classList.contains('open') ||
+                     document.getElementById('genModalOverlay').classList.contains('open');
+  if(modalOpen) return;
+  try{
+    const [pResult, rResult] = await Promise.all([
+      window.storage.get(LS_PURCHASE, true).catch(()=>null),
+      window.storage.get(LS_RM, true).catch(()=>null),
+    ]);
+    if(pResult && pResult.value){
+      const fresh = JSON.stringify(purchases) !== pResult.value;
+      if(fresh){ purchases = JSON.parse(pResult.value); renderPurchaseTable(); }
+    }
+    if(rResult && rResult.value){
+      const fresh = JSON.stringify(rawMaterials) !== rResult.value;
+      if(fresh){ rawMaterials = JSON.parse(rResult.value); populateRmCategoryFilter(); renderRmTable(); }
+    }
+    for(const cfg of Object.values(RESOURCES)){
+      const result = await window.storage.get(cfg.storageKey, true).catch(()=>null);
+      if(result && result.value){
+        const st = resourceState[cfg.key];
+        const fresh = JSON.stringify(st.data) !== result.value;
+        if(fresh){ st.data = JSON.parse(result.value); populateDynamicFilter(cfg); renderResourceTable(cfg); }
+      }
+    }
+    refreshDashboardIfActive();
+  }catch(e){ /* silent — next poll will retry */ }
+}, 4000);
+</script>
+</body>
+</html>

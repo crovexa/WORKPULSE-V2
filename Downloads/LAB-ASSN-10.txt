@@ -1,0 +1,142 @@
+```html
+<!DOCTYPE html>
+<html><head>
+    <title>Student Dashboard</title>
+
+    <!-- React CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+    body { margin: 0; font-family: Arial, sans-serif;  background-color: #f2f4f8; }
+
+        .navbar {background-color: #243b55; color: white; padding: 20px; font-size: 22px; }
+
+        .layout {display: flex; min-height: 90vh; }
+
+        .sidebar {width: 180px; background-color: #34495e; color: white; padding: 20px; }
+
+        .sidebar p { padding: 10px; background-color: #46627f; }
+
+        .content {flex: 1; padding: 25px;  }
+
+        .card { background-color: white; padding: 20px; border-radius: 8px;
+            width: 200px;   box-shadow: 0 2px 5px #ccc;   }
+
+        .card h2 {    color: #243b55;   }
+
+        input { padding: 10px; margin: 10px 5px 10px 0;  }
+
+        button {  padding: 10px 15px; background-color: #243b55;  color: white;
+            border: none; cursor: pointer;  }
+
+        button:hover {  background-color: #46627f;  }
+
+        table {  width: 100%;  border-collapse: collapse;  background-color: white;
+            margin-top: 15px;   }
+
+        th, td { padding: 12px;  border: 1px solid #ddd;  text-align: left;  }
+
+        th { background-color: #243b55; color: white;  }
+
+        @media (max-width: 600px) {  .layout { flex-direction: column;  }
+
+            .sidebar {  width: auto;    }
+
+            .content {padding: 15px;    }        }
+    </style></head>
+
+<body>
+    <!-- React Root -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        // Navbar Component
+        function Navbar() {  return (
+                <div className="navbar"> Sri Aurobindo College - Student Dashboard </div> ); }
+
+        // Sidebar Component
+        function Sidebar() { return ( <div className="sidebar">
+                    <h3>Menu</h3>      <p>Dashboard</p>    <p>Student Details</p>   </div>  ); }
+
+        // Main Dashboard Component
+        function App() {
+
+            // Student data using useState
+            const [students, setStudents] = React.useState([
+                { id: 1, name: "Rahul", course: "BCA" },
+                { id: 2, name: "Priya", course: "BCA" },
+                { id: 3, name: "Amit", course: "BCA" }
+            ]);
+
+            const [newName, setNewName] = React.useState("");
+
+            // Add a new student
+            function addStudent() {if (newName.trim() === "") {
+                    alert("Please enter student name");      return;     }
+
+                const newStudent = {
+                    id: Date.now(),
+                    name: newName.trim(),
+                    course: "BCA"  };
+
+                setStudents([...students, newStudent]);
+
+                setNewName("");    }
+
+            return (    <>
+                    <Navbar />
+                    <div className="layout">
+                        <Sidebar />
+                        <div className="content">
+                            <h2>Dashboard Overview</h2>
+                            {/* Total Students Card */}
+                            <div className="card">
+                                <h3>Total Students</h3>
+                                <h2>{students.length}</h2>
+                            </div>
+
+                            <h2>Student Details</h2>
+
+                            {/* Add Student */}
+                            <input
+                                type="text"
+                                placeholder="Enter student name"
+                                value={newName}
+                                onChange={(e) =>
+                                    setNewName(e.target.value)
+                                }
+                            />
+
+                            <button onClick={addStudent}>
+                                Add Student
+                            </button>
+
+                            {/* Student Table */}
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Course</th>
+                                    </tr>
+                                </thead>
+
+                                <tbody>
+                                    {students.map(student => (
+                                        <tr key={student.id}>
+                                            <td>{student.id}</td>
+                                            <td>{student.name}</td>
+                                            <td>{student.course}</td>
+                                        </tr>
+                                    ))}
+                                </tbody>   </table> </div> </div>  </> );  }
+
+        // Create Root and Render
+        const root = ReactDOM.createRoot(
+            document.getElementById("root") );
+
+        root.render(<App />);
+    </script></body></html>
+```

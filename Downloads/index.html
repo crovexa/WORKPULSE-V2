@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Savi Nutrition — Become a Salesman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .navbar{display:flex;align-items:center;justify-content:space-between;padding:18px 48px;background:#fff;border-bottom:1px solid var(--line);}
+  .navbar .brand{padding:0;display:flex;align-items:center;gap:10px;}
+  .navbar .brand .leaf{background:var(--green-light);color:var(--green);width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;}
+  .navbar .brand h1{color:var(--ink);font-size:17px;}
+  .navbar .brand p{color:var(--muted);margin:0;font-size:10.5px;}
+  .navlinks{display:flex;gap:34px;list-style:none;margin:0;padding:0;}
+  .navlinks a{text-decoration:none;color:var(--ink);font-size:14.5px;font-weight:500;padding-bottom:6px;}
+  .navlinks a.active{color:var(--green);border-bottom:2px solid var(--green);font-weight:600;}
+  .navphone{display:flex;align-items:center;gap:9px;color:var(--ink);font-weight:600;font-size:14.5px;}
+  .navphone .pi{width:34px;height:34px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;}
+
+  .hero{position:relative;min-height:640px;display:flex;align-items:center;overflow:hidden;
+    background:linear-gradient(90deg, #eef2ed 0%, #eef2ed 42%, transparent 42%),
+      linear-gradient(180deg, rgba(255,255,255,.15), rgba(0,0,0,.05)), 
+      linear-gradient(120deg,#cfe0d6,#9fbfae);
+  }
+  .hero-inner{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:1400px;margin:0 auto;padding:0 48px;align-items:center;gap:20px;}
+  .hero-copy .eyebrow{display:inline-block;background:var(--green-dark);color:#fff;padding:9px 18px;border-radius:20px;font-size:13px;font-weight:600;margin-bottom:22px;}
+  .hero-copy h2{font-size:52px;line-height:1.08;font-weight:800;color:var(--ink);}
+  .hero-copy h2 span{color:var(--green);display:block;}
+  .hero-copy p{font-size:15px;color:#3c4653;margin:18px 0 26px;max-width:440px;line-height:1.6;}
+  .perks{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:28px;max-width:480px;}
+  .perk{background:#fff;border-radius:12px;padding:16px;box-shadow:var(--shadow);}
+  .perk .pic{width:38px;height:38px;border-radius:10px;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:17px;margin-bottom:10px;}
+  .perk b{display:block;font-size:13.5px;margin-bottom:4px;}
+  .perk span{font-size:11.5px;color:var(--muted);line-height:1.4;}
+  .hero-ctas{display:flex;gap:14px;}
+  .hero-visual{position:relative;height:560px;border-radius:20px;overflow:hidden;background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,.25), transparent 40%),
+      linear-gradient(160deg,#87a893,#4d7359 60%, #35543f);
+  }
+  .hero-visual .barn{position:absolute;right:-30px;top:30px;width:280px;height:170px;background:#f4f1ea;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.2);}
+  .hero-visual .barn::before{content:'';position:absolute;top:-38px;left:-10px;right:-10px;height:60px;background:var(--green-dark);clip-path:polygon(0 100%,50% 0,100% 100%);}
+  .hero-visual .man{position:absolute;left:38%;bottom:0;width:62%;height:88%;background:linear-gradient(160deg,#1c5c3c,#0e3d27);border-radius:130px 130px 0 0;box-shadow:0 20px 40px rgba(0,0,0,.25);}
+  .hero-visual .man::before{content:'';position:absolute;left:50%;top:-16%;transform:translateX(-50%);width:34%;height:34%;border-radius:50%;background:#e7b98f;}
+  .hero-visual .cap{position:absolute;left:50%;top:-26%;transform:translateX(-50%);width:40%;height:16%;border-radius:50% 50% 0 0;background:var(--green-dark);}
+  .products-strip{position:absolute;left:16px;bottom:16px;display:flex;gap:8px;}
+  .products-strip .bag{width:44px;height:64px;border-radius:6px;box-shadow:0 6px 14px rgba(0,0,0,.25);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-size:8px;font-weight:700;padding-bottom:5px;text-align:center;}
+  .badge-tag{position:absolute;top:20px;right:24px;background:#fff;border-radius:50%;width:70px;height:70px;display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow-md);}
+  .badge-tag .bt-inner{text-align:center;color:var(--green-dark);}
+  .badge-tag .bt-inner b{display:block;font-size:11px;font-weight:800;line-height:1.1;}
+
+  @media (max-width:980px){
+    .hero-inner{grid-template-columns:1fr;}
+    .hero{background:#eef2ed;}
+    .hero-visual{display:none;}
+    .navlinks{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<header class="navbar">
+  <div class="brand">
+    <div class="leaf">🐄</div>
+    <div><h1>SAVI NUTRITION</h1><p>Better Nutrition, Better Production</p></div>
+  </div>
+  <ul class="navlinks">
+    <li><a href="#" class="active">Home</a></li>
+    <li><a href="#">About Us</a></li>
+    <li><a href="#">Our Products</a></li>
+    <li><a href="#">Quality</a></li>
+    <li><a href="#">Careers</a></li>
+    <li><a href="#">Contact Us</a></li>
+  </ul>
+  <div class="navphone"><span class="pi">📞</span> +91 98765 43210</div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="eyebrow">Deliver Quality. Drive Growth.</span>
+      <h2>Become a<span>Salesman</span></h2>
+      <p>Join Savi Nutrition and be a part of our mission to provide premium cattle feed to every farmer.</p>
+
+      <div class="perks">
+        <div class="perk"><div class="pic">🧑‍💼</div><b>Attractive Incentives</b><span>Earn more with performance based incentives</span></div>
+        <div class="perk"><div class="pic">👛</div><b>High Earnings Potential</b><span>More sales, more earnings</span></div>
+        <div class="perk"><div class="pic">📅</div><b>Flexible Working</b><span>Manage your time and grow your career</span></div>
+        <div class="perk"><div class="pic">🛡️</div><b>Growth Opportunities</b><span>Build your future with Savi Nutrition</span></div>
+      </div>
+
+      <div class="hero-ctas">
+        <a href="register.html" class="btn btn-primary btn-lg">👤+ Join Now →</a>
+        <a href="login.html" class="btn btn-outline btn-lg">Already a Salesman? Login →</a>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="barn"></div>
+      <div class="badge-tag"><div class="bt-inner"><b>SAVI<br>NUTRITION</b></div></div>
+      <div class="cap"></div>
+      <div class="man"></div>
+      <div class="products-strip">
+        <div class="bag" style="background:#e0a72e;">PROTIN<br>GOLD</div>
+        <div class="bag" style="background:#5b3fa0;">PROTIN<br>GOLD</div>
+        <div class="bag" style="background:#1f7a52;">MILK<br>BOOSTER</div>
+        <div class="bag" style="background:#1e4d8f;">CALF<br>STARTER</div>
+        <div class="bag" style="background:#c9502f;">ENERGY<br>PLUS</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</body>
+</html>

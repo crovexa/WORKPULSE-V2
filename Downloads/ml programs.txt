@@ -1,0 +1,579 @@
+
+
+program 1 : Data preprocessing ( dabites )
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+from sklearn.preprocessing import MinMaxScaler
+
+df = pd.read_csv('diabetes.csv')
+cols_with_zeros = ['Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI']
+for col in cols_with_zeros:
+    df[col] = df[col].replace(0, np.nan)
+    df[col] = df[col].fillna(df[col].median())
+
+print("Summary Statistics:")
+print(df.describe())
+print(f"\nMissing values:\n{df.isnull().sum()}")
+
+scaler = MinMaxScaler()
+feature_cols = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness',
+                'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age']
+df[feature_cols] = scaler.fit_transform(df[feature_cols])
+print("\nAfter normalization:\n", df.describe())
+
+plt.figure(figsize=(15, 10))
+plt.subplot(221); df['Outcome'].value_counts().plot(kind='bar'); plt.title('Class Distribution')
+plt.subplot(222); sns.histplot(df['Glucose'], bins=30); plt.title('Glucose Distribution')
+plt.subplot(223); sns.boxplot(x='Outcome', y='Age', data=df); plt.title('Age vs Outcome')
+plt.subplot(224); corr = df.corr(); sns.heatmap(corr, annot=True, cmap='coolwarm'); plt.title('Correlation Matrix')
+plt.tight_layout(); plt.show()
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+program 2: Linear regression 
+
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error, r2_score
+import matplotlib.pyplot as plt
+
+url = 'https://archive.ics.uci.edu/ml/machine-learning-databases/auto-mpg/auto-mpg.data'
+columns = ['mpg', 'cylinders', 'displacement', 'horsepower', 'weight', 'acceleration', 'model_year', 'origin', 'car_name']
+df = pd.read_csv(url, names=columns, sep=r'\s+', na_values='?')
+df = df.dropna()
+df = df.drop('car_name', axis=1)
+
+X = df.drop('mpg', axis=1)
+y = df['mpg']
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+model = LinearRegression()
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+mse = mean_squared_error(y_test, y_pred)
+r2 = r2_score(y_test, y_pred)
+print(f"Mean Squared Error: {mse:.4f}")
+print(f"R-squared Score: {r2:.4f}")
+print(f"Coefficients: {dict(zip(X.columns, model.coef_))}")
+print(f"Intercept: {model.intercept_:.4f}")
+
+plt.figure(figsize=(10, 6))
+plt.scatter(y_test, y_pred, alpha=0.6)
+plt.plot([y.min(), y.max()], [y.min(), y.max()], 'r--', lw=2)
+plt.xlabel('Actual MPG'); plt.ylabel('Predicted MPG')
+plt.title('Linear Regression: Actual vs Predicted MPG')
+plt.show()
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+program 3: Logistic  regression 
+
+
+import pandas as pd
+import numpy as np
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+cancer = load_breast_cancer()
+X = pd.DataFrame(cancer.data, columns=cancer.feature_names)
+y = cancer.target
+print(f"Dataset: {X.shape[0]} samples, {X.shape[1]} features")
+print(f"Classes: {cancer.target_names}")
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+y_pred = model.predict(X_test)
+
+acc = accuracy_score(y_test, y_pred)
+cm = confusion_matrix(y_test, y_pred)
+print(f"Accuracy: {acc:.4f}")
+print(f"Confusion Matrix:\n{cm}")
+print(f"\nClassification Report:\n{classification_report(y_test, y_pred, target_names=cancer.target_names)}")
+
+plt.figure(figsize=(6, 5))
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues', xticklabels=cancer.target_names, yticklabels=cancer.target_names)
+plt.xlabel('Predicted'); plt.ylabel('True'); plt.title('Confusion Matrix')
+plt.show()
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+program 4: decision tree
+
+
+
+
+import pandas as pd
+import numpy as np
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier, plot_tree
+from sklearn.metrics import accuracy_score, precision_score, classification_report
+import matplotlib.pyplot as plt
+
+df = pd.read_csv('bank-additional-full.csv', sep=';')
+df['y'] = df['y'].map({'yes': 1, 'no': 0})
+numeric_cols = df.select_dtypes(include=[np.number]).columns.tolist()
+X = df[numeric_cols[:-1]]
+y = df['y']
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42)
+dt = DecisionTreeClassifier(max_depth=5, criterion='entropy', random_state=42)
+dt.fit(X_train, y_train)
+y_pred = dt.predict(X_test)
+
+acc = accuracy_score(y_test, y_pred)
+prec = precision_score(y_test, y_pred)
+print(f"Accuracy: {acc:.4f}")
+print(f"Precision: {prec:.4f}")
+print(f"\nClassification Report:\n{classification_report(y_test, y_pred)}")
+
+feat_imp = sorted(zip(X.columns, dt.feature_importances_), key=lambda x: x[1], reverse=True)
+print("\nTop 5 Features:")
+for name, imp in feat_imp[:5]:
+    print(f"  {name}: {imp:.4f}")
+
+plt.figure(figsize=(20, 12))
+plot_tree(dt, filled=True, feature_names=X.columns.tolist(), rounded=True, max_depth=3)
+plt.title('Decision Tree (Bank Marketing)')
+plt.show()
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+program 5: Activation function 
+
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+def step(x): return np.where(x >= 0, 1, 0)
+def sigmoid(x): return 1 / (1 + np.exp(-x))
+def tanh(x): return np.tanh(x)
+def relu(x): return np.maximum(0, x)
+
+x = np.linspace(-10, 10, 1000)
+y_step = step(x); y_sigmoid = sigmoid(x); y_tanh = tanh(x); y_relu = relu(x)
+
+plt.figure(figsize=(14, 10))
+functions = [('Step', y_step), ('Sigmoid', y_sigmoid), ('Tanh', y_tanh), ('ReLU', y_relu)]
+for i, (name, y_vals) in enumerate(functions, 1):
+    plt.subplot(2, 2, i)
+    plt.plot(x, y_vals, 'b-', linewidth=2)
+    plt.axhline(y=0, color='gray', linestyle='--', alpha=0.5)
+    plt.axvline(x=0, color='gray', linestyle='--', alpha=0.5)
+    plt.title(f'{name} Activation'); plt.xlabel('Input'); plt.ylabel('Output'); plt.grid(True, alpha=0.3)
+    plt.ylim(-1.5, 1.5) if name != 'ReLU' else plt.ylim(-1, 5)
+    print(f"\n{name}:")
+    print(f"  Output range: [{y_vals.min():.2f}, {y_vals.max():.2f}]")
+    print(f"  Differentiable: {'No' if name == 'Step' else 'Yes'}")
+    if name != 'Step':
+        print(f"  Derivative: {'σ(x)*(1-σ(x))' if name=='Sigmoid' else '1-tanh²(x)' if name=='Tanh' else '0 if x<0, 1 if x>0'}")
+
+plt.tight_layout(); plt.show()
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+program 6: Xor perceptron 
+
+
+
+
+import numpy as np
+
+class Perceptron:
+    def __init__(self, lr=0.1, epochs=100):
+        self.lr = lr; self.epochs = epochs
+        self.weights = None; self.bias = None
+
+    def activation(self, x):
+        return 1 if x >= 0 else 0
+
+    def fit(self, X, y):
+        n_samples, n_features = X.shape
+        self.weights = np.zeros(n_features); self.bias = 0
+        for epoch in range(self.epochs):
+            errors = 0
+            for idx, x_i in enumerate(X):
+                linear = np.dot(x_i, self.weights) + self.bias
+                y_pred = self.activation(linear)
+                update = self.lr * (y[idx] - y_pred)
+                self.weights += update * x_i; self.bias += update
+                errors += int(update != 0)
+            if errors == 0:
+                print(f"Converged at epoch {epoch+1}")
+                return True
+        return False
+
+    def predict(self, X):
+        return np.array([self.activation(np.dot(x, self.weights) + self.bias) for x in X])
+
+X_xor = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
+y_xor = np.array([0, 1, 1, 0])
+
+print("XOR Problem - Single Layer Perceptron")
+print("=" * 40)
+print(f"Input:\n{X_xor}")
+print(f"Expected: {y_xor}")
+
+p = Perceptron(lr=0.1, epochs=200)
+converged = p.fit(X_xor, y_xor)
+predictions = p.predict(X_xor)
+print(f"\nWeights: {p.weights}, Bias: {p.bias}")
+print(f"Predictions: {predictions}")
+print(f"Correct: {np.array_equal(predictions, y_xor)}")
+print(f"Converged: {converged}")
+print("\nSingle-layer perceptron CANNOT solve XOR because it's linearly inseparable.")
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+program 7: Decision boundary 
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_classification
+from sklearn.linear_model import Perceptron
+
+X, y = make_classification(n_samples=100, n_features=2, n_informative=2,
+                           n_redundant=0, n_clusters_per_class=1, random_state=42)
+p = Perceptron(max_iter=100, random_state=42)
+p.fit(X, y)
+
+x_min, x_max = X[:, 0].min()-1, X[:, 0].max()+1
+y_min, y_max = X[:, 1].min()-1, X[:, 1].max()+1
+xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02), np.arange(y_min, y_max, 0.02))
+Z = p.predict(np.c_[xx.ravel(), yy.ravel()]).reshape(xx.shape)
+
+plt.figure(figsize=(10, 8))
+plt.contourf(xx, yy, Z, alpha=0.3, cmap=plt.cm.coolwarm)
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.coolwarm, edgecolors='k', s=60)
+w = p.coef_[0]; b = p.intercept_[0]
+plt.plot([x_min, x_max], [-(w[0]*x_min+b)/w[1], -(w[0]*x_max+b)/w[1]], 'k--', lw=2, label='Decision Boundary')
+print(f"Weights: {w}, Bias: {b}")
+print(f"Line equation: y = {(-w[0]/w[1]):.2f}x + {(-b/w[1]):.2f}")
+plt.xlabel('Feature 1'); plt.ylabel('Feature 2')
+plt.title('Perceptron Decision Boundary'); plt.legend()
+plt.show()
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+program 8: MLP hidden
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+import tensorflow as tf
+from sklearn.datasets import make_moons
+from sklearn.model_selection import train_test_split
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense, Input
+from tensorflow.keras.optimizers import Adam
+
+
+np.random.seed(42)
+tf.random.set_seed(42)
+
+X, y = make_moons(n_samples=500, noise=0.2, random_state=42)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+
+model = Sequential([
+    Input(shape=(2,)),
+    Dense(16, activation='relu'),
+    Dense(1, activation='sigmoid')
+])
+model.compile(optimizer=Adam(learning_rate=0.01),
+              loss='binary_crossentropy',
+              metrics=['accuracy'])
+model.summary()
+
+
+history = model.fit(X_train, y_train,
+                    epochs=50,
+                    batch_size=32,
+                    validation_data=(X_test, y_test),
+                    verbose=1)
+
+
+train_acc = model.evaluate(X_train, y_train, verbose=0)[1]
+test_acc = model.evaluate(X_test, y_test, verbose=0)[1]
+print(f"\nTraining Accuracy: {train_acc:.4f}")
+print(f"Test Accuracy: {test_acc:.4f}")
+
+
+x_min, x_max = X[:, 0].min() - 0.5, X[:, 0].max() + 0.5
+y_min, y_max = X[:, 1].min() - 0.5, X[:, 1].max() + 0.5
+xx, yy = np.meshgrid(np.arange(x_min, x_max, 0.02),
+                     np.arange(y_min, y_max, 0.02))
+grid = np.c_[xx.ravel(), yy.ravel()]
+Z = (model.predict(grid, verbose=0) > 0.5).astype(int).reshape(xx.shape)
+
+
+plt.figure(figsize=(12, 5))
+
+plt.subplot(1, 2, 1)
+plt.contourf(xx, yy, Z, alpha=0.3, cmap=plt.cm.coolwarm)
+plt.scatter(X[:, 0], X[:, 1], c=y, cmap=plt.cm.coolwarm, edgecolors='k')
+plt.xlabel('Feature 1')
+plt.ylabel('Feature 2')
+plt.title('MLP Decision Boundary')
+
+plt.subplot(1, 2, 2)
+plt.plot(history.history['accuracy'], label='Train')
+plt.plot(history.history['val_accuracy'], label='Test')
+plt.xlabel('Epoch')
+plt.ylabel('Accuracy')
+plt.legend()
+plt.grid(True)
+plt.title('Training History')
+
+plt.tight_layout()
+plt.show()
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+program 9 :Back propogration 
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import load_iris
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.optimizers import SGD
+
+iris = load_iris()
+X, y = iris.data, iris.target
+encoder = OneHotEncoder(sparse_output=False)
+y_encoded = encoder.fit_transform(y.reshape(-1, 1))
+X_train, X_test, y_train, y_test = train_test_split(X, y_encoded, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train); X_test = scaler.transform(X_test)
+
+model = Sequential([
+    Dense(10, activation='relu', input_shape=(4,)),
+    Dense(10, activation='relu'),
+    Dense(3, activation='softmax')
+])
+model.compile(optimizer=SGD(learning_rate=0.01, momentum=0.9), loss='categorical_crossentropy', metrics=['accuracy'])
+model.summary()
+
+history = model.fit(X_train, y_train, epochs=100, batch_size=8, validation_data=(X_test, y_test), verbose=0)
+
+train_acc = model.evaluate(X_train, y_train, verbose=0)[1]
+test_acc = model.evaluate(X_test, y_test, verbose=0)[1]
+print(f"Training Accuracy: {train_acc:.4f}")
+print(f"Test Accuracy: {test_acc:.4f}")
+
+plt.figure(figsize=(12, 4))
+plt.subplot(121)
+plt.plot(history.history['loss'], label='Train Loss')
+plt.plot(history.history['val_loss'], label='Test Loss')
+plt.xlabel('Epoch'); plt.ylabel('Loss'); plt.legend(); plt.grid(True)
+plt.title('Loss (Backpropagation)')
+plt.subplot(122)
+plt.plot(history.history['accuracy'], label='Train Acc')
+plt.plot(history.history['val_accuracy'], label='Test Acc')
+plt.xlabel('Epoch'); plt.ylabel('Accuracy'); plt.legend(); plt.grid(True)
+plt.title('Accuracy')
+plt.tight_layout(); plt.show()
+
+print("\nBackpropagation steps per epoch:")
+print("1. Forward pass: compute predictions")
+print("2. Compute loss: categorical cross-entropy")
+print("3. Backward pass: compute gradients via chain rule")
+print("4. Update weights: w = w - lr * gradient")
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+program 10 : SGD comparison
+
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.optimizers import SGD
+
+X, y = make_classification(n_samples=1000, n_features=10, random_state=42)
+y = y.reshape(-1, 1)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train); X_test = scaler.transform(X_test)
+
+def build_model():
+    return Sequential([Dense(16, activation='relu', input_shape=(10,)), Dense(16, activation='relu'), Dense(1, activation='sigmoid')])
+
+model_sgd = build_model()
+model_sgd.compile(optimizer=SGD(learning_rate=0.01, momentum=0.0), loss='binary_crossentropy', metrics=['accuracy'])
+h_sgd = model_sgd.fit(X_train, y_train, epochs=30, batch_size=32, validation_data=(X_test, y_test), verbose=0)
+
+model_mom = build_model()
+model_mom.compile(optimizer=SGD(learning_rate=0.01, momentum=0.9), loss='binary_crossentropy', metrics=['accuracy'])
+h_mom = model_mom.fit(X_train, y_train, epochs=30, batch_size=32, validation_data=(X_test, y_test), verbose=0)
+
+print(f"{'Optimizer':20} {'Train Acc':12} {'Test Acc':12} {'Epochs to 90%':16}")
+print("-" * 60)
+def first_epoch(hist):
+    return next((i+1 for i,a in enumerate(hist['accuracy']) if a>=0.9), 'Never')
+print(f"{'SGD (momentum=0)':20} {h_sgd.history['accuracy'][-1]:12.4f} {h_sgd.history['val_accuracy'][-1]:12.4f} {str(first_epoch(h_sgd.history)):>16}")
+print(f"{'SGD (momentum=0.9)':20} {h_mom.history['accuracy'][-1]:12.4f} {h_mom.history['val_accuracy'][-1]:12.4f} {str(first_epoch(h_mom.history)):>16}")
+
+plt.figure(figsize=(12, 4))
+plt.subplot(121)
+plt.plot(h_sgd.history['loss'], 'b-', label='SGD Loss')
+plt.plot(h_mom.history['loss'], 'r-', label='SGD+Momentum Loss')
+plt.xlabel('Epoch'); plt.ylabel('Loss'); plt.legend(); plt.grid(True)
+plt.title('Training Loss Comparison')
+plt.subplot(122)
+plt.plot(h_sgd.history['accuracy'], 'b-', label='SGD Acc')
+plt.plot(h_mom.history['accuracy'], 'r-', label='SGD+Momentum Acc')
+plt.xlabel('Epoch'); plt.ylabel('Accuracy'); plt.legend(); plt.grid(True)
+plt.title('Training Accuracy Comparison')
+plt.tight_layout(); plt.show()
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+program 11: MODEL COMPLEXITY 
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.datasets import make_classification
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from tensorflow.keras.models import Sequential
+from tensorflow.keras.layers import Dense
+from tensorflow.keras.optimizers import Adam
+
+X, y = make_classification(n_samples=500, n_features=10, random_state=42)
+y = y.reshape(-1, 1)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+scaler = StandardScaler()
+X_train = scaler.fit_transform(X_train); X_test = scaler.transform(X_test)
+
+hidden_sizes = [2, 4, 8, 16, 32, 64, 128, 256]
+train_errors, test_errors = [], []
+
+for size in hidden_sizes:
+    model = Sequential([Dense(size, activation='relu', input_shape=(10,)), Dense(size, activation='relu'), Dense(1, activation='sigmoid')])
+    model.compile(optimizer=Adam(0.001), loss='binary_crossentropy', metrics=['accuracy'])
+    history = model.fit(X_train, y_train, epochs=30, batch_size=32, validation_data=(X_test, y_test), verbose=0)
+    train_acc = history.history['accuracy'][-1]; test_acc = history.history['val_accuracy'][-1]
+    train_errors.append(1 - train_acc); test_errors.append(1 - test_acc)
+    print(f"Hidden size={size:3d}  Train err={1-train_acc:.4f}  Test err={1-test_acc:.4f}  Gap={test_acc-train_acc:+.4f}")
+
+plt.figure(figsize=(10, 6))
+plt.plot(hidden_sizes, train_errors, 'bo-', label='Training Error', linewidth=2)
+plt.plot(hidden_sizes, test_errors, 'rs--', label='Test Error', linewidth=2)
+plt.xlabel('Hidden Layer Size (Complexity)'); plt.ylabel('Error Rate')
+plt.title('Model Complexity: Underfitting vs Overfitting')
+plt.legend(); plt.grid(True, alpha=0.3); plt.xscale('log')
+best_idx = np.argmin(test_errors)
+plt.axvline(x=hidden_sizes[best_idx], color='g', linestyle=':', alpha=0.7)
+plt.text(hidden_sizes[best_idx], 0.02, ' Sweet Spot', fontsize=10, color='green')
+plt.show()
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+program 12:  MLP PROMPT
+
+
+
+
+prompt=""" 
+
+Generate comprehensive and well-structured study notes on the topic
+'Multilayer Perceptron (MLP)' in Artificial Intelligence.
+
+The notes should include the following sections:
+
+1. Introduction to Multilayer Perceptron (MLP)
+2. Definition and Features of MLP
+3. Architecture of MLP
+   - Input Layer
+   - Hidden Layer(s)
+   - Output Layer
+4. Components of an MLP
+   - Neurons
+   - Weights
+   - Bias
+   - Activation Functions
+5. Popular Activation Functions
+   - Sigmoid
+   - Tanh
+   - ReLU
+   - Softmax
+6. Working of MLP
+   - Forward Propagation
+   - Loss Function
+   - Backpropagation
+   - Weight Update using Gradient Descent
+7. Training Process of MLP
+8. Advantages of MLP
+9. Limitations of MLP
+10. Applications of MLP
+11. Comparison of MLP with Single Layer Perceptron
+12. Real-world Example of MLP
+13. Summary
+14. Interview Questions with Answers (5 Questions)
+
+Requirements:
+- Use simple and easy-to-understand language.
+- Explain each topic with proper headings and subheadings.
+- Include bullet points wherever necessary.
+- Provide examples for better understanding.
+- Present the content in a student-friendly format suitable for BCA/Undergraduate students.
+
+
+"""
+print("prompt for ai")
+print(prompt)
+
+----------------------------------------------------------------------------ENDDDDDDDDDDDDDDDDDDDDDD--------------------------------------------------------------------------------------------------------------------------------------
+

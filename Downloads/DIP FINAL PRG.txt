@@ -1,0 +1,457 @@
+Program 1: Read and Display Digital Image
+Objectives: a) Basic commands b) Read/display c) Resize d) Grayscale e) B&W f) Profile g) RGB planes h) Create from planes i) Write 2D data
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+img = cv2.imread("input.jpg")
+
+if img is None:
+    print("Error: Image not found!")
+else:
+
+    # Display Original Image using Matplotlib
+    plt.imshow(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
+    plt.title("Original Image")
+    plt.axis("off")
+    plt.show()
+
+    # 2. Resize Image
+    resized = cv2.resize(img, (300, 300))
+    plt.imshow(cv2.cvtColor(resized, cv2.COLOR_BGR2RGB))
+    plt.title("Resized Image")
+    plt.axis("off")
+    plt.show()
+
+    # 3. Convert to Grayscale
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    plt.imshow(gray, cmap='gray')
+    plt.title("Grayscale Image")
+    plt.axis("off")
+    plt.show()
+
+    # 4. Black & White Image
+    _, bw = cv2.threshold(gray, 127, 255, cv2.THRESH_BINARY)
+    plt.imshow(bw, cmap='gray')
+    plt.title("Black & White Image")
+    plt.axis("off")
+    plt.show()
+
+    # 5. Image Profile
+    print("Image Shape:", img.shape)
+    print("Image Size:", img.size)
+    print("Image Data Type:", img.dtype)
+
+    # 6. RGB Planes
+    b, g, r = cv2.split(img)
+
+    plt.imshow(b, cmap='gray')
+    plt.title("Blue Plane")
+    plt.axis("off")
+    plt.show()
+
+    plt.imshow(g, cmap='gray')
+    plt.title("Green Plane")
+    plt.axis("off")
+    plt.show()
+
+    plt.imshow(r, cmap='gray')
+    plt.title("Red Plane")
+    plt.axis("off")
+    plt.show()
+
+    # 7. Create Images from RGB Planes
+    zeros = np.zeros_like(b)
+
+    red_img = cv2.merge([zeros, zeros, r])
+    green_img = cv2.merge([zeros, g, zeros])
+    blue_img = cv2.merge([b, zeros, zeros])
+
+    plt.imshow(cv2.cvtColor(red_img, cv2.COLOR_BGR2RGB))
+    plt.title("Red Image")
+    plt.axis("off")
+    plt.show()
+
+    plt.imshow(cv2.cvtColor(green_img, cv2.COLOR_BGR2RGB))
+    plt.title("Green Image")
+    plt.axis("off")
+    plt.show()
+
+    plt.imshow(cv2.cvtColor(blue_img, cv2.COLOR_BGR2RGB))
+    plt.title("Blue Image")
+    plt.axis("off")
+    plt.show()
+
+    # 8. Write 2D Data
+    data = np.array([[100,150,200],
+                     [50,255,128],
+                     [75,180,220]], dtype=np.uint8)
+
+    cv2.imwrite("output_data.png", data)
+    print("Saved output_data.png")
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Program 2: Point Processing Methods
+Objectives: a) Negative b) Flip c) Thresholding d) Contrast stretching
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img = cv2.imread('input.jpg', cv2.IMREAD_GRAYSCALE) 
+h, w = img.shape  
+
+# 2a. Negative image
+negative = 255 - img  
+
+# 2b. Flip image
+flip_h = cv2.flip(img, 1) 
+flip_v = cv2.flip(img, 0)  
+flip_both = cv2.flip(img, -1) 
+
+# 2c. Thresholding
+_, thresh_binary = cv2.threshold(img, 128, 255, cv2.THRESH_BINARY)
+_, thresh_inv = cv2.threshold(img, 128, 255, cv2.THRESH_BINARY_INV)
+# Adaptive thresholding
+adaptive = cv2.adaptiveThreshold(img, 255, cv2.ADAPTIVE_THRESH_MEAN_C,
+                                 cv2.THRESH_BINARY, 11, 2)
+
+# 2d. Contrast stretching
+min_val = np.min(img)  
+max_val = np.max(img)  
+stretched = ((img - min_val) / (max_val - min_val)) * 255 
+stretched = stretched.astype(np.uint8) 
+
+# Display results
+titles = ['Original', 'Negative', 'Flip H', 'Flip V', 'Binary', 'Adaptive', 'Contrast Stretch']
+images = [img, negative, flip_h, flip_v, thresh_binary, adaptive, stretched]
+for i in range(len(images)):
+    plt.subplot(3, 3, i+1), plt.imshow(images[i], cmap='gray')
+    plt.title(titles[i]), plt.xticks([]), plt.yticks([])
+plt.show()
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Program 3: Image Arithmetic Operations
+Objectives: a) Addition b) Subtraction c) Mean value
+
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img1 = cv2.imread('input.jpg', cv2.IMREAD_GRAYSCALE)
+img2 = cv2.imread('input2.jpg', cv2.IMREAD_GRAYSCALE)
+
+h, w = img1.shape
+img2 = cv2.resize(img2, (w, h))
+
+# 3a. Addition of two images
+img_add = cv2.add(img1, img2) 
+img_add_np = (img1 + img2)  
+
+# Weighted addition (blending)
+blend = cv2.addWeighted(img1, 0.7, img2, 0.3, 0)
+
+# 3b. Subtraction
+img_sub = cv2.subtract(img1, img2)  
+diff = cv2.absdiff(img1, img2) 
+
+# 3c. Mean value of image
+mean_val = cv2.mean(img1)  
+mean_pixel = np.mean(img1) 
+std_dev = np.std(img1)  
+
+print('Mean (OpenCV):', mean_val)
+print('Mean (NumPy):', mean_pixel)
+print('Std Dev:', std_dev)
+print('Min:', np.min(img1), 'Max:', np.max(img1))
+
+
+plt.subplot(231), plt.imshow(img1, cmap='gray'), plt.title('Image 1')
+plt.subplot(232), plt.imshow(img2, cmap='gray'), plt.title('Image 2')
+plt.subplot(233), plt.imshow(img_add, cmap='gray'), plt.title('Addition')
+plt.subplot(234), plt.imshow(img_sub, cmap='gray'), plt.title('Subtraction')
+plt.subplot(235), plt.imshow(diff, cmap='gray'), plt.title('Abs Difference')
+plt.subplot(236), plt.imshow(blend, cmap='gray'), plt.title('Blended (0.7+0.3)')
+plt.show()
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+Program 4: Image Logical Operations
+Objectives: a) AND b) OR c) Intersection & NOT (Negative)
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img1 = np.zeros((300, 300), dtype=np.uint8)
+img2 = np.zeros((300, 300), dtype=np.uint8)
+
+cv2.rectangle(img1, (50, 50), (250, 250), 255, -1)  
+cv2.circle(img2, (150, 150), 120, 255, -1)  
+
+img_and = cv2.bitwise_and(img1, img2) 
+
+img_or = cv2.bitwise_or(img1, img2)  
+
+intersection = cv2.bitwise_and(img1, img2)
+
+img_not = cv2.bitwise_not(img1)  
+
+
+titles = ['Rectangle', 'Circle', 'AND', 'OR', 'NOT (Rectangle)']
+images = [img1, img2, img_and, img_or, img_not]
+plt.figure(figsize=(10, 6))
+for i in range(5):
+    plt.subplot(2, 3, i+1)
+    plt.imshow(images[i], cmap='gray')
+    plt.title(titles[i]), plt.xticks([]), plt.yticks([])
+plt.show()
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+
+Program 5: Histogram Calculation and Equalization
+Objectives: a) Using standard function b) Without standard functions
+
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img = cv2.imread('input.jpg', cv2.IMREAD_GRAYSCALE)
+
+hist_cv = cv2.calcHist([img], [0], None, [256], [0, 256])
+
+# Equalization using standard function
+eq_cv = cv2.equalizeHist(img)
+
+# 5b. Histogram without using standard functions
+def manual_histogram(image):
+    h, w = image.shape
+    hist = np.zeros(256, dtype=np.int32) 
+    for i in range(h):
+        for j in range(w):
+            pixel_val = image[i, j]
+            hist[pixel_val] += 1
+    return hist
+
+hist_manual = manual_histogram(img)
+
+def manual_equalization(image):
+    h, w = image.shape
+    total_pixels = h * w
+    hist = manual_histogram(image)
+    cdf = np.zeros(256, dtype=np.float64)
+    cdf[0] = hist[0] / total_pixels  
+    for i in range(1, 256):
+        cdf[i] = cdf[i-1] + hist[i] / total_pixels
+    equalized = np.zeros_like(image)
+    for i in range(h):
+        for j in range(w):
+            equalized[i, j] = int(cdf[image[i, j]] * 255)
+    return equalized.astype(np.uint8)
+
+eq_manual = manual_equalization(img)
+
+plt.figure(figsize=(12, 8))
+plt.subplot(221), plt.imshow(img, cmap='gray'), plt.title('Original')
+plt.subplot(222), plt.plot(hist_cv, color='black'), plt.title('Histogram (OpenCV)')
+plt.subplot(223), plt.bar(range(256), hist_manual, color='gray'), plt.title('Histogram (Manual)')
+plt.subplot(224), plt.imshow(eq_cv, cmap='gray'), plt.title('Equalized')
+plt.tight_layout(); plt.show()
+
+plt.figure(figsize=(10, 4))
+plt.subplot(121), plt.imshow(eq_cv, cmap='gray'), plt.title('OpenCV Equalization')
+plt.subplot(122), plt.imshow(eq_manual, cmap='gray'), plt.title('Manual Equalization')
+plt.show()
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+Program 6: Geometric Transformations
+Objectives: a) Translation b) Scaling c) Rotation d) Shrinking e) Zooming
+
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img = cv2.imread('input.jpg')
+img_rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+h, w = img.shape[:2]
+
+# 6a. Translation (shift image)
+tx, ty = 50, 30  
+M_trans = np.float32([[1, 0, tx], [0, 1, ty]])
+translated = cv2.warpAffine(img, M_trans, (w, h))
+
+# 6b. Scaling (change size)
+scaled = cv2.resize(img_rgb, None, fx=1.5, fy=1.5)
+
+# 6c. Rotation
+center = (w // 2, h // 2)
+angle = 45  # Degrees
+M_rot = cv2.getRotationMatrix2D(center, angle, 1.0)
+rotated = cv2.warpAffine(img, M_rot, (w, h))
+
+# 6d. Shrinking (reduce size)
+shrunk = cv2.resize(img_rgb, None, fx=0.3, fy=0.3)
+
+# 6e. Zooming (enlarge)
+zoomed = cv2.resize(img_rgb, None, fx=2.5, fy=2.5)  
+zoomed_inter = cv2.resize(img_rgb, None, fx=3, fy=3, interpolation=cv2.INTER_CUBIC)
+
+# Display
+plt.figure(figsize=(12, 8))
+plt.subplot(231), plt.imshow(img_rgb), plt.title('Original')
+plt.subplot(232), plt.imshow(cv2.cvtColor(translated,cv2.COLOR_BGR2RGB)), plt.title('Translated')
+plt.subplot(233), plt.imshow(rotated), plt.title('Rotated 45')
+plt.subplot(234), plt.imshow(scaled), plt.title('Scaled 1.5x')
+plt.subplot(235), plt.imshow(shrunk), plt.title('Shrunk 0.3x')
+plt.subplot(236), plt.imshow(zoomed), plt.title('Zoomed 2.5x')
+plt.show()
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+Program 7: Spatial Low Pass and High Pass Filters
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img = cv2.imread('input.jpg', cv2.IMREAD_GRAYSCALE)
+
+# Low Pass Filters (smoothing / blurring)
+
+# 1. Averaging filter
+kernel_avg = np.ones((5, 5), np.float32) / 25
+lowpass_avg = cv2.filter2D(img, -1, kernel_avg)
+
+# 2. Gaussian filter
+lowpass_gauss = cv2.GaussianBlur(img, (5, 5), 1.5)
+
+# 3. Median filter
+lowpass_median = cv2.medianBlur(img, 5)
+
+# 4. Box filter
+lowpass_box = cv2.boxFilter(img, -1, (5, 5))  
+
+# High Pass Filters (edge enhancement / sharpening)
+
+# 1. Laplacian filter
+laplacian = cv2.Laplacian(img, cv2.CV_64F) 
+laplacian = np.uint8(np.absolute(laplacian))
+
+# 2. Sobel filter (edges in x and y directions)
+sobel_x = cv2.Sobel(img, cv2.CV_64F, 1, 0, ksize=3)
+sobel_y = cv2.Sobel(img, cv2.CV_64F, 0, 1, ksize=3)
+sobel_comb = cv2.magnitude(sobel_x, sobel_y)
+
+# 3. Custom sharpening kernel
+kernel_sharpen = np.array([[0, -1, 0],
+                           [-1, 5, -1],
+                           [0, -1, 0]], np.float32)
+sharpened = cv2.filter2D(img, -1, kernel_sharpen)
+
+# Display
+titles = ['Original','LP: Average','LP: Gaussian','LP: Median',
+          'HP: Laplacian','HP: Sobel X','HP: Sobel Y','HP: Sharpened']
+images = [img, lowpass_avg, lowpass_gauss, lowpass_median,
+          laplacian, sobel_x, sobel_y, sharpened]
+plt.figure(figsize=(14, 8))
+for i in range(8):
+    plt.subplot(2, 4, i+1), plt.imshow(images[i], cmap='gray')
+    plt.title(titles[i]), plt.xticks([]), plt.yticks([])
+plt.tight_layout(); plt.show()
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+
+
+Program 8: Morphological Operations — Erosion and Dilation
+
+
+
+import cv2
+import numpy as np
+from matplotlib import pyplot as plt
+
+img = cv2.imread('input.jpg', cv2.IMREAD_GRAYSCALE)
+_, binary = cv2.threshold(img, 127, 255, cv2.THRESH_BINARY)  
+
+kernel = np.ones((5, 5), np.uint8)  
+kernel_cross = cv2.getStructuringElement(cv2.MORPH_CROSS, (5, 5))
+kernel_ellipse = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5)) 
+
+
+erosion = cv2.erode(binary, kernel, iterations=1)
+
+
+
+dilation = cv2.dilate(binary, kernel, iterations=1)
+
+opening = cv2.morphologyEx(binary, cv2.MORPH_OPEN, kernel)
+
+closing = cv2.morphologyEx(binary, cv2.MORPH_CLOSE, kernel)
+
+gradient = cv2.morphologyEx(binary, cv2.MORPH_GRADIENT, kernel)
+
+tophat = cv2.morphologyEx(binary, cv2.MORPH_TOPHAT, kernel)
+
+blackhat = cv2.morphologyEx(binary, cv2.MORPH_BLACKHAT, kernel)
+
+titles = ['Binary','Erosion','Dilation','Opening','Closing','Gradient','Top Hat','Black Hat']
+images = [binary, erosion, dilation, opening, closing, gradient, tophat, blackhat]
+plt.figure(figsize=(14, 8))
+for i in range(8):
+    plt.subplot(2, 4, i+1), plt.imshow(images[i], cmap='gray')
+    plt.title(titles[i]), plt.xticks([]), plt.yticks([])
+plt.tight_layout(); plt.show()
+
+erosion_sq = cv2.erode(binary, kernel, iterations=1)
+erosion_cross = cv2.erode(binary, kernel_cross, iterations=1)
+erosion_ell = cv2.erode(binary, kernel_ellipse, iterations=1)
+
+plt.figure(figsize=(10, 4))
+plt.subplot(131), plt.imshow(erosion_sq, cmap='gray'), plt.title('Square Kernel')
+plt.subplot(132), plt.imshow(erosion_cross, cmap='gray'), plt.title('Cross Kernel')
+plt.subplot(133), plt.imshow(erosion_ell, cmap='gray'), plt.title('Ellipse Kernel')
+plt.show()
+
+
+
+
+---------------------------------------------------------------ENDDDDDDDDDDDDDDDDDDDDDDDD--------------------------------------------------------------------------------------------------------------------------------------------------

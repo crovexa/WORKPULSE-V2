@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<div class="welcome-section">
+    <h2>Welcome to SAVI Nutrition</h2>
+    <p>Today is {{ today_label }} &mdash; Manage your inventory efficiently</p>
+</div>
+
+<div class="grid-3" style="margin-bottom:24px;">
+    <div class="stat-card">
+        <div class="stat-card-icon green"><i class="fas fa-box"></i></div>
+        <div class="stat-card-value">{{ total_products }}</div>
+        <div class="stat-card-label">Total Products</div>
+        <div class="stat-card-change up"><i class="fas fa-arrow-up"></i> 12% this month</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon blue"><i class="fas fa-clock"></i></div>
+        <div class="stat-card-value">{{ pending_orders }}</div>
+        <div class="stat-card-label">Pending Orders</div>
+        <div class="stat-card-change down"><i class="fas fa-arrow-down"></i> 3% this week</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-card-icon orange"><i class="fas fa-exclamation-triangle"></i></div>
+        <div class="stat-card-value">{{ low_stock }}</div>
+        <div class="stat-card-label">Low Stock Items</div>
+        <div class="stat-card-change down"><i class="fas fa-arrow-up"></i> Needs attention</div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <div class="card-title">Top Products</div>
+    </div>
+    <div class="card-body">
+        <div class="grid-6">
+            {% for product in products %}
+            <div class="product-card">
+                <div class="product-card-image">
+                    <img src="{{ url_for('static', filename='img/products/' ~ product.image) }}" alt="{{ product.name }}">
+                    <div class="product-card-badge">{{ product.status }}</div>
+                </div>
+                <div class="product-card-body">
+                    <div class="product-card-category">{{ product.category }}</div>
+                    <div class="product-card-name">{{ product.name }}</div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

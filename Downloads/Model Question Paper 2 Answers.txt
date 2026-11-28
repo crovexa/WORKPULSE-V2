@@ -1,0 +1,349 @@
+Model Question Paper 2: Answers
+
+These come from the textbook, simplified, with section numbers where I found them.
+
+## Section A (2 marks each, answer any 8)
+
+**1. Unsupervised Learning** (Sec 1.2.2)
+It is a type of machine learning where the algorithm finds patterns and relationships in **unlabelled data**, without predefined labels. Example: customer segmentation.
+
+**2. Classification** (Sec 1.3.2)
+It is a supervised learning problem where the goal is to predict the **categorical class labels** of input data. The model maps input features to discrete classes. Example: spam or not spam.
+
+**3. Decision Tree** (Sec 1.7)
+It is a tree-like model that makes decisions based on input data. It repeatedly selects the best attribute to split the data until the leaf nodes give the final outcomes. Popular algorithms are ID3, C4.5 and CART.
+
+**4. Cluster** (Sec 2.3)
+A cluster is a group of data points that are more similar to each other than to points in other groups.
+
+**5. Dendrogram** (Sec 2.3.7)
+It is the tree-like structure created by hierarchical clustering. It shows the relationships between data points and how clusters are merged or split.
+
+**6. Artificial Neuron** (Sec 3.1.3)
+It is the basic processing unit of an ANN. It receives input values, multiplies them by their weights, adds a bias, and passes the result through an activation function to produce an output.
+
+**7. Sigmoid Activation Function** (Sec 3.5.4)
+It is a non-linear function that converts any input into an output between 0 and 1: f(z) = 1/(1 + e⁻ᶻ). Its graph is S-shaped.
+
+**8. Weight Update Rule** (Sec 4.2.2)
+It is the learning method used to adjust the weights and bias of a Single-Layer Perceptron when its prediction is incorrect: w_new = w_old + η(t − y)x.
+
+**9. Mini-Batch Gradient Descent** (Sec 3.7.3)
+It divides the training data into small groups called mini-batches. It calculates the average gradient for each mini-batch and updates the parameters after processing that group.
+
+**10. Transformer Model** (Sec 4.5)
+It is a neural network architecture introduced in 2017 (*Attention Is All You Need*). It uses an attention mechanism to learn relationships between tokens and can process many tokens in parallel.
+
+---
+
+## Section B (6 marks each, answer any 4)
+
+### 11. Simple and Multiple Linear Regression (Sec 1.3.3, 1.4.3)
+
+Linear Regression is a supervised algorithm that predicts a **continuous numerical output** by fitting a linear equation to the data. It is written **Y = C₀ + C₁X₁ + … + CₙXₙ**, where Y is the predicted output, C₀ to Cₙ are the coefficients (weights) and X₁ to Xₙ are the input features. It learns the coefficients by minimizing a cost function, usually the **Mean Squared Error (MSE)**.
+
+| Simple Linear Regression | Multiple Linear Regression |
+|---|---|
+| Uses a **single feature** to predict the output | Uses **multiple features** to predict the output |
+| Assumes a linear relationship between one independent variable and the target | Extends simple regression to several independent variables |
+| Example: predicting a student's exam score from hours studied | Example: predicting house price from square footage, bedrooms, location and age |
+
+**Worked example from the book:** to predict a car's price from mileage and age, the model gives C₀ ≈ 9.75, C₁ ≈ −0.05 and C₂ ≈ −0.15. For a car with 45,000 km and 3 years of age, the price is 9.75 + (−0.05 × 45) + (−0.15 × 3) = **7.05 lakhs**.
+
+### 12. Working of a Random Forest algorithm (Sec 1.8)
+
+Random Forest is a supervised ensemble algorithm that combines **multiple Decision Trees**. For classification the final answer comes from **majority voting**, and for regression it is the **average** of the tree predictions.
+
+**Working**
+1. **Construct multiple trees** using different samples of the training data (bootstrap sampling).
+2. **Random feature selection:** at each split only a random subset of features is considered, which gives diversity.
+3. **Individual predictions:** each tree predicts independently.
+4. **Combine predictions** by majority vote (classification) or average (regression).
+5. **Improved generalization:** individual errors are reduced, so the model is more stable.
+
+**Advantages:** strong performance, less overfitting than a single tree, handles non-linear relationships, and estimates feature importance.
+
+### 13. K-Means vs Hierarchical Clustering (Sec 2.3.6, 2.3.7)
+
+The book describes each method separately. The comparison below combines those descriptions.
+
+| K-Means | Hierarchical |
+|---|---|
+| Partitional method that splits data into **K clusters** | Builds a **hierarchy (tree) of clusters** |
+| **K must be specified** in advance | Number of clusters **need not be specified** in advance |
+| Randomly selects K centroids, assigns each point to the nearest centroid, updates centroids until they stop changing | Agglomerative (bottom-up) merges the closest clusters, divisive (top-down) splits clusters |
+| Sensitive to the initial centroids, so it is often run several times | Output is shown as a **dendrogram** |
+| Efficient for large datasets | Useful for understanding structure of small and medium datasets |
+| Works best with spherical clusters of similar size | Shows clusters at different levels of similarity |
+| Used in image segmentation, customer segmentation | Used in customer segmentation, document clustering, biology |
+
+### 14. Structure and working of an Artificial Neuron with a diagram (Sec 3.1.6)
+
+An artificial neuron is the basic building block of an ANN.
+
+```
+ x₁ ──(w₁)──┐
+ x₂ ──(w₂)──┤
+  ⋮         ├──→  Σ (summation) ──→ f(z) (activation) ──→ Output
+ xₙ ──(wₙ)──┤        ↑
+            └─ bias (b)
+```
+
+**Structure and working**
+1. **Inputs (x₁ … xₙ):** feature values from the real-world data.
+2. **Weights (w₁ … wₙ):** each input is connected through a weight, which shows how important that input is. Weights change during training.
+3. **Summation unit (Σ):** multiplies each input by its weight and adds all values together, then adds the **bias** (b). The bias adjusts the decision level of the neuron: z = w₁x₁ + w₂x₂ + … + wₙxₙ + b.
+4. **Activation function f(z):** the sum is passed through it. It controls the strength of the neuron's response and lets the neuron handle complex patterns.
+5. **Output:** the final value produced by the neuron.
+
+During training, the output is compared with the actual output, and the weights and bias are adjusted to reduce the error.
+
+### 15. Weight and bias update process in SLP (Sec 4.2.2)
+
+The **Weight Update Rule** (Perceptron Learning Rule) adjusts the weights and bias when the prediction is wrong. If the prediction is correct, no adjustment is needed.
+
+- Error: **e = t − y** (t = target output, y = predicted output)
+- Weight update: **wᵢ(new) = wᵢ(old) + η(t − y)xᵢ**
+- Bias update: **b(new) = b(old) + η(t − y)**
+- η is the learning rate, which sets the size of each adjustment.
+
+**Steps**
+1. Initialize the weights and bias.
+2. Take a training example and calculate the predicted output.
+3. Compare it with the target output.
+4. Calculate the error e = t − y.
+5. Update the weights and bias if the prediction is incorrect.
+6. Repeat for the remaining examples. One complete pass is an **epoch**. Training continues until all examples are classified correctly or the limit is reached.
+
+**Example:** x₁ = 1, x₂ = 1, w₁ = 0.2, w₂ = 0.3, b = −0.6, η = 0.1, t = 1.
+- z = 0.2 + 0.3 − 0.6 = −0.1, so y = 0, and the error is 1 − 0 = 1.
+- w₁ = 0.2 + 0.1(1)(1) = **0.3**
+- w₂ = 0.3 + 0.1(1)(1) = **0.4**
+- b = −0.6 + 0.1(1) = **−0.5**
+
+### 16. Encoder and Decoder components of a Transformer (Sec 4.5)
+
+In the original Transformer, the architecture has an encoder and a decoder.
+
+**Encoder**
+- It processes the input sequence using **self-attention and feedforward layers** and produces contextual representations of the input tokens.
+- Input tokens are first converted into **embeddings** with positional information.
+- Multi-head self-attention captures relationships between the tokens.
+
+**Decoder**
+- It generates the output sequence. It uses **masked self-attention**, **encoder-decoder attention** and **feedforward layers**.
+- **Masking** prevents the decoder from seeing future output tokens during training.
+- **Encoder-decoder attention** lets the decoder use the encoded information from the input.
+
+**Flow:** the encoder processes the input tokens and represents the relationships between them. The decoder uses this encoded information and the output tokens generated so far to predict the next token. A final linear layer with Softmax converts the output into probabilities.
+
+Some models use only an encoder, while many generative LLMs use a decoder-only design.
+
+---
+
+## Section C (8 marks each, answer any 5)
+
+### 17. (a) Support Vector Machine (SVM) and its applications (4 marks) (Sec 1.9)
+
+**SVM** is a supervised algorithm used mainly for classification. It finds the best boundary (**hyperplane**) that separates the classes with the **maximum margin**.
+
+**Working**
+1. Represent the data as points in a feature space.
+2. Find a hyperplane that separates the classes.
+3. Choose the hyperplane with the maximum margin.
+4. Identify the **support vectors** (observations closest to the boundary), which decide the hyperplane's position.
+5. Classify new observations by their side of the boundary.
+
+For non-linear data, SVM uses **kernel functions** (Linear, Polynomial, RBF, Sigmoid), called the **kernel trick**. Linear SVM can be **hard-margin** (perfect separation) or **soft-margin** (allows some errors, controlled by parameter C).
+
+**Advantages:** effective for clearly separated classes, handles many features, models linear and non-linear relationships, and generalizes well.
+**Limitations:** choosing the kernel is difficult, training can be expensive on large datasets, it is sensitive to feature scaling, and non-linear kernels are harder to interpret.
+
+**Applications:** the textbook's SVM section does not list applications separately. Typical uses of SVM classification are text and spam classification, image and face recognition, handwriting recognition and medical diagnosis.
+
+### 17. (b) Bagging as an Ensemble Learning method (4 marks) (Sec 1.10.1)
+
+**Bagging (Bootstrap Aggregating)** trains multiple models **independently** using different random samples of the training data. Their predictions are then combined. **Bootstrap** means selecting random samples **with replacement**, so the same record may be chosen more than once. Bagging mainly **reduces variance** and prevents overfitting, especially with Decision Trees.
+
+**Working**
+1. **Data selection:** create different random samples using bootstrap sampling.
+2. **Model training:** train a separate model on each sample.
+3. **Prediction:** each model predicts for the given input.
+4. **Combine predictions:** majority voting (classification) or averaging (regression).
+5. **Final output:** the combined result is the final prediction.
+
+**Examples:** five Decision Trees predict Pass, Pass, Fail, Pass, Pass, so by majority voting the result is **Pass**. For regression, predictions of ₹40, 42 and 44 lakh average to **₹42 lakh**.
+
+**Advantages:** reduces variance and overfitting, improves stability, supports classification and regression, and models can be trained independently. **Random Forest** is a widely used bagging-based algorithm.
+
+### 18. (a) Divisive Hierarchical Clustering (4 marks) (Sec 2.3.7)
+
+It is the **top-down** approach. It starts by treating **all data points as a single cluster**, then repeatedly divides clusters into smaller groups based on their differences. It stops when each point forms a separate cluster or a stopping condition is reached.
+
+**Steps**
+1. Consider all data points as one cluster.
+2. Identify a cluster to divide using the chosen splitting criterion.
+3. Divide it into smaller clusters.
+4. Repeat for the resulting clusters.
+5. Continue until each point is a separate cluster or the required level is reached.
+
+**Example:** five points A, B, C, D, E start as one cluster. It is split into {A, B, C} and {D, E}, and these are split further until each point is separate.
+
+The number of clusters **increases** during the process, and the result is shown as a dendrogram. It is the opposite of agglomerative clustering, which merges the closest clusters bottom-up.
+
+### 18. (b) Role of Eigenvalues and Eigenvectors in PCA (4 marks) (Sec 2.5.1)
+
+| | Eigenvectors | Eigenvalues |
+|---|---|---|
+| Role | Give the **directions** of the principal components | Give the **amount of variance** captured by each principal component |
+| Effect | Determine the orientation of the new feature axes | A larger eigenvalue means the component captures more variance |
+
+**How PCA uses them**
+1. Calculate the covariance matrix of the standardized data.
+2. Calculate its eigenvalues and eigenvectors.
+3. Arrange eigenvalues in descending order.
+4. Select the eigenvectors with the largest eigenvalues as the principal components. These retain the most important information.
+5. Multiply the data by the selected eigenvectors (Z = XW) to get the reduced data.
+
+**Explained variance ratio** = (eigenvalue of the component / sum of all eigenvalues) × 100.
+
+**Example:** in the book, eigenvalues are 2 and 0, so PC1 captures 2/(2+0) × 100 = **100%** of the variance and only one component is needed.
+
+### 19. (a) Tanh Activation Function (4 marks) (Sec 3.5.5)
+
+**Meaning:** a non-linear function that converts any real value into an output between **−1 and +1**.
+
+**Formula:** f(z) = tanh(z) = (eᶻ − e⁻ᶻ) / (eᶻ + e⁻ᶻ), where z is the weighted sum of inputs and bias. The output range is −1 < f(z) < 1.
+
+**Graph:** an S-shaped curve that passes through the origin. It approaches −1 on the left and +1 on the right.
+
+```
+   f(z)
+  +1 |           ______________
+     |        .-'
+   0 |-------•-------------------- z
+     |   _.-'
+  −1 |__.
+```
+
+**Behaviour:** negative inputs give negative outputs, positive inputs give positive outputs, and 0 gives 0.
+
+| z | −2 | −1 | 0 | 1 | 2 |
+|---|---|---|---|---|---|
+| f(z) | −0.964 | −0.762 | 0 | 0.762 | 0.964 |
+
+**Advantages:** output is between −1 and 1, it is **zero-centred**, it is continuous and differentiable, and it is useful in hidden layers.
+**Disadvantages:** it may suffer from the **vanishing gradient problem** for large positive or negative inputs, it needs exponential calculations, and it is slower than ReLU.
+
+### 19. (b) ReLU Activation Function (4 marks) (Sec 3.5.7)
+
+**Meaning:** Rectified Linear Unit is a simple non-linear function that gives **zero for negative inputs** and returns **the input itself when it is positive**. It is widely used in hidden layers because it is computationally efficient.
+
+**Formula:** f(z) = max(0, z), i.e. 0 if z ≤ 0 and z if z > 0. The output range is 0 to +∞.
+
+**Graph:** a flat line at 0 for negative z, then a straight line rising with slope 1 from the origin.
+
+```
+   f(z)
+     |            /
+     |           /
+     |          /
+   0 |_________•_________ z
+```
+
+| z | −5 | −2 | 0 | 2 |
+|---|---|---|---|---|
+| f(z) | 0 | 0 | 0 | 2 |
+
+**Example:** z = −3 gives max(0, −3) = 0. z = 4 gives max(0, 4) = 4.
+
+**Advantages:** simple and efficient, needs no exponential calculation, widely used in hidden layers, and reduces the vanishing gradient problem for positive inputs.
+**Disadvantages:** gives zero for all negative inputs, can suffer from the **dying ReLU** problem (some neurons stop receiving useful gradient updates), and is not differentiable at zero.
+
+### 20. Naive Bayes Classifier with Bayes' Theorem (Sec 1.6)
+
+**Naive Bayes** is a classification algorithm based on **Bayes' Theorem**. It assumes the features are **independent** of each other, and it chooses the class with the highest posterior probability.
+
+**Bayes' Theorem:** P(C|X) = [ P(X|C) × P(C) ] / P(X)
+- P(C|X) = posterior probability (class given the features)
+- P(X|C) = likelihood
+- P(C) = prior probability of the class
+- P(X) = probability of the features
+
+**Working steps (spam example, words "free" and "money")**
+1. Calculate the priors: P(spam) = 0.5, P(not spam) = 0.5.
+2. Calculate the likelihoods using the independence assumption: P(X|spam) = 0.4 × 0.3 = 0.12 and P(X|not spam) = 0.1 × 0.2 = 0.02.
+3. Calculate P(X) = (0.12 × 0.5) + (0.02 × 0.5) = 0.07.
+4. Calculate the posteriors: P(spam|X) = 0.06/0.07 = **0.857** and P(not spam|X) = 0.143.
+5. Choose the class with the highest posterior, so the email is classified as **spam**.
+
+**Types:** Gaussian, Multinomial, Bernoulli, Complement, Categorical and Mixed Naive Bayes.
+**Applications:** text classification, spam filtering, medical diagnosis, sentiment analysis and recommendation systems.
+
+### 21. Principal Component Analysis (PCA) and its working steps (Sec 2.5)
+
+**PCA** is a dimensionality reduction technique. It transforms correlated features into a smaller set of **uncorrelated principal components** that capture the maximum variance. **PC1** captures the maximum variance, **PC2** captures the maximum remaining variance and is perpendicular to PC1, and so on. All components are mutually perpendicular and uncorrelated.
+
+**Working steps**
+1. **Collect the dataset** as a matrix (rows are observations, columns are features).
+2. **Standardize the data:** subtract the mean from each feature, and divide by the standard deviation if the scales differ. z = (x − μ)/σ
+3. **Calculate the covariance matrix** to see how features vary together.
+4. **Calculate eigenvalues and eigenvectors** of the covariance matrix.
+5. **Select principal components:** sort eigenvalues in descending order and keep the eigenvectors with the largest eigenvalues.
+6. **Transform the dataset:** Z = X_c × W (X_c = centred data, W = selected eigenvectors).
+7. **Final output:** a dataset with fewer features that still keeps most of the variance.
+
+**Example from the book:** points A(2,1), B(3,2), C(4,3). The means are 3 and 2. The covariance matrix has eigenvalues 2 and 0, so PC1 captures 100% of the variance. The reduced data is A = −1.414, B = 0, C = 1.414, which reduces 2 dimensions to 1 without losing variance.
+
+**Applications:** data visualization, image compression, noise reduction, preprocessing, financial analysis and healthcare.
+**Advantages:** reduces features, removes correlations, lowers computation cost and noise.
+**Limitations:** mainly linear, some information may be lost, sensitive to scale and outliers, and components are hard to interpret.
+
+### 22. AND and OR logic gates using an SLP (Sec 4.2.3)
+
+A Single-Layer Perceptron can implement AND and OR gates because both are **linearly separable**. They use binary inputs and give a binary output. The weighted sum is z = w₁x₁ + w₂x₂ + b, and the step function gives **1 if z ≥ 0 and 0 if z < 0**.
+
+**AND gate:** output is 1 only when both inputs are 1. Parameters: **w₁ = 1, w₂ = 1, b = −1.5**.
+
+| x₁ | x₂ | z = x₁ + x₂ − 1.5 | Output |
+|---|---|---|---|
+| 0 | 0 | −1.5 | 0 |
+| 0 | 1 | −0.5 | 0 |
+| 1 | 0 | −0.5 | 0 |
+| 1 | 1 | 0.5 | 1 |
+
+**OR gate:** output is 1 when at least one input is 1. Parameters: **w₁ = 1, w₂ = 1, b = −0.5**.
+
+| x₁ | x₂ | z = x₁ + x₂ − 0.5 | Output |
+|---|---|---|---|
+| 0 | 0 | −0.5 | 0 |
+| 0 | 1 | 0.5 | 1 |
+| 1 | 0 | 0.5 | 1 |
+| 1 | 1 | 1.5 | 1 |
+
+So the perceptron produces the correct truth table for all four input combinations in both cases. Only the **bias** changes between the two gates.
+
+### 23. XOR problem and why an SLP cannot solve it (Sec 4.2.8)
+
+**XOR** gives output 1 when the two inputs are **different** and 0 when they are the same.
+
+| x₁ | x₂ | XOR |
+|---|---|---|
+| 0 | 0 | 0 |
+| 0 | 1 | 1 |
+| 1 | 0 | 1 |
+| 1 | 1 | 0 |
+
+**Why SLP cannot solve it**
+- An SLP forms a **linear decision boundary** because it uses a weighted sum and a step function.
+- (0,0) and (1,1) belong to Class 0, and (0,1) and (1,0) belong to Class 1. **No single straight line can separate them**, so XOR is **not linearly separable**.
+
+**Mathematical proof:** for an SLP to solve XOR, it would need:
+- b < 0, from input (0,0)
+- w₁ + b ≥ 0, from input (1,0)
+- w₂ + b ≥ 0, from input (0,1)
+- w₁ + w₂ + b < 0, from input (1,1)
+
+Adding the middle two conditions gives w₁ + w₂ + 2b ≥ 0. Since b < 0, this forces w₁ + w₂ + b > 0, which contradicts the last condition. So **no weights and bias can solve XOR**.
+
+**Solution:** a **Multilayer Perceptron** with a hidden layer and a non-linear activation can represent XOR.

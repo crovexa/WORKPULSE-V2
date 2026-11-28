@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inventory Team | Inventory Management</title>
+  <style>:root {
+  --navy: #05295e;
+  --deep-navy: #031f4c;
+  --ink: #12233f;
+  --muted: #7890af;
+  --line: #e6edf5;
+  --page: #f5f8fc;
+  --green: #0ac778;
+  --blue: #3276f6;
+  --orange: #ff9348;
+  --red: #fb5c65;
+  --shadow: 0 10px 28px rgba(42, 72, 113, .07);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font-family: "DM Sans", sans-serif;
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+button, a { font: inherit; }
+
+a { color: inherit; text-decoration: none; }
+
+button { border: 0; cursor: pointer; }
+
+.app-shell { display: flex; min-height: 100vh; }
+
+.sidebar {
+  position: fixed;
+  z-index: 5;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  width: 238px;
+  padding: 28px 18px 20px;
+  flex-direction: column;
+  color: rgba(255, 255, 255, .78);
+  background: linear-gradient(180deg, #052e69 0%, #041f4d 100%);
+  box-shadow: 8px 0 30px rgba(14, 42, 82, .08);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; padding: 0 13px 34px; color: #fff; font-family: Manrope, sans-serif; font-size: 15px; font-weight: 800; letter-spacing: -.3px; }
+.brand-mark { display: grid; width: 28px; height: 28px; place-items: center; color: #fff; border-radius: 8px; background: var(--green); font-size: 18px; box-shadow: 0 5px 12px rgba(0, 199, 120, .25); }
+.main-nav { display: grid; gap: 6px; }
+.nav-item { display: flex; align-items: center; min-height: 42px; gap: 12px; padding: 0 13px; border-radius: 8px; transition: background .2s, color .2s, transform .2s; }
+.nav-item:hover { color: #fff; background: rgba(255,255,255,.08); transform: translateX(2px); }
+.nav-item.active { color: #fff; background: linear-gradient(90deg, #09b86f, #06a863); box-shadow: 0 8px 15px rgba(0, 183, 108, .2); }
+.nav-item svg { width: 18px; height: 18px; flex: 0 0 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.65; }
+.nav-item span { font-size: 12px; font-weight: 500; }
+.sidebar-footer { display: flex; align-items: center; gap: 9px; margin-top: auto; padding: 16px 9px 2px; border-top: 1px solid rgba(255,255,255,.1); }
+.sidebar-footer strong, .sidebar-footer span { display: block; }
+.sidebar-footer strong { color: #fff; font-size: 11px; font-weight: 600; }
+.sidebar-footer span { margin-top: 3px; color: #90acd1; font-size: 9px; }
+.user-avatar, .topbar-avatar { display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #7d93b5, #405f88); font-size: 10px; font-weight: 700; }
+.user-avatar { width: 31px; height: 31px; }
+.more-button { margin-left: auto; color: #92add1; background: transparent; font-size: 14px; letter-spacing: 2px; }
+
+.main-content { width: calc(100% - 238px); min-height: 100vh; margin-left: 238px; }
+.topbar { display: flex; height: 65px; align-items: center; justify-content: flex-end; padding: 0 42px; border-bottom: 1px solid #eaf0f6; background: rgba(255,255,255,.7); }
+.mobile-brand { display: none; align-items: center; gap: 8px; color: var(--navy); font-family: Manrope, sans-serif; font-size: 14px; font-weight: 800; }
+.mobile-brand .brand-mark { width: 25px; height: 25px; font-size: 15px; }
+.topbar-actions { display: flex; align-items: center; gap: 18px; }
+.icon-button { position: relative; display: grid; width: 30px; height: 30px; place-items: center; color: #8fa3bc; background: transparent; }
+.icon-button svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.7; }
+.notification-button span { position: absolute; top: 4px; right: 3px; width: 6px; height: 6px; border: 1.5px solid #fff; border-radius: 50%; background: var(--red); }
+.topbar-avatar { width: 32px; height: 32px; }
+
+.page-content { max-width: 1375px; margin: 0 auto; padding: 34px 42px 48px; }
+.welcome-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 30px; margin-bottom: 22px; }
+.eyebrow { margin: 0 0 7px; color: #87a1c1; font-size: 9px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
+h1, h2, p { margin-top: 0; }
+h1 { margin-bottom: 5px; color: #12233f; font-family: Manrope, sans-serif; font-size: clamp(23px, 2.1vw, 31px); font-weight: 800; letter-spacing: -1.2px; line-height: 1.15; }
+.wave { display: inline-block; margin-left: 5px; font-size: .8em; transform: rotate(-8deg); }
+.subtitle { margin-bottom: 0; color: #8396b0; font-size: 11px; }
+.date-pill { display: flex; align-items: center; gap: 8px; min-height: 35px; padding: 0 12px; color: #7186a2; border: 1px solid #e3ebf4; border-radius: 7px; background: #fff; box-shadow: 0 4px 11px rgba(31, 71, 120, .04); font-size: 10px; font-weight: 600; }
+.date-pill svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.8; }
+.date-pill .chevron { width: 12px; margin-left: 4px; }
+
+.metric-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 16px; }
+.metric-card { position: relative; display: flex; min-height: 104px; align-items: center; justify-content: space-between; overflow: hidden; padding: 17px 19px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); transition: transform .2s ease, box-shadow .2s ease; }
+.metric-card::before { position: absolute; top: 0; bottom: 0; left: 0; width: 3px; content: ""; background: var(--blue); }
+.metric-card.orange::before { background: var(--orange); }
+.metric-card.red::before { background: var(--red); }
+.metric-card:hover { box-shadow: 0 15px 28px rgba(42, 72, 113, .13); transform: translateY(-3px); }
+.metric-copy { min-width: 0; }
+.metric-label { display: block; overflow: hidden; color: #7590ad; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.metric-copy strong { display: block; margin: 5px 0 2px; font-family: Manrope, sans-serif; font-size: 24px; letter-spacing: -.8px; }
+.metric-copy small { color: #7a93ac; font-size: 9px; }
+.trend-up { color: #00b96b; font-weight: 700; }
+.attention { color: #f05b62 !important; font-weight: 600; }
+.attention span { display: inline-block; margin-left: 4px; font-size: 12px; }
+.metric-icon { display: grid; width: 39px; height: 39px; flex: 0 0 39px; place-items: center; border-radius: 50%; background: #eaf2ff; color: var(--blue); }
+.orange .metric-icon { color: var(--orange); background: #fff0e2; }
+.red .metric-icon { color: var(--red); background: #ffeaeb; }
+.metric-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.6; }
+
+.hero-banner { position: relative; display: flex; min-height: 170px; align-items: center; overflow: hidden; margin-bottom: 19px; padding: 24px 25px; border-radius: 9px; color: #fff; background: linear-gradient(102deg, #04285a 0%, #0b457e 61%, #164d7e 100%); box-shadow: 0 8px 19px rgba(8, 43, 90, .15); }
+.hero-banner::after { position: absolute; inset: 0; content: ""; opacity: .1; background-image: linear-gradient(rgba(255,255,255,.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.5) 1px, transparent 1px); background-size: 28px 28px; mask-image: linear-gradient(90deg, transparent 28%, #000 70%); }
+.hero-glow { position: absolute; top: -90px; right: 18%; width: 390px; height: 300px; border-radius: 50%; opacity: .18; background: #38a7ea; filter: blur(50px); }
+.hero-content { position: relative; z-index: 2; width: 48%; }
+.hero-kicker { color: #6db7e7; font-size: 8px; font-weight: 700; letter-spacing: 1.5px; }
+.hero-content h2 { margin: 8px 0 7px; font-family: Manrope, sans-serif; font-size: 21px; line-height: 1.2; text-transform: capitalize; }
+.hero-content h2 span { color: #3ed597; }
+.hero-content p { margin-bottom: 14px; color: #a3c1dc; font-size: 10px; line-height: 1.45; }
+.primary-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 33px; padding: 0 15px; color: #fff; border-radius: 6px; background: linear-gradient(90deg, #04b76b, #05a960); box-shadow: 0 7px 13px rgba(0, 192, 113, .18); font-size: 10px; font-weight: 700; transition: transform .2s, box-shadow .2s; }
+.primary-button:hover { box-shadow: 0 9px 18px rgba(0, 192, 113, .3); transform: translateY(-2px); }
+.primary-button span { font-size: 14px; line-height: 0; }
+.warehouse-art { position: absolute; z-index: 1; top: 0; right: 0; bottom: 0; width: 54%; overflow: hidden; opacity: .96; }
+.shelf { position: absolute; top: 17px; right: 18px; display: flex; width: 42%; height: 90px; justify-content: space-around; padding: 11px 7px; border-top: 3px solid rgba(169, 203, 220, .6); border-bottom: 3px solid rgba(169, 203, 220, .6); background: repeating-linear-gradient(90deg, rgba(185, 211, 218, .28) 0 3px, transparent 3px 63px); transform: skewY(-5deg); }
+.shelf::before, .shelf::after { position: absolute; bottom: -55px; width: 3px; height: 55px; content: ""; background: rgba(180, 206, 216, .45); }
+.shelf::before { left: 4px; }.shelf::after { right: 5px; }
+.shelf-two { top: 79px; right: 0; width: 53%; opacity: .55; }
+.shelf i { display: block; align-self: end; width: 12px; height: 28px; border-radius: 2px 2px 1px 1px; background: #9d6c37; box-shadow: 19px 4px 0 #687c45, 36px -2px 0 #a86e3c; }
+.forklift { position: absolute; bottom: 20px; left: 17%; width: 130px; height: 72px; opacity: .9; transform: skewX(-5deg); }
+.forklift-body { position: absolute; bottom: 13px; left: 14px; width: 79px; height: 28px; border-radius: 8px 16px 3px 4px; background: #c7943c; }
+.forklift-cab { position: absolute; bottom: 36px; left: 36px; width: 46px; height: 42px; border: 6px solid #c7943c; border-bottom: 0; border-radius: 8px 11px 0 0; background: rgba(25, 62, 82, .8); }
+.forklift-arm { position: absolute; right: 2px; bottom: 20px; width: 44px; height: 3px; background: #e1c06a; box-shadow: 0 -12px 0 #e1c06a; }
+.forklift-wheel { position: absolute; bottom: 0; width: 16px; height: 16px; border: 4px solid #274360; border-radius: 50%; background: #8a9aa2; }
+.forklift-wheel.left { left: 24px; }.forklift-wheel.right { left: 77px; }
+.laptop { position: absolute; z-index: 3; right: 12%; bottom: 6px; width: 180px; height: 116px; transform: perspective(300px) rotateY(-13deg) rotateX(2deg); filter: drop-shadow(0 9px 5px rgba(0,0,0,.33)); }
+.laptop-screen { position: absolute; top: 0; left: 11px; width: 157px; height: 92px; padding: 7px; border: 4px solid #39474f; border-bottom-width: 6px; border-radius: 4px 4px 1px 1px; background: #f3f8fb; }
+.screen-top { width: 70%; height: 8px; margin-bottom: 7px; background: #dfeaf3; border-radius: 2px; }.screen-top::before { display: block; width: 25px; height: 8px; content: ""; background: #52b5e8; border-radius: 2px; }
+.screen-cards { display: flex; gap: 5px; }.screen-cards i { display: block; width: 28px; height: 16px; border-radius: 2px; background: #dceaff; }.screen-cards i:nth-child(2) { background: #dcf6e8; }.screen-cards i:nth-child(3) { background: #fff0d7; }
+.screen-chart { width: 64px; height: 28px; margin-top: 8px; border-bottom: 2px solid #4c8cf6; border-left: 2px solid #d4e1ef; border-radius: 0 0 0 5px; background: linear-gradient(150deg, transparent 44%, #4c8cf6 45% 49%, transparent 50%), linear-gradient(40deg, transparent 40%, #4c8cf6 41% 45%, transparent 46%); }.screen-lines { position: absolute; right: 7px; bottom: 11px; display: grid; width: 55px; gap: 5px; }.screen-lines i { height: 5px; border-radius: 2px; background: #e1eaf2; }.screen-lines i:first-child { width: 40px; background: #9cc4ff; }
+.laptop-base { position: absolute; bottom: 0; left: 0; width: 180px; height: 13px; border-radius: 0 0 15px 15px; background: linear-gradient(#85969a, #c5cdcd); }
+
+.lower-grid { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(280px, .85fr); gap: 18px; }
+.panel { border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }
+.products-panel, .activity-panel { padding: 17px 18px 15px; }
+.panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 15px; margin-bottom: 14px; }
+.panel-heading h2 { margin-bottom: 4px; font-family: Manrope, sans-serif; font-size: 12px; letter-spacing: -.2px; }.panel-heading p { margin-bottom: 0; color: #9aacbf; font-size: 9px; }.panel-heading a { padding-top: 2px; color: #2471e9; font-size: 9px; font-weight: 700; white-space: nowrap; }.panel-heading a span { padding-left: 4px; font-size: 12px; }
+.product-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; }.product-card { min-width: 0; }.product-image { display: grid; height: 100px; place-items: center; overflow: hidden; margin-bottom: 8px; border-radius: 6px; position: relative; box-shadow: inset 0 -8px 15px rgba(0,0,0,.08); }.product-image::before { position: absolute; bottom: -15px; width: 56px; height: 98px; content: ""; border-radius: 7px 7px 11px 11px; background: inherit; box-shadow: 0 4px 7px rgba(0,0,0,.25); transform: perspective(70px) rotateX(-4deg); }.product-image span { position: relative; z-index: 1; width: 45px; color: #fff; font-size: 8px; line-height: 1.25; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,.4); }.product-image b { font-size: 6px; letter-spacing: .4px; }.protein-gold { background: linear-gradient(135deg, #eeb930, #f08b1f); }.protein-lilac { background: linear-gradient(135deg, #b7a8d3, #7b67a8); }.protein-green { background: linear-gradient(135deg, #62be82, #157955); }.protein-navy { background: linear-gradient(135deg, #31547b, #0a243f); }.product-card strong, .product-card small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }.product-card strong { color: #30496a; font-size: 9px; }.product-card small { margin-top: 3px; color: #9aabbe; font-size: 8px; }.product-price { display: block; margin-top: 6px; color: #163d6d; font-size: 10px; }
+.activity-list { display: grid; gap: 11px; }.activity-item { display: flex; align-items: center; gap: 9px; }.activity-icon { display: grid; width: 25px; height: 25px; flex: 0 0 25px; place-items: center; border-radius: 7px; font-size: 12px; font-weight: 700; }.blue-soft { color: #387ef3; background: #e8f0ff; }.green-soft { color: #0bb976; background: #e4faef; }.purple-soft { color: #8c6ae8; background: #f0eaff; }.orange-soft { color: #f79643; background: #fff0e1; }.red-soft { color: #e9555d; background: #ffeaeb; }.activity-item strong, .activity-item small { display: block; }.activity-item strong { overflow: hidden; color: #405673; font-size: 9px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }.activity-item small { margin-top: 3px; color: #a4b1bf; font-size: 8px; }
+
+/* Detail pages */
+.detail-page { padding-top: 28px; }.back-link { display: inline-block; margin-bottom: 22px; color: #5680b4; font-size: 11px; font-weight: 700; }.back-link:hover { color: var(--blue); }.detail-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 25px; margin-bottom: 24px; }.detail-heading h1 { font-size: clamp(25px, 3vw, 36px); }.detail-heading .primary-button { min-height: 39px; }.detail-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; margin-bottom: 22px; }.detail-stats > div { display: flex; min-height: 120px; flex-direction: column; padding: 20px 21px; border: 1px solid var(--line); border-radius: 9px; background: #fff; box-shadow: var(--shadow); }.detail-stats span { color: #8298b3; font-size: 10px; font-weight: 600; }.detail-stats strong { margin: 8px 0 5px; font-family: Manrope, sans-serif; font-size: 27px; letter-spacing: -.9px; }.detail-stats small { color: #8ea1b7; font-size: 9px; }.positive { color: #07a964 !important; font-weight: 600; }.detail-stats > div:first-child { border-top: 3px solid var(--blue); }.detail-stats > div:nth-child(2) { border-top: 3px solid var(--orange); }.detail-stats > div:nth-child(3) { border-top: 3px solid var(--green); }.table-panel { overflow: hidden; }.table-panel .panel-heading { align-items: center; padding: 20px 21px 0; }.table-panel .panel-heading h2 { font-size: 14px; }.table-panel .panel-heading p { font-size: 10px; }.filter-button { padding: 8px 11px; color: #6d829d; border: 1px solid #e2eaf3; border-radius: 6px; background: #fff; font-size: 9px; font-weight: 600; }.filter-button span { padding-left: 8px; color: #9cafc2; font-size: 12px; }.table-wrap { overflow-x: auto; margin-top: 7px; }table { width: 100%; min-width: 720px; border-collapse: collapse; }th, td { padding: 14px 21px; border-top: 1px solid #edf1f6; color: #70849e; font-size: 10px; text-align: left; white-space: nowrap; }th { color: #92a4b8; background: #fbfcfe; font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; }td strong { color: #304967; font-weight: 700; }.status { display: inline-block; padding: 5px 8px; border-radius: 4px; font-size: 8px; font-weight: 700; }.status.complete { color: #08a866; background: #e4f8ee; }.status.progress { color: #3a7fe9; background: #e9f1ff; }.status.pending { color: #d78924; background: #fff2dd; }.status.urgent { color: #e9555d; background: #ffeaeb; }.danger-text { color: #ea555d !important; }.warning-text { color: #d9912b !important; }
+
+@media (max-width: 1080px) {
+  .sidebar { width: 205px; padding-left: 12px; padding-right: 12px; }.main-content { width: calc(100% - 205px); margin-left: 205px; }.page-content { padding-right: 28px; padding-left: 28px; }.topbar { padding-right: 28px; }.hero-content { width: 53%; }.laptop { right: 4%; }.product-grid { gap: 7px; }.products-panel { padding-right: 13px; padding-left: 13px; }.activity-panel { padding-right: 13px; padding-left: 13px; }
+}
+
+@media (max-width: 800px) {
+  .sidebar { position: static; width: 100%; height: auto; min-height: 0; padding: 13px 17px; }.app-shell { display: block; }.main-content { width: 100%; margin-left: 0; }.brand { padding: 0; }.main-nav { display: flex; gap: 4px; overflow-x: auto; padding: 13px 0 2px; }.nav-item { min-width: max-content; min-height: 34px; padding: 0 10px; }.nav-item span { font-size: 11px; }.sidebar-footer { display: none; }.topbar { height: 56px; padding: 0 18px; justify-content: space-between; }.mobile-brand { display: flex; }.topbar-actions { gap: 8px; }.page-content { padding: 27px 18px 36px; }.welcome-row { align-items: flex-start; flex-direction: column; gap: 15px; }.date-pill { align-self: stretch; justify-content: center; }.metric-grid { grid-template-columns: 1fr; gap: 10px; }.metric-card { min-height: 90px; }.hero-banner { min-height: 265px; align-items: flex-start; padding-top: 27px; }.hero-content { width: 100%; }.warehouse-art { top: auto; width: 100%; height: 145px; }.forklift { left: 4%; }.laptop { right: 10%; transform: scale(.8) perspective(300px) rotateY(-13deg) rotateX(2deg); transform-origin: bottom right; }.lower-grid { grid-template-columns: 1fr; }.product-grid { grid-template-columns: repeat(4, 1fr); }.detail-heading { align-items: flex-start; flex-direction: column; }.detail-heading .primary-button { align-self: stretch; }.detail-stats { grid-template-columns: 1fr; gap: 10px; }.detail-stats > div { min-height: 100px; }.table-panel .panel-heading { align-items: flex-start; flex-direction: column; }.filter-button { align-self: stretch; }
+}
+
+@media (max-width: 480px) {
+  .nav-item { padding: 0 8px; }.nav-item svg { width: 15px; height: 15px; flex-basis: 15px; }.nav-item span { font-size: 10px; }.product-image { height: 82px; }.product-image::before { height: 82px; width: 47px; }.product-image span { font-size: 7px; }.product-card strong { font-size: 8px; }.product-card small { font-size: 7px; }.product-price { font-size: 9px; }.hero-content h2 { font-size: 19px; }.desktop-only { display: none; }.laptop { right: -1%; }.forklift { left: -7%; transform: scale(.8) skewX(-5deg); transform-origin: bottom left; }.detail-page { padding-top: 20px; }
+}
+
+.view { display: none; }
+.view.active { display: block; }
+.report-chart-panel { margin-bottom: 22px; padding: 20px 21px 15px; }
+.report-chart-panel .panel-heading { align-items: center; margin-bottom: 10px; }
+.report-chart-panel .panel-heading h2 { font-size: 14px; }
+.report-chart-panel .panel-heading p { font-size: 10px; }
+.report-period { padding: 7px 10px; color: #5f7b9e; border: 1px solid #e2eaf3; border-radius: 6px; background: #fff; font-size: 9px; font-weight: 600; }
+.report-chart { display: block; width: 100%; height: auto; }
+.chart-grid { stroke: #edf2f7; stroke-width: 1; }
+.chart-axis-label { fill: #9aacbf; font-family: "DM Sans", sans-serif; font-size: 10px; }
+.chart-area { fill: url(#report-area); }
+.chart-line { fill: none; stroke: #3276f6; stroke-linecap: round; stroke-linejoin: round; stroke-width: 4; }
+.chart-dot { fill: #fff; stroke: #3276f6; stroke-width: 3; }
+.action-dialog { width: min(520px, calc(100% - 32px)); padding: 0; color: var(--ink); border: 0; border-radius: 12px; background: #fff; box-shadow: 0 24px 80px rgba(5, 41, 94, .25); }
+.action-dialog::backdrop { background: rgba(3, 31, 76, .42); backdrop-filter: blur(3px); }
+.dialog-content { padding: 25px; }
+.dialog-content h2 { margin-bottom: 8px; font-family: Manrope, sans-serif; font-size: 19px; }
+.dialog-content p { margin-bottom: 20px; color: #7890af; font-size: 12px; line-height: 1.5; }
+.dialog-close { width: 100%; min-height: 38px; color: #fff; border-radius: 6px; background: linear-gradient(90deg, #04b76b, #05a960); font-size: 11px; font-weight: 700; }
+.dialog-form { display: grid; gap: 14px; }
+.dialog-form label { display: grid; gap: 6px; color: #54708f; font-size: 10px; font-weight: 700; }
+.dialog-form input, .dialog-form select { width: 100%; min-height: 38px; padding: 0 11px; color: var(--ink); border: 1px solid #dfe8f1; border-radius: 6px; outline: 0; background: #fbfdff; font: inherit; font-size: 11px; }
+.dialog-form input:focus, .dialog-form select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(50, 118, 246, .1); }
+.dialog-actions { display: flex; gap: 9px; margin-top: 5px; }
+.dialog-actions button { flex: 1; min-height: 38px; border-radius: 6px; font-size: 11px; font-weight: 700; }
+.dialog-submit { color: #fff; background: linear-gradient(90deg, #04b76b, #05a960); }
+.dialog-cancel { color: #6d829d; border: 1px solid #dfe8f1; background: #fff; }
+.dialog-success { padding: 12px; color: #078c58; border-radius: 8px; background: #e9faf2; font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#dashboard" aria-label="Inventory Team home">
+        <span class="brand-mark">✦</span>
+        <span>Inventory Team</span>
+      </a>
+
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-item" data-view="dashboard" href="#dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 13 8-7 8 7v7a1 1 0 0 1-1 1h-4v-5H9v5H5a1 1 0 0 1-1-1v-7Z"/><path d="M3 13h18M8 9V5h3"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a class="nav-item" data-view="products" href="#products">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4v10l-8 4-8-4V7Z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>
+          <span>Products</span>
+        </a>
+        <a class="nav-item" data-view="orders" href="#orders">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v16H5zM8 3v4m8-4v4M8 11h8M8 15h5"/></svg>
+          <span>Orders</span>
+        </a>
+        <a class="nav-item" data-view="stock" href="#stock">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h4v3H4zM10 12h4v9h-4zM16 5h4v16h-4z"/><path d="M4 9.5 9 6l4 2 7-5"/></svg>
+          <span>Stock Overview</span>
+        </a>
+        <a class="nav-item" data-view="allocation" href="#allocation">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M17 4v16M4 7h6M14 17h6M4 17h6M14 7h6"/><circle cx="7" cy="7" r="2"/><circle cx="17" cy="17" r="2"/></svg>
+          <span>Inventory Allocation</span>
+        </a>
+        <a class="nav-item" data-view="reports" href="#reports">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M5 18V9h4v9m3 0V5h4v13m3 0v-7h3v7"/></svg>
+          <span>Reports</span>
+        </a>
+        <a class="nav-item" data-view="notifications" href="#notifications">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+          <span>Notifications</span>
+        </a>
+        <a class="nav-item" data-view="settings" href="#settings">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19 13.5 1.5 1-.2 2-1.8 1-1.7-1a8 8 0 0 1-1.7 1l-.3 2H9l-.3-2a8 8 0 0 1-1.7-1l-1.8 1-1.4-1 .2-2 1.5-1a8 8 0 0 1 0-2L4 10l-.2-2 1.4-1 1.8 1a8 8 0 0 1 1.7-1l.3-2h5.8l.3 2a8 8 0 0 1 1.7 1l1.8-1 1.4 1-.2 2-1.5 1a8 8 0 0 1 0 2Z"/></svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-avatar">AS</div>
+        <div>
+          <strong>Alex Smith</strong>
+          <span>Inventory manager</span>
+        </div>
+        <button class="more-button" aria-label="More account options">•••</button>
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">✦</span> Inventory Team</div>
+        <div class="topbar-actions">
+          <button class="icon-button" aria-label="Search">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m16 16 4.5 4.5"/></svg>
+          </button>
+          <button class="icon-button notification-button" aria-label="Notifications">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            <span></span>
+          </button>
+          <div class="topbar-avatar">AS</div>
+        </div>
+      </header>
+      <div class="view page-content active">
+        <div class="welcome-row">
+          <div>
+            <p class="eyebrow">Wednesday, 28 May 2025</p>
+            <h1>Welcome, Inventory Team! <span class="wave">👋</span></h1>
+            <p class="subtitle">Here’s what’s happening with your inventory today.</p>
+          </div>
+          <button class="date-pill">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M8 3v4m8-4v4M4 10h16"/></svg>
+            Wednesday, 28 May 2025
+            <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5"/></svg>
+          </button>
+        </div>
+
+        <section class="metric-grid" aria-label="Inventory summary">
+          <a class="metric-card blue" href="#products">
+            <div class="metric-copy">
+              <span class="metric-label">Total Purchases</span>
+              <strong>245</strong>
+              <small><span class="trend-up">↗</span> 12 this week</small>
+            </div>
+            <span class="metric-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 7 8-4 8 4v10l-8 4-8-4V7Z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg>
+            </span>
+          </a>
+          <a class="metric-card orange" href="#orders">
+            <div class="metric-copy">
+              <span class="metric-label">Pending Orders</span>
+              <strong>62</strong>
+              <small><span class="trend-up">↗</span> 18 this week</small>
+            </div>
+            <span class="metric-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18H6zM9 7h6M9 11h6M9 15h4"/><path d="M9 3V1h6v2"/></svg>
+            </span>
+          </a>
+          <a class="metric-card red" href="#stock">
+            <div class="metric-copy">
+              <span class="metric-label">Low Stock Items</span>
+              <strong>14</strong>
+              <small class="attention">View details <span>→</span></small>
+            </div>
+            <span class="metric-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5m0 3h.01"/></svg>
+            </span>
+          </a>
+        </section>
+
+        <section class="hero-banner">
+          <div class="hero-glow"></div>
+          <div class="hero-content">
+            <span class="hero-kicker">INVENTORY CONTROL CENTER</span>
+            <h2>Smart Inventory Management</h2>
+            <p>Track, update and allocate inventory seamlessly<br class="desktop-only" /> across your supply chain.</p>
+            <a class="primary-button" href="#products">View Products <span>→</span></a>
+          </div>
+          <div class="warehouse-art" aria-hidden="true">
+            <div class="shelf shelf-one"><i></i><i></i><i></i><i></i></div>
+            <div class="shelf shelf-two"><i></i><i></i><i></i><i></i></div>
+            <div class="forklift"><div class="forklift-cab"></div><div class="forklift-body"></div><div class="forklift-wheel left"></div><div class="forklift-wheel right"></div><div class="forklift-arm"></div></div>
+            <div class="laptop"><div class="laptop-screen"><div class="screen-top"></div><div class="screen-cards"><i></i><i></i><i></i></div><div class="screen-chart"></div><div class="screen-lines"><i></i><i></i><i></i></div></div><div class="laptop-base"></div></div>
+          </div>
+        </section>
+
+        <section class="lower-grid">
+          <div class="panel products-panel">
+            <div class="panel-heading">
+              <div><h2>Top products</h2><p>Best performing items this month</p></div>
+              <a href="#products">View all <span>→</span></a>
+            </div>
+            <div class="product-grid">
+              <div class="product-card"><div class="product-image protein-gold"><span>PURE<br /><b>PROTEIN</b></span></div><strong>Gold Standard Whey</strong><small>Protein supplements</small><b class="product-price">₹42.00</b></div>
+              <div class="product-card"><div class="product-image protein-lilac"><span>ISO<br /><b>PROTEIN</b></span></div><strong>Iso Protein Vanilla</strong><small>Protein supplements</small><b class="product-price">₹38.50</b></div>
+              <div class="product-card"><div class="product-image protein-green"><span>MAX<br /><b>GAINER</b></span></div><strong>Mass Gainer Plus</strong><small>Performance nutrition</small><b class="product-price">₹51.00</b></div>
+              <div class="product-card"><div class="product-image protein-navy"><span>Reform<br /><b>WHEY</b></span></div><strong>Reform Whey Blend</strong><small>Protein supplements</small><b class="product-price">₹44.00</b></div>
+            </div>
+          </div>
+
+          <div class="panel activity-panel">
+            <div class="panel-heading"><div><h2>Recent activity</h2><p>Live updates from your team</p></div><a href="#activity">View all <span>→</span></a></div>
+            <div class="activity-list">
+              <div class="activity-item"><span class="activity-icon blue-soft">▣</span><div><strong>Production updated for 5 products</strong><small>2 mins ago</small></div></div>
+              <div class="activity-item"><span class="activity-icon green-soft">▤</span><div><strong>New order received from Green Mart</strong><small>15 mins ago</small></div></div>
+              <div class="activity-item"><span class="activity-icon purple-soft">↗</span><div><strong>Allocated 120 items to Order #ORD1023</strong><small>30 mins ago</small></div></div>
+              <div class="activity-item"><span class="activity-icon orange-soft">▰</span><div><strong>Inventory audit completed by Ravi</strong><small>1 hour ago</small></div></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+<div class="view page-content detail-page">
+        <a class="back-link" href="#dashboard">← Back to dashboard</a>
+        <div class="detail-heading"><div><p class="eyebrow">INVENTORY OVERVIEW</p><h1>Total Purchases</h1><p class="subtitle">A complete view of products purchased across your inventory.</p></div><button class="primary-button"><span>＋</span> Add purchase</button></div>
+        <section class="detail-stats"><div><span>Total items purchased</span><strong>245</strong><small class="positive">↗ 12 this week</small></div><div><span>Purchase value</span><strong>₹18,420</strong><small class="positive">↗ 8.4% this month</small></div><div><span>Active suppliers</span><strong>18</strong><small>Across 4 categories</small></div></section>
+        <section class="panel table-panel"><div class="panel-heading"><div><h2>Purchase history</h2><p>Latest stock added to the warehouse</p></div><button class="filter-button">Last 30 days <span>⌄</span></button></div><div class="table-wrap"><table><thead><tr><th>Purchase ID</th><th>Supplier</th><th>Items</th><th>Date</th><th>Amount</th><th>Status</th></tr></thead><tbody><tr><td><strong>#PUR-1028</strong></td><td>Green Mart Supplies</td><td>48 items</td><td>28 May 2025</td><td><strong>₹3,240</strong></td><td><span class="status complete">Completed</span></td></tr><tr><td><strong>#PUR-1027</strong></td><td>Atlas Wholesale</td><td>32 items</td><td>26 May 2025</td><td><strong>₹2,180</strong></td><td><span class="status complete">Completed</span></td></tr><tr><td><strong>#PUR-1026</strong></td><td>Nutri Goods Co.</td><td>26 items</td><td>24 May 2025</td><td><strong>₹1,960</strong></td><td><span class="status progress">In transit</span></td></tr><tr><td><strong>#PUR-1025</strong></td><td>Prime Distribution</td><td>54 items</td><td>21 May 2025</td><td><strong>₹4,870</strong></td><td><span class="status complete">Completed</span></td></tr><tr><td><strong>#PUR-1024</strong></td><td>Green Mart Supplies</td><td>19 items</td><td>19 May 2025</td><td><strong>₹1,420</strong></td><td><span class="status complete">Completed</span></td></tr></tbody></table></div></section>
+      </div>
+
+<div class="view page-content detail-page"><a class="back-link" href="#dashboard">← Back to dashboard</a><div class="detail-heading"><div><p class="eyebrow">ORDER FULFILLMENT</p><h1>Pending Orders</h1><p class="subtitle">Keep track of orders that are waiting to be processed.</p></div><button class="primary-button"><span>＋</span> Create order</button></div><section class="detail-stats"><div><span>Orders to process</span><strong>62</strong><small class="attention">14 need attention</small></div><div><span>Estimated order value</span><strong>₹9,860</strong><small>Across all pending orders</small></div><div><span>Average processing time</span><strong>2.4 days</strong><small class="positive">↘ 0.8 days this month</small></div></section><section class="panel table-panel"><div class="panel-heading"><div><h2>Orders awaiting action</h2><p>Prioritise and process your open orders</p></div><button class="filter-button">All statuses <span>⌄</span></button></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Customer</th><th>Products</th><th>Order date</th><th>Value</th><th>Status</th></tr></thead><tbody><tr><td><strong>#ORD-1029</strong></td><td>Green Mart</td><td>24 items</td><td>28 May 2025</td><td><strong>₹1,840</strong></td><td><span class="status urgent">Priority</span></td></tr><tr><td><strong>#ORD-1028</strong></td><td>Wellness Hub</td><td>18 items</td><td>28 May 2025</td><td><strong>₹2,210</strong></td><td><span class="status progress">Processing</span></td></tr><tr><td><strong>#ORD-1027</strong></td><td>Fit Life Store</td><td>32 items</td><td>27 May 2025</td><td><strong>₹3,420</strong></td><td><span class="status progress">Processing</span></td></tr><tr><td><strong>#ORD-1026</strong></td><td>Natural Choice</td><td>12 items</td><td>26 May 2025</td><td><strong>₹890</strong></td><td><span class="status pending">Awaiting stock</span></td></tr><tr><td><strong>#ORD-1025</strong></td><td>Green Mart</td><td>26 items</td><td>25 May 2025</td><td><strong>₹1,500</strong></td><td><span class="status progress">Processing</span></td></tr></tbody></table></div></section></div>
+
+<div class="view page-content detail-page"><a class="back-link" href="#dashboard">← Back to dashboard</a><div class="detail-heading"><div><p class="eyebrow">RESTOCK REQUIRED</p><h1>Low Stock Items</h1><p class="subtitle">These products are running low and may need a replenishment soon.</p></div><button class="primary-button"><span>＋</span> Create restock</button></div><section class="detail-stats"><div><span>Items needing attention</span><strong>14</strong><small class="attention">5 critically low</small></div><div><span>Units to replenish</span><strong>328</strong><small>Across 9 products</small></div><div><span>Estimated restock value</span><strong>₹6,240</strong><small class="positive">Based on recent costs</small></div></section><section class="panel table-panel"><div class="panel-heading"><div><h2>Restock list</h2><p>Products below their minimum stock level</p></div><button class="filter-button">Sort by urgency <span>⌄</span></button></div><div class="table-wrap"><table><thead><tr><th>Product</th><th>Category</th><th>In stock</th><th>Minimum</th><th>Suggested order</th><th>Status</th></tr></thead><tbody><tr><td><strong>Gold Standard Whey</strong></td><td>Supplements</td><td><strong class="danger-text">6 units</strong></td><td>20 units</td><td>42 units</td><td><span class="status urgent">Critical</span></td></tr><tr><td><strong>Iso Protein Vanilla</strong></td><td>Supplements</td><td><strong class="danger-text">11 units</strong></td><td>24 units</td><td>35 units</td><td><span class="status urgent">Critical</span></td></tr><tr><td><strong>Mass Gainer Plus</strong></td><td>Performance nutrition</td><td><strong class="warning-text">18 units</strong></td><td>25 units</td><td>30 units</td><td><span class="status pending">Low stock</span></td></tr><tr><td><strong>Recovery BCAA</strong></td><td>Sports nutrition</td><td><strong class="warning-text">22 units</strong></td><td>30 units</td><td>28 units</td><td><span class="status pending">Low stock</span></td></tr><tr><td><strong>Daily Greens Mix</strong></td><td>Wellness</td><td><strong class="warning-text">27 units</strong></td><td>32 units</td><td>24 units</td><td><span class="status pending">Low stock</span></td></tr></tbody></table></div></section></div>
+
+<div class="view page-content detail-page">
+        <a class="back-link" href="#dashboard">← Back to dashboard</a>
+        <div class="detail-heading"><div><p class="eyebrow">INVENTORY CONTROL</p><h1>Inventory Allocation</h1><p class="subtitle">Assign available stock to orders and delivery partners.</p></div><button class="primary-button"><span>＋</span> New allocation</button></div>
+        <section class="detail-stats"><div><span>Items allocated</span><strong>1,248</strong><small class="positive">↗ 86 this week</small></div><div><span>Open allocations</span><strong>18</strong><small>Across 6 orders</small></div><div><span>Available stock</span><strong>3,620</strong><small class="positive">Healthy inventory</small></div></section>
+        <section class="panel table-panel"><div class="panel-heading"><div><h2>Allocation queue</h2><p>Orders waiting for stock assignment</p></div><button class="filter-button">All statuses <span>⌄</span></button></div><div class="table-wrap"><table><thead><tr><th>Order ID</th><th>Destination</th><th>Items</th><th>Allocated</th><th>Due date</th><th>Status</th></tr></thead><tbody><tr><td><strong>#ORD-1029</strong></td><td>Green Mart</td><td>120 items</td><td>80 items</td><td>29 May 2025</td><td><span class="status progress">In progress</span></td></tr><tr><td><strong>#ORD-1028</strong></td><td>Wellness Hub</td><td>86 items</td><td>86 items</td><td>30 May 2025</td><td><span class="status complete">Complete</span></td></tr><tr><td><strong>#ORD-1027</strong></td><td>Fit Life Store</td><td>150 items</td><td>0 items</td><td>31 May 2025</td><td><span class="status pending">Pending</span></td></tr></tbody></table></div></section>
+      </div>
+
+<div class="view page-content detail-page">
+        <a class="back-link" href="#dashboard">← Back to dashboard</a>
+        <div class="detail-heading"><div><p class="eyebrow">BUSINESS INSIGHTS</p><h1>Reports</h1><p class="subtitle">Review performance and inventory reports for your team.</p></div><button class="primary-button"><span>＋</span> Create report</button></div>
+        <section class="detail-stats"><div><span>Monthly inventory value</span><strong>₹4,85,000</strong><small class="positive">↗ 8.4% this month</small></div><div><span>Inventory turnover</span><strong>4.8x</strong><small class="positive">↗ 0.6x this quarter</small></div><div><span>Reports generated</span><strong>12</strong><small>Across 4 categories</small></div></section>
+        <section class="panel report-chart-panel">
+          <div class="panel-heading"><div><h2>Inventory performance</h2><p>Units processed over the last seven days</p></div><span class="report-period">May 2025</span></div>
+          <svg class="report-chart" viewBox="0 0 760 250" role="img" aria-label="Inventory performance line graph rising from 120 to 245 units">
+            <defs><linearGradient id="report-area" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#3276f6" stop-opacity=".25"/><stop offset="100%" stop-color="#3276f6" stop-opacity=".02"/></linearGradient></defs>
+            <line class="chart-grid" x1="48" y1="30" x2="730" y2="30"/><line class="chart-grid" x1="48" y1="75" x2="730" y2="75"/><line class="chart-grid" x1="48" y1="120" x2="730" y2="120"/><line class="chart-grid" x1="48" y1="165" x2="730" y2="165"/><line class="chart-grid" x1="48" y1="210" x2="730" y2="210"/>
+            <text class="chart-axis-label" x="10" y="34">250</text><text class="chart-axis-label" x="10" y="79">200</text><text class="chart-axis-label" x="10" y="124">150</text><text class="chart-axis-label" x="10" y="169">100</text><text class="chart-axis-label" x="20" y="214">50</text>
+            <path class="chart-area" d="M55 166 C105 145 130 142 165 151 S225 109 265 122 S325 146 360 111 S420 75 455 93 S515 139 550 119 S615 80 650 92 S695 52 725 63 L725 210 L55 210 Z"/>
+            <path class="chart-line" d="M55 166 C105 145 130 142 165 151 S225 109 265 122 S325 146 360 111 S420 75 455 93 S515 139 550 119 S615 80 650 92 S695 52 725 63"/>
+            <circle class="chart-dot" cx="55" cy="166" r="5"/><circle class="chart-dot" cx="165" cy="151" r="5"/><circle class="chart-dot" cx="265" cy="122" r="5"/><circle class="chart-dot" cx="360" cy="111" r="5"/><circle class="chart-dot" cx="455" cy="93" r="5"/><circle class="chart-dot" cx="550" cy="119" r="5"/><circle class="chart-dot" cx="650" cy="92" r="5"/><circle class="chart-dot" cx="725" cy="63" r="5"/>
+            <text class="chart-axis-label" x="45" y="235">Mon</text><text class="chart-axis-label" x="150" y="235">Tue</text><text class="chart-axis-label" x="250" y="235">Wed</text><text class="chart-axis-label" x="345" y="235">Thu</text><text class="chart-axis-label" x="440" y="235">Fri</text><text class="chart-axis-label" x="535" y="235">Sat</text><text class="chart-axis-label" x="630" y="235">Sun</text>
+          </svg>
+        </section>
+        <section class="panel table-panel"><div class="panel-heading"><div><h2>Available reports</h2><p>Download the latest business summaries</p></div><button class="filter-button">Last 30 days <span>⌄</span></button></div><div class="table-wrap"><table><thead><tr><th>Report name</th><th>Period</th><th>Generated</th><th>Format</th><th>Status</th></tr></thead><tbody><tr><td><strong>Inventory summary</strong></td><td>May 2025</td><td>28 May 2025</td><td>PDF</td><td><span class="status complete">Ready</span></td></tr><tr><td><strong>Purchase performance</strong></td><td>May 2025</td><td>27 May 2025</td><td>CSV</td><td><span class="status complete">Ready</span></td></tr><tr><td><strong>Low stock analysis</strong></td><td>May 2025</td><td>26 May 2025</td><td>PDF</td><td><span class="status progress">Processing</span></td></tr></tbody></table></div></section>
+      </div>
+
+<div class="view page-content detail-page">
+        <a class="back-link" href="#dashboard">← Back to dashboard</a>
+        <div class="detail-heading"><div><p class="eyebrow">TEAM UPDATES</p><h1>Notifications</h1><p class="subtitle">Stay up to date with the latest inventory activity.</p></div><button class="primary-button">Mark all as read</button></div>
+        <section class="detail-stats"><div><span>Unread notifications</span><strong>4</strong><small class="attention">Needs your attention</small></div><div><span>Alerts today</span><strong>7</strong><small>2 high priority</small></div><div><span>Team updates</span><strong>12</strong><small class="positive">All systems active</small></div></section>
+        <section class="panel table-panel"><div class="panel-heading"><div><h2>Recent notifications</h2><p>Activity from your inventory team</p></div><button class="filter-button">All updates <span>⌄</span></button></div><div class="activity-list" style="padding: 8px 21px 22px"><div class="activity-item"><span class="activity-icon red-soft">!</span><div><strong>Gold Standard Whey is critically low</strong><small>2 minutes ago</small></div></div><div class="activity-item"><span class="activity-icon green-soft">✓</span><div><strong>New order received from Green Mart</strong><small>15 minutes ago</small></div></div><div class="activity-item"><span class="activity-icon blue-soft">▣</span><div><strong>Production updated for 5 products</strong><small>30 minutes ago</small></div></div><div class="activity-item"><span class="activity-icon orange-soft">↗</span><div><strong>Inventory audit completed by Ravi</strong><small>1 hour ago</small></div></div></div></section>
+      </div>
+
+<div class="view page-content detail-page">
+        <a class="back-link" href="#dashboard">← Back to dashboard</a>
+        <div class="detail-heading"><div><p class="eyebrow">WORKSPACE PREFERENCES</p><h1>Settings</h1><p class="subtitle">Manage your inventory workspace and account preferences.</p></div><button class="primary-button">Save changes</button></div>
+        <section class="panel table-panel"><div class="panel-heading"><div><h2>Workspace settings</h2><p>Current preferences for your inventory team</p></div></div><div class="table-wrap"><table><thead><tr><th>Setting</th><th>Current value</th><th>Description</th><th>Status</th></tr></thead><tbody><tr><td><strong>Workspace name</strong></td><td>Inventory Team</td><td>Name shown across the dashboard</td><td><span class="status complete">Active</span></td></tr><tr><td><strong>Currency</strong></td><td>Indian Rupee (₹)</td><td>Currency used for inventory values</td><td><span class="status complete">Active</span></td></tr><tr><td><strong>Notifications</strong></td><td>Enabled</td><td>Receive low-stock and order alerts</td><td><span class="status complete">Active</span></td></tr><tr><td><strong>Default report period</strong></td><td>Last 30 days</td><td>Period used for generated reports</td><td><span class="status progress">Editable</span></td></tr></tbody></table></div></section>
+      </div>
+    </main>
+  </div>
+  <dialog class="action-dialog" id="action-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-content">
+      <h2 id="dialog-title">Action received</h2>
+      <p id="dialog-message">This action is ready to be connected to your inventory system.</p>
+      <button class="dialog-close" type="button">Close</button>
+    </div>
+  </dialog>
+  <script>
+  const viewNames = ["dashboard", "products", "orders", "stock", "allocation", "reports", "notifications", "settings"];
+  const actionDialog = document.getElementById("action-dialog");
+  const dialogTitle = document.getElementById("dialog-title");
+  const dialogMessage = document.getElementById("dialog-message");
+
+  const actionForms = {
+    "create report": {
+      title: "Create a report",
+      message: "Choose the details for the report you want to generate.",
+      fields: '<label>Report name<input name="reportName" type="text" placeholder="e.g. Weekly inventory report" required></label><label>Report type<select name="reportType"><option>Inventory summary</option><option>Purchase performance</option><option>Low stock analysis</option><option>Order fulfillment</option></select></label><label>Date range<select name="dateRange"><option>Last 7 days</option><option>Last 30 days</option><option>This month</option><option>Custom range</option></select></label>',
+      submit: "Generate Report"
+    },
+    "add purchase": {
+      title: "Add a purchase",
+      message: "Enter the new purchase details below.",
+      fields: '<label>Supplier<input name="supplier" type="text" placeholder="Supplier name" required></label><label>Product<input name="product" type="text" placeholder="Product name" required></label><label>Quantity<input name="quantity" type="number" min="1" placeholder="0" required></label>',
+      submit: "Save Purchase"
+    },
+    "create order": {
+      title: "Create an order",
+      message: "Enter the customer and order details below.",
+      fields: '<label>Customer<input name="customer" type="text" placeholder="Customer name" required></label><label>Products<input name="products" type="text" placeholder="Products and quantities" required></label><label>Delivery date<input name="deliveryDate" type="date" required></label>',
+      submit: "Create Order"
+    },
+    "create restock": {
+      title: "Create a restock request",
+      message: "Choose the products and quantity you want to replenish.",
+      fields: '<label>Product<input name="product" type="text" placeholder="Product name" required></label><label>Quantity<input name="quantity" type="number" min="1" placeholder="0" required></label><label>Priority<select name="priority"><option>Normal</option><option>High</option><option>Critical</option></select></label>',
+      submit: "Create Restock"
+    },
+    "new allocation": {
+      title: "New inventory allocation",
+      message: "Assign available stock to an order or delivery partner.",
+      fields: '<label>Order ID<input name="orderId" type="text" placeholder="#ORD-1030" required></label><label>Destination<input name="destination" type="text" placeholder="Customer or partner" required></label><label>Items to allocate<input name="items" type="number" min="1" placeholder="0" required></label>',
+      submit: "Save Allocation"
+    },
+    "mark all as read": {
+      title: "Mark notifications as read",
+      message: "This will clear all unread notifications from your activity list.",
+      fields: "",
+      submit: "Mark as Read"
+    },
+    "save changes": {
+      title: "Save workspace changes",
+      message: "Your current workspace settings will be saved.",
+      fields: '<label>Workspace name<input name="workspaceName" type="text" value="Inventory Team" required></label><label>Default report period<select name="defaultPeriod"><option>Last 30 days</option><option>Last 7 days</option><option>This month</option></select></label>',
+      submit: "Save Changes"
+    }
+  };
+
+  function closeActionDialog() {
+    if (typeof actionDialog.close === "function") actionDialog.close();
+    else actionDialog.removeAttribute("open");
+  }
+
+  document.addEventListener("click", event => {
+    const actionButton = event.target.closest("button.primary-button");
+    if (actionButton) {
+      const action = actionButton.textContent.replace("＋", "").trim().toLowerCase();
+      const form = actionForms[action];
+      if (!form) return;
+      dialogTitle.textContent = form.title;
+      dialogMessage.textContent = form.message;
+      document.querySelector(".dialog-content").innerHTML = `<h2 id="dialog-title">${form.title}</h2><p id="dialog-message">${form.message}</p><form class="dialog-form">${form.fields}<div class="dialog-actions"><button class="dialog-cancel" type="button">Cancel</button><button class="dialog-submit" type="submit">${form.submit}</button></div></form>`;
+      if (typeof actionDialog.showModal === "function") actionDialog.showModal();
+      else actionDialog.setAttribute("open", "");
+      return;
+    }
+    if (event.target.closest(".dialog-close, .dialog-cancel")) closeActionDialog();
+  });
+
+  document.addEventListener("submit", event => {
+    if (!event.target.matches(".dialog-form")) return;
+    event.preventDefault();
+    const content = document.querySelector(".dialog-content");
+    content.innerHTML = `<h2>Done</h2><p>Your request has been recorded successfully.</p><div class="dialog-success">The selected action is ready in your workspace.</div><button class="dialog-close" type="button">Close</button>`;
+  });
+
+  function showView(view) {
+    if (!viewNames.includes(view)) view = "dashboard";
+    const viewIndex = viewNames.indexOf(view);
+    document.querySelectorAll(".view").forEach((section, index) => {
+      section.classList.toggle("active", index === viewIndex);
+    });
+    document.querySelectorAll(".nav-item[data-view]").forEach(item => {
+      item.classList.toggle("active", item.dataset.view === view);
+    });
+    if (location.hash.slice(1) !== view) {
+      history.replaceState(null, "", "#" + view);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) return;
+    const view = link.getAttribute("href").slice(1);
+    if (!viewNames.includes(view)) return;
+    event.preventDefault();
+    showView(view);
+  });
+
+  window.addEventListener("hashchange", () => showView(location.hash.slice(1)));
+  showView(location.hash.slice(1) || "dashboard");
+</script>
+</body>
+</html>

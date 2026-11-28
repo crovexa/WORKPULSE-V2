@@ -1,0 +1,451 @@
+Program 1: Write Program to read and Display Digital Image using Python
+
+
+from PIL import Image
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read image
+img = Image.open("flower1.jpg").convert("RGB")
+arr = np.array(img)
+
+# Resize
+resized = img.resize((200, 200))
+
+# Convert to grayscale
+gray = img.convert("L")
+gray_arr = np.array(gray)
+
+# Convert to black and white
+bw = (gray_arr > 128).astype(np.uint8) * 255
+
+# Draw image profile
+row = gray_arr[gray_arr.shape[0] // 2, :]
+
+# Separate R, G and B planes
+R = arr[:, :, 0]
+G = arr[:, :, 1]
+B = arr[:, :, 2]
+
+# Reconstruct color image
+reconstructed = np.stack([R, G, B], axis=2)
+
+# Write 2D data into an image
+data_2d = np.tile(np.linspace(0, 255, 200, dtype=np.uint8),
+                  (200, 1))
+Image.fromarray(data_2d).save("2D_data.png")
+
+# Display results
+plt.figure(figsize=(12, 8))
+
+plt.subplot(2, 3, 1)
+plt.imshow(arr)
+plt.title("Original")
+plt.axis("off")
+
+plt.subplot(2, 3, 2)
+plt.imshow(resized)
+plt.title("Resized")
+plt.axis("off")
+
+plt.subplot(2, 3, 3)
+plt.imshow(gray_arr, cmap="gray")
+plt.title("Grayscale")
+plt.axis("off")
+
+plt.subplot(2, 3, 4)
+plt.imshow(bw, cmap="gray")
+plt.title("Black and White")
+plt.axis("off")
+
+plt.subplot(2, 3, 5)
+plt.plot(row)
+plt.title("Image Profile")
+
+plt.subplot(2, 3, 6)
+plt.imshow(reconstructed)
+plt.title("RGB Reconstruction")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+
+Program 2: To write and execute image processing programs using point processing method
+
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read image
+img = cv2.imread("flower1.jpg")
+rgb = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+# Convert to grayscale
+gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+
+# a. Negative
+negative = 255 - gray
+
+# b. Horizontal flip
+flip = cv2.flip(rgb, 1)
+
+# c. Thresholding
+_, threshold = cv2.threshold(
+    gray, 127, 255, cv2.THRESH_BINARY
+)
+
+# d. Contrast stretching
+contrast = cv2.normalize(
+    gray, None, 0, 255, cv2.NORM_MINMAX
+)
+
+# Display results
+plt.figure(figsize=(10, 6))
+
+plt.subplot(2, 3, 1)
+plt.imshow(rgb)
+plt.title("Original")
+plt.axis("off")
+
+plt.subplot(2, 3, 2)
+plt.imshow(negative, cmap="gray")
+plt.title("Negative")
+plt.axis("off")
+
+plt.subplot(2, 3, 3)
+plt.imshow(flip)
+plt.title("Flip")
+plt.axis("off")
+
+plt.subplot(2, 3, 4)
+plt.imshow(threshold, cmap="gray")
+plt.title("Thresholding")
+plt.axis("off")
+
+plt.subplot(2, 3, 5)
+plt.imshow(contrast, cmap="gray")
+plt.title("Contrast Stretching")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+
+
+Program 3: To Write and Execute Programs for Image Arithmetic Operations
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read two images
+img1 = cv2.imread("flower1.jpg")
+img2 = cv2.imread("flower2.jpg")
+
+# Convert BGR to RGB
+img1 = cv2.cvtColor(img1, cv2.COLOR_BGR2RGB)
+img2 = cv2.cvtColor(img2, cv2.COLOR_BGR2RGB)
+
+# Make both images the same size
+img2 = cv2.resize(img2, (img1.shape[1], img1.shape[0]))
+
+# a. Addition
+addition = cv2.add(img1, img2)
+
+# b. Subtraction
+subtraction = cv2.subtract(img1, img2)
+
+# c. Mean value
+mean_value = np.mean(img1)
+print("Mean Value of Image 1 =", mean_value)
+
+# Display results
+plt.figure(figsize=(10, 7))
+
+plt.subplot(2, 2, 1)
+plt.imshow(img1)
+plt.title("Image 1")
+plt.axis("off")
+
+plt.subplot(2, 2, 2)
+plt.imshow(img2)
+plt.title("Image 2")
+plt.axis("off")
+
+plt.subplot(2, 2, 3)
+plt.imshow(addition)
+plt.title("Addition")
+plt.axis("off")
+
+plt.subplot(2, 2, 4)
+plt.imshow(subtraction)
+plt.title("Subtraction")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+
+Program 4: To Write and Execute Programs for Image Logical Operations
+
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read two images as grayscale
+img1 = cv2.imread("flower1.jpg", 0)
+img2 = cv2.imread("flower2.jpg", 0)
+
+# Make both images the same size
+img2 = cv2.resize(img2, (img1.shape[1], img1.shape[0]))
+
+# Convert images to binary
+_, image1 = cv2.threshold(
+    img1, 127, 255, cv2.THRESH_BINARY
+)
+_, image2 = cv2.threshold(
+    img2, 127, 255, cv2.THRESH_BINARY
+)
+
+# a. AND operation
+and_result = cv2.bitwise_and(image1, image2)
+
+# b. OR operation
+or_result = cv2.bitwise_or(image1, image2)
+
+# c. Intersection
+intersection = cv2.bitwise_and(image1, image2)
+
+# d. NOT operation
+not_result = cv2.bitwise_not(image1)
+
+# Display results
+images = [
+    image1, image2, and_result,
+    or_result, intersection, not_result
+]
+
+titles = [
+    "Image 1", "Image 2", "AND",
+    "OR", "Intersection", "NOT"
+]
+
+plt.figure(figsize=(10, 7))
+
+for i in range(6):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(images[i], cmap="gray")
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+
+Program 5: To Write a Program for Histogram Calculation and Equalization Using
+
+
+
+
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read image in grayscale
+img = cv2.imread("flower1.jpg", 0)
+
+# a. Histogram using standard function
+hist = cv2.calcHist([img], [0], None, [256], [0, 256])
+
+# Histogram equalization
+equalized = cv2.equalizeHist(img)
+
+# b. Histogram without standard function
+manual_hist = np.zeros(256, dtype=int)
+
+for pixel in img.ravel():
+    manual_hist[pixel] += 1
+
+# Display results
+plt.figure(figsize=(10, 7))
+
+plt.subplot(2, 2, 1)
+plt.imshow(img, cmap="gray")
+plt.title("Original Image")
+plt.axis("off")
+
+plt.subplot(2, 2, 2)
+plt.plot(hist)
+plt.title("Histogram - Standard Function")
+
+plt.subplot(2, 2, 3)
+plt.imshow(equalized, cmap="gray")
+plt.title("Equalized Image")
+plt.axis("off")
+
+plt.subplot(2, 2, 4)
+plt.plot(manual_hist)
+plt.title("Manual Histogram")
+
+plt.tight_layout()
+plt.show()
+
+
+
+Program 6: To Write and Execute Program for Geometric Transformation of Image
+
+
+Pg 6
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read image
+img = cv2.imread("flower1.jpg")
+img = cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
+
+rows, cols = img.shape[:2]
+
+# a. Translation
+M = np.float32([[1, 0, 30], [0, 1, 20]])
+translated = cv2.warpAffine(img, M, (cols, rows))
+
+# b. Scaling
+scaled = cv2.resize(img, None, fx=1.3, fy=1.3)
+
+# c. Rotation
+M_rotate = cv2.getRotationMatrix2D(
+    (cols / 2, rows / 2), 30, 1
+)
+rotated = cv2.warpAffine(img, M_rotate, (cols, rows))
+
+# d. Shrinking
+shrunk = cv2.resize(img, None, fx=0.5, fy=0.5)
+
+# e. Zooming
+zoomed = cv2.resize(img, None, fx=1.8, fy=1.8)
+
+# Display results
+results = [img, translated, scaled, rotated, shrunk, zoomed]
+
+titles = [
+    "Original", "Translation", "Scaling",
+    "Rotation", "Shrinking", "Zooming"
+]
+
+plt.figure(figsize=(11, 7))
+
+for i in range(6):
+    plt.subplot(2, 3, i + 1)
+    plt.imshow(results[i])
+    plt.title(titles[i])
+    plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+Program 8: Write and Execute Programs to use Spatial Low Pass and High Pass Filters
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read image in grayscale
+image = cv2.imread("flower1.jpg", 0)
+
+# Low-pass filter
+low_pass = cv2.blur(image, (5, 5))
+
+# High-pass filter
+kernel = np.array([
+    [-1, -1, -1],
+    [-1,  8, -1],
+    [-1, -1, -1]
+])
+
+high_pass = cv2.filter2D(image, -1, kernel)
+
+# Display results
+plt.figure(figsize=(11, 4))
+
+plt.subplot(1, 3, 1)
+plt.imshow(image, cmap="gray")
+plt.title("Original")
+plt.axis("off")
+
+plt.subplot(1, 3, 2)
+plt.imshow(low_pass, cmap="gray")
+plt.title("Low Pass")
+plt.axis("off")
+
+plt.subplot(1, 3, 3)
+plt.imshow(high_pass, cmap="gray")
+plt.title("High Pass")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()
+
+
+Program 11: Write and Execute Program for Image Morphological Operations Erosion and
+Dilation
+
+
+Pg 11
+
+import cv2
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Read image in grayscale
+image = cv2.imread("flower1.jpg", 0)
+
+# Convert to binary
+_, binary = cv2.threshold(
+    image, 127, 255, cv2.THRESH_BINARY
+)
+
+# Create structuring element
+kernel = np.ones((5, 5), np.uint8)
+
+# Erosion
+erosion = cv2.erode(binary, kernel, iterations=1)
+
+# Dilation
+dilation = cv2.dilate(binary, kernel, iterations=1)
+
+# Display results
+plt.figure(figsize=(11, 4))
+
+plt.subplot(1, 3, 1)
+plt.imshow(binary, cmap="gray")
+plt.title("Original Binary")
+plt.axis("off")
+
+plt.subplot(1, 3, 2)
+plt.imshow(erosion, cmap="gray")
+plt.title("Erosion")
+plt.axis("off")
+
+plt.subplot(1, 3, 3)
+plt.imshow(dilation, cmap="gray")
+plt.title("Dilation")
+plt.axis("off")
+
+plt.tight_layout()
+plt.show()

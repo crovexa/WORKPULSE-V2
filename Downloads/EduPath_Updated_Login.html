@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>EduPath - Student Career Portal</title>
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f7fb;
+    color: #222;
+}
+
+/* ---------------- LOGIN PAGE ---------------- */
+
+#loginPage {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+}
+
+.login-box {
+    width: 400px;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.logo {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.input-group {
+    margin-bottom: 18px;
+}
+
+.input-group label {
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
+}
+
+.input-group input,
+.input-group select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+.btn {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    background: #1d4ed8;
+}
+
+.demo-text {
+    text-align: center;
+    margin-top: 15px;
+    color: #666;
+}
+
+/* ---------------- PROFILE PAGE ---------------- */
+
+#profilePage {
+    display: none;
+    min-height: 100vh;
+    padding: 30px;
+}
+
+.profile-container {
+    max-width: 1000px;
+    margin: auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+}
+
+.profile-container h1 {
+    text-align: center;
+    color: #2563eb;
+    margin-bottom: 25px;
+}
+
+.form-section {
+    margin-bottom: 25px;
+}
+
+.form-section h2 {
+    color: #2563eb;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #2563eb;
+    padding-bottom: 8px;
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+}
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 7px;
+}
+
+.form-group input,
+.form-group select {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+}
+
+.profile-btn {
+    margin-top: 15px;
+}
+
+/* ---------------- DASHBOARD ---------------- */
+
+#dashboardPage {
+    display: none;
+}
+
+.navbar {
+    background: #2563eb;
+    color: white;
+    padding: 18px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.navbar h2 {
+    font-size: 25px;
+}
+
+.navbar button {
+    padding: 9px 15px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.dashboard {
+    padding: 35px 5%;
+}
+
+.welcome {
+    margin-bottom: 25px;
+}
+
+.welcome h1 {
+    color: #1e3a8a;
+}
+
+.segment-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+}
+
+.segment-card {
+    background: white;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    transition: 0.3s;
+}
+
+.segment-card:hover {
+    transform: translateY(-5px);
+}
+
+.segment-card h2 {
+    margin-bottom: 12px;
+}
+
+.segment-card p {
+    color: #555;
+    margin-bottom: 18px;
+}
+
+.segment-card button {
+    width: 100%;
+    padding: 11px;
+    border: none;
+    border-radius: 7px;
+    background: #2563eb;
+    color: white;
+    cursor: pointer;
+}
+
+/* ---------------- CATEGORY PAGE ---------------- */
+
+#categoryPage {
+    display: none;
+    padding: 30px 5%;
+}
+
+.category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+}
+
+.category-header button {
+    padding: 10px 18px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.search-box {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 25px;
+}
+
+.search-box input,
+.search-box select {
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    flex: 1;
+}
+
+.cards-container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.item-card {
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.item-card h3 {
+    color: #2563eb;
+    margin-bottom: 10px;
+}
+
+.item-card p {
+    margin-bottom: 8px;
+    color: #555;
+}
+
+.card-buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.card-buttons button {
+    flex: 1;
+    padding: 9px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.view-btn {
+    background: #2563eb;
+    color: white;
+}
+
+.save-btn {
+    background: #16a34a;
+    color: white;
+}
+
+.contact-btn {
+    background: #f59e0b;
+    color: white;
+}
+
+/* ---------------- RESPONSIVE ---------------- */
+
+@media(max-width: 900px) {
+
+    .segment-container,
+    .cards-container {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media(max-width: 600px) {
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .segment-container,
+    .cards-container {
+        grid-template-columns: 1fr;
+    }
+
+    .search-box {
+        flex-direction: column;
+    }
+
+    .navbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- ================= LOGIN PAGE ================= -->
+
+<section id="loginPage">
+
+    <div class="login-box">
+
+        <div class="logo">EduPath</div>
+
+        <h2>Student Login</h2>
+
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="loginEmail" placeholder="Enter your email address" required><small id="emailError" style="color:red;display:none;">Please enter a valid email address.</small>>
+        </div>
+
+        
+
+        <button class="btn" onclick="loginStudent()">
+            Login
+        </button>
+
+        <p class="demo-text">
+            New student? Login to create your profile.
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- ================= PROFILE PAGE ================= -->
+
+<section id="profilePage">
+
+    <div class="profile-container">
+
+        <h1>Student Profile</h1>
+
+        <!-- Personal Details -->
+
+        <div class="form-section">
+
+            <h2>Personal Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="fullName">
+                </div>
+
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" id="dob">
+                </div>
+
+                <div class="form-group">
+                    <label>Gender</label>
+
+                    <select id="gender">
+                        <option>Select Gender</option>
+                        <option>Male</option>
+                        <option>Female</option>
+                        <option>Other</option>
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Mobile Number</label>
+                    <input type="text" id="mobile">
+                </div>
+
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="email">
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location">
+                </div>
+
+                <div class="form-group">
+                    <label>State</label>
+
+                    <select id="state">
+
+                        <option>Select State</option>
+                        <option>Karnataka</option>
+                        <option>Kerala</option>
+                        <option>Tamil Nadu</option>
+                        <option>Andhra Pradesh</option>
+                        <option>Telangana</option>
+                        <option>Maharashtra</option>
+                        <option>Delhi</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label>District</label>
+                    <input type="text" id="district">
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- Education Details -->
+
+        <div class="form-section">
+
+            <h2>Education Details</h2>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+
+                    <label>Current Education Level</label>
+
+                    <select id="educationLevel">
+
+                        <option>Select Education Level</option>
+                        <option>10th</option>
+                        <option>12th</option>
+                        <option>Diploma</option>
+                        <option>Degree</option>
+                        <option>Post Graduation</option>
+
+                    </select>
+
+                </div>
+
+                <div class="form-group">
+                    <label>10th Marks (%)</label>
+                    <input type="number" id="marks10">
+                </div>
+
+                <div class="form-group">
+                    <label>12th Marks (%)</label>
+                    <input type="number" id="marks12">
+                </div>
+
+                <div class="form-group">
+                    <label>Diploma / Degree</label>
+                    <input type="text" id="degree">
+                </div>
+
+                <div class="form-group">
+                    <label>Stream</label>
+                    <input type="text" id="stream" placeholder="Example: Science, Commerce, Computer Science">
+                </div>
+
+            </div>
+
+        </div>
+
+        <button class="btn profile-btn" onclick="saveProfile()">
+            Save Profile & Continue
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- ================= DASHBOARD ================= -->
+
+<section id="dashboardPage">
+
+    <nav class="navbar">
+
+        <h2>EduPath Student Dashboard</h2>
+
+        <button onclick="logout()">
+            Logout
+        </button>
+
+    </nav>
+
+
+    <div class="dashboard">
+
+        <div class="welcome">
+
+            <h1 id="welcomeName">
+                Welcome Student
+            </h1>
+
+            <p>
+                Find colleges, institutions and government training centers near you.
+            </p>
+
+        </div>
+
+
+        <div class="segment-container">
+
+
+            <!-- COLLEGES -->
+
+            <div class="segment-card">
+
+                <h2>🏫 Colleges</h2>
+
+                <p>
+                    Find colleges and universities for your higher education.
+                </p>
+
+                <button onclick="openCategory('colleges')">
+                    Explore Colleges
+                </button>
+
+            </div>
+
+
+            <!-- INSTITUTIONS -->
+
+            <div class="segment-card">
+
+                <h2>📚 Institutions</h2>
+
+                <p>
+                    Find coaching centers, skill development and private institutes.
+                </p>
+
+                <button onclick="openCategory('institutions')">
+                    Explore Institutions
+                </button>
+
+            </div>
+
+
+            <!-- GOVERNMENT TRAINING -->
+
+            <div class="segment-card">
+
+                <h2>🏛 Government Training Centers</h2>
+
+                <p>
+                    Find government-supported exam and career training centers.
+                </p>
+
+                <button onclick="openCategory('government')">
+                    Explore Government Centers
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= CATEGORY PAGE ================= -->
+
+<section id="categoryPage">
+
+    <div class="category-header">
+
+        <h1 id="categoryTitle">
+            Explore
+        </h1>
+
+        <button onclick="goDashboard()">
+            ← Back to Dashboard
+        </button>
+
+    </div>
+
+
+    <div class="search-box">
+
+        <input
+            type="text"
+            id="searchInput"
+            placeholder="Search by name or category..."
+            onkeyup="searchItems()"
+        >
+
+        <select id="categoryFilter" onchange="searchItems()">
+
+            <option value="all">
+                All Categories
+            </option>
+
+        </select>
+
+    </div>
+
+
+    <div class="cards-container" id="itemsContainer">
+
+    </div>
+
+</section>
+
+
+<script>
+
+/* ================= SAMPLE DATA ================= */
+
+const collegeData = [
+
+    {
+        name: "ABC Engineering College",
+        category: "Engineering Colleges",
+        location: "Bengaluru",
+        description: "Engineering courses in Computer Science, Mechanical and Civil Engineering."
+    },
+
+    {
+        name: "City Medical College",
+        category: "Medical Colleges",
+        location: "Mysuru",
+        description: "Medical and healthcare education programs."
+    },
+
+    {
+        name: "National Degree College",
+        category: "Degree Colleges",
+        location: "Bengaluru",
+        description: "Arts, Commerce and Science degree programs."
+    },
+
+    {
+        name: "State Law University",
+        category: "Law Colleges",
+        location: "Mangaluru",
+        description: "Law and legal studies programs."
+    },
+
+    {
+        name: "Government Polytechnic",
+        category: "Polytechnic Colleges",
+        location: "Kolar",
+        description: "Diploma courses in technical fields."
+    },
+
+    {
+        name: "Modern Arts and Science College",
+        category: "Arts and Science Colleges",
+        location: "Bengaluru",
+        description: "Various undergraduate degree programs."
+    }
+
+];
+
+
+const institutionData = [
+
+    {
+        name: "JEE Excellence Academy",
+        category: "JEE Coaching",
+        location: "Bengaluru",
+        description: "Coaching for JEE Main and Advanced."
+    },
+
+    {
+        name: "CodeTech Institute",
+        category: "Coding Institutes",
+        location: "Bengaluru",
+        description: "Programming, web development and software courses."
+    },
+
+    {
+        name: "Computer Skills Academy",
+        category: "Computer Training",
+        location: "Mysuru",
+        description: "Computer basics, MS Office and advanced software training."
+    },
+
+    {
+        name: "English Communication Center",
+        category: "Spoken English",
+        location: "Kolar",
+        description: "Spoken English and communication skills training."
+    },
+
+    {
+        name: "Skill Development Institute",
+        category: "Skill Development",
+        location: "Bengaluru",
+        description: "Industry-focused skill development programs."
+    }
+
+];
+
+
+const governmentData = [
+
+    {
+        name: "UPSC Training Center",
+        category: "UPSC Training",
+        location: "Bengaluru",
+        description: "Government examination preparation for UPSC."
+    },
+
+    {
+        name: "KPSC Coaching Center",
+        category: "KPSC Training",
+        location: "Mysuru",
+        description: "Preparation for Karnataka Public Service Commission exams."
+    },
+
+    {
+        name: "SSC Training Center",
+        category: "SSC Training",
+        location: "Bengaluru",
+        description: "Preparation for SSC government examinations."
+    },
+
+    {
+        name: "Banking Exam Training Center",
+        category: "Banking Exam Training",
+        location: "Kolar",
+        description: "Bank PO, Clerk and other banking exam preparation."
+    },
+
+    {
+        name: "Railway Exam Training Center",
+        category: "Railway Exam Training",
+        location: "Bengaluru",
+        description: "Preparation for Railway recruitment examinations."
+    },
+
+    {
+        name: "Police Exam Training Center",
+        category: "Police Exam Training",
+        location: "Mysuru",
+        description: "Training for police recruitment examinations."
+    }
+
+];
+
+
+let currentItems = [];
+
+
+/* ================= LOGIN ================= */
+
+function loginStudent() {
+
+    let email=document.getElementById("loginEmail");
+let error=document.getElementById("emailError");
+const p=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+if(!p.test(email.value.trim())){
+ email.style.border="2px solid red";
+ error.style.display="block";
+ return;
+}
+email.style.border="2px solid green";
+error.style.display="none";
+document.getElementById("loginPage").style.display="none";
+document.getElementById("profilePage").style.display="block";
+
+}
+
+
+/* ================= SAVE PROFILE ================= */
+
+function saveProfile() {
+
+    let name = document.getElementById("fullName").value;
+
+    if (name === "") {
+
+        alert("Please enter your full name.");
+
+        return;
+
+    }
+
+    localStorage.setItem(
+        "studentName",
+        name
+    );
+
+    document.getElementById("profilePage").style.display = "none";
+
+    document.getElementById("dashboardPage").style.display = "block";
+
+    document.getElementById("welcomeName").innerText =
+        "Welcome, " + name + " 👋";
+
+}
+
+
+/* ================= OPEN CATEGORY ================= */
+
+function openCategory(type) {
+
+    document.getElementById("dashboardPage").style.display = "none";
+
+    document.getElementById("categoryPage").style.display = "block";
+
+
+    if (type === "colleges") {
+
+        currentItems = collegeData;
+
+        document.getElementById("categoryTitle").innerText =
+            "🏫 Colleges";
+
+    }
+
+    else if (type === "institutions") {
+
+        currentItems = institutionData;
+
+        document.getElementById("categoryTitle").innerText =
+            "📚 Institutions";
+
+    }
+
+    else if (type === "government") {
+
+        currentItems = governmentData;
+
+        document.getElementById("categoryTitle").innerText =
+            "🏛 Government Training Centers";
+
+    }
+
+
+    loadCategoryFilter();
+
+    displayItems(currentItems);
+
+}
+
+
+/* ================= DISPLAY ITEMS ================= */
+
+function displayItems(items) {
+
+    let container =
+        document.getElementById("itemsContainer");
+
+    container.innerHTML = "";
+
+
+    if (items.length === 0) {
+
+        container.innerHTML =
+            "<h3>No results found.</h3>";
+
+        return;
+
+    }
+
+
+    items.forEach(item => {
+
+        let card = document.createElement("div");
+
+        card.className = "item-card";
+
+
+        card.innerHTML = `
+
+            <h3>${item.name}</h3>
+
+            <p>
+                <strong>Category:</strong>
+                ${item.category}
+            </p>
+
+            <p>
+                <strong>Location:</strong>
+                ${item.location}
+            </p>
+
+            <p>
+                ${item.description}
+            </p>
+
+            <div class="card-buttons">
+
+                <button
+                    class="view-btn"
+                    onclick="viewDetails('${item.name}')">
+                    View Details
+                </button>
+
+                <button
+                    class="save-btn"
+                    onclick="saveItem('${item.name}')">
+                    Save
+                </button>
+
+                <button
+                    class="contact-btn"
+                    onclick="contactItem('${item.name}')">
+                    Contact
+                </button>
+
+            </div>
+
+        `;
+
+
+        container.appendChild(card);
+
+    });
+
+}
+
+
+/* ================= CATEGORY FILTER ================= */
+
+function loadCategoryFilter() {
+
+    let filter =
+        document.getElementById("categoryFilter");
+
+    filter.innerHTML =
+        `<option value="all">All Categories</option>`;
+
+
+    let categories = [
+
+        ...new Set(
+            currentItems.map(item => item.category)
+        )
+
+    ];
+
+
+    categories.forEach(category => {
+
+        let option =
+            document.createElement("option");
+
+        option.value = category;
+
+        option.textContent = category;
+
+        filter.appendChild(option);
+
+    });
+
+}
+
+
+/* ================= SEARCH ================= */
+
+function searchItems() {
+
+    let searchText =
+        document.getElementById("searchInput")
+        .value
+        .toLowerCase();
+
+
+    let selectedCategory =
+        document.getElementById("categoryFilter")
+        .value;
+
+
+    let filteredItems =
+        currentItems.filter(item => {
+
+
+            let matchesSearch =
+
+                item.name.toLowerCase()
+                .includes(searchText)
+
+                ||
+
+                item.category.toLowerCase()
+                .includes(searchText)
+
+                ||
+
+                item.location.toLowerCase()
+                .includes(searchText);
+
+
+            let matchesCategory =
+
+                selectedCategory === "all"
+
+                ||
+
+                item.category === selectedCategory;
+
+
+            return matchesSearch && matchesCategory;
+
+        });
+
+
+    displayItems(filteredItems);
+
+}
+
+
+/* ================= BUTTON ACTIONS ================= */
+
+function viewDetails(name) {
+
+    alert(
+        "Showing complete details for:\n\n"
+        + name
+    );
+
+}
+
+
+function saveItem(name) {
+
+    alert(
+        name
+        + "\n\nSaved successfully!"
+    );
+
+}
+
+
+function contactItem(name) {
+
+    alert(
+        "Contact information for "
+        + name
+        + " will be displayed here."
+    );
+
+}
+
+
+/* ================= NAVIGATION ================= */
+
+function goDashboard() {
+
+    document.getElementById("categoryPage").style.display = "none";
+
+    document.getElementById("dashboardPage").style.display = "block";
+
+}
+
+
+function logout() {
+
+    document.getElementById("dashboardPage").style.display = "none";
+
+    document.getElementById("categoryPage").style.display = "none";
+
+    document.getElementById("profilePage").style.display = "none";
+
+    document.getElementById("loginPage").style.display = "flex";
+
+}
+
+
+/* ================= LOAD SAVED PROFILE ================= */
+
+window.onload = function() {
+
+    let savedName =
+        localStorage.getItem("studentName");
+
+
+    if (savedName) {
+
+        document.getElementById("welcomeName")
+            .innerText =
+            "Welcome, " + savedName + " 👋";
+
+    }
+
+};
+
+</script>
+
+</body>
+</html>

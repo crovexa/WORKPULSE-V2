@@ -1,0 +1,419 @@
+EVA — ENGINEERING VIRTUAL ASSISTANT
+COMPLETE PROJECT BLUEPRINT
+Prepared by RSY Techlab
+
+============================================================
+1. PROJECT OVERVIEW
+============================================================
+
+Project Name:
+EVA — Engineering Virtual Assistant
+
+Project Summary:
+EVA is an AI-assisted engineering workspace for planning and visualizing IoT and robotics projects. Users can describe a project, interact with digital 3D components, explore circuit connections, review a component list and estimated cost, and generate project documentation.
+
+The camera background and hologram-inspired elements are digital visual effects displayed on a screen. They are not real physical holograms.
+
+Vision:
+Make engineering project design easier to understand by combining AI guidance, interactive 3D visualization, structured component data, engineering checks, and automatic documentation.
+
+Main Objectives:
+- Help users plan IoT and robotics projects.
+- Display interactive 3D models and component representations.
+- Support voice commands and hand gestures.
+- Generate 2D circuit diagrams and connection instructions.
+- Maintain a component inventory and estimated bill of materials.
+- Validate designs against available component data and known constraints.
+- Export project documentation as PDF and DOCX.
+
+Target Users:
+- Students and beginners learning electronics.
+- Engineering students and project teams.
+- Makers working on IoT and robotics prototypes.
+- Educators demonstrating circuit and system concepts.
+
+============================================================
+2. MAIN USER EXPERIENCE
+============================================================
+
+A. Entrance Page
+- Show the EVA name and project introduction.
+- Provide a clear Start Session button.
+- Explain that camera and microphone access may be requested for interactive controls.
+- Allow users to continue with standard mouse and keyboard controls if they do not want to enable camera or microphone access.
+
+B. Main Workspace
+- Camera background with digital interface overlays.
+- Central interactive 3D scene.
+- AI conversation and guidance panel on the right.
+- Selected component inventory near the top-right.
+- Small current-project preview near the bottom-left.
+- Blueprint and documentation panel.
+- Controls for adding, selecting, moving, rotating, zooming, and removing components.
+
+C. AI Assistant
+- Accept natural-language project descriptions.
+- Explain concepts in beginner-friendly language.
+- Ask for missing requirements when necessary.
+- Suggest components based on the verified catalogue.
+- Provide connection guidance and warnings.
+- Generate a structured project plan before updating the scene.
+- Clearly distinguish verified information from estimates or unverified suggestions.
+
+D. Voice and Gesture Controls
+Example voice commands:
+- Add an ESP32 board.
+- Add an LED and resistor.
+- Rotate the model.
+- Zoom in.
+- Show the circuit diagram.
+- Open the component list.
+- Generate the project report.
+
+Possible gestures:
+- Point to select an object.
+- Pinch to select or manipulate an object.
+- Open-hand movement to navigate, if implemented.
+- Two-hand gestures for zooming, if reliable.
+
+Provide visible controls and keyboard alternatives so the app remains usable when gesture recognition fails.
+
+============================================================
+3. CORE FEATURES
+============================================================
+
+1. Interactive 3D Workspace
+- Display components and assemblies as 3D objects.
+- Support selection, rotation, zooming, and repositioning.
+- Show labels and useful component information.
+- Keep the 3D scene synchronized with the underlying project data.
+
+2. Component Catalogue
+Each component record should include, where available:
+- Component name and category.
+- Manufacturer or model.
+- Image or 3D model reference.
+- Voltage and current ratings.
+- Pin names and pin functions.
+- Dimensions and relevant electrical specifications.
+- Datasheet or trusted source.
+- Approximate price and currency.
+- Compatibility notes and limitations.
+
+Begin with a small curated catalogue rather than claiming that every component is supported.
+
+3. Circuit Diagram Generator
+- Generate a readable 2D circuit diagram.
+- Label component pins and connections.
+- Display power, ground, and signal connections clearly.
+- Use the same structured connection data as the 3D scene and project report.
+
+4. Connection Guidance
+- Provide pin-to-pin instructions.
+- Explain the purpose of each connection.
+- Identify required resistors, drivers, power supplies, or protection components where applicable.
+- Flag missing or uncertain specifications.
+- Never describe an unverified design as guaranteed safe or ready to build.
+
+5. Component Inventory and Cost Estimator
+- List each component and quantity.
+- Show estimated unit cost and subtotal.
+- Calculate the estimated total.
+- State the currency, source, and date of price estimates when known.
+- Mark unknown prices as unavailable rather than inventing them.
+
+6. Project Documentation
+Generate a report containing:
+- Project title and summary.
+- Objectives and working principle.
+- Component list and quantities.
+- Circuit diagram.
+- Pin-to-pin connections.
+- Assembly steps.
+- Optional code and setup instructions.
+- Safety and compatibility notes.
+- Estimated cost.
+- References and datasheets where available.
+
+Export formats:
+- PDF
+- DOCX
+
+7. Engineering Validation
+Check for issues such as:
+- Voltage incompatibility.
+- Current limits and LED current-limiting resistors.
+- Missing ground connections.
+- Incorrect or unsupported pin assignments.
+- Power-supply capacity.
+- Missing drivers or protection components.
+- Conflicting component requirements.
+
+Validation should use trusted component data and explicit rules. AI-generated explanations alone are not sufficient verification.
+
+============================================================
+4. RECOMMENDED TECHNOLOGY STACK
+============================================================
+
+Frontend:
+- React
+- TypeScript
+- Vite
+- CSS or a component styling system
+
+3D Visualization:
+- Three.js
+- React Three Fiber, if a React-based 3D scene is preferred
+
+Camera and Gestures:
+- Browser MediaDevices API
+- MediaPipe Hand Landmarker or a suitable maintained alternative
+
+Backend:
+- Python
+- FastAPI
+
+AI:
+- A model that supports reliable tool or structured-output calling.
+- The selected model is openai/gpt-oss-120b.
+- The model can be accessed through a suitable hosted service or run locally only if the available hardware and inference setup support it.
+- Keep API keys on the server, never in public frontend code.
+
+Data:
+- Start with curated JSON files for the component catalogue.
+- Consider PostgreSQL when the catalogue, users, and projects grow.
+
+Diagrams and Reports:
+- SVG or another structured diagram format for 2D circuits.
+- ReportLab for PDF generation.
+- python-docx for DOCX generation.
+
+============================================================
+5. HIGH-LEVEL SYSTEM ARCHITECTURE
+============================================================
+
+1. User describes a project through text, voice, or interface controls.
+2. Frontend sends the request and current project state to the backend.
+3. AI interprets the request and proposes structured actions.
+4. Backend validates the proposed actions against the component catalogue and engineering rules.
+5. Approved changes update the shared project model.
+6. The 3D scene, 2D diagram, inventory, cost estimate, and report are generated from that shared model.
+7. The user reviews warnings and exports the documentation.
+
+Important Design Rule:
+Use one shared structured project model as the source of truth. Do not separately invent component lists, circuit diagrams, and reports. This reduces mismatches between different outputs.
+
+============================================================
+6. PROPOSED PROJECT DATA
+============================================================
+
+A project record may include:
+- Project ID and title.
+- Description and objectives.
+- Component instances.
+- Component quantities.
+- Connections between component pins.
+- Power and signal details.
+- Scene positions and rotations.
+- Validation results and warnings.
+- Cost estimates and price sources.
+- Generated diagram references.
+- Report settings and export history.
+
+A component instance should refer to a catalogue entry rather than duplicating its technical specifications in multiple places.
+
+A connection should identify:
+- Source component.
+- Source pin.
+- Destination component.
+- Destination pin.
+- Connection type, where known.
+- Any required notes or constraints.
+
+============================================================
+7. SUGGESTED FOLDER STRUCTURE
+============================================================
+
+eva/
+  frontend/
+    src/
+      components/
+      pages/
+      workspace/
+      scene3d/
+      diagrams/
+      inventory/
+      controls/
+      services/
+      types/
+    public/
+      models/
+      images/
+  backend/
+    app/
+      main.py
+      api/
+      services/
+      ai/
+      validation/
+      reports/
+      models/
+      schemas/
+    data/
+      components/
+      rules/
+  tests/
+  docs/
+  README.md
+  .env.example
+
+The final structure can change as the project grows. Keep modules separated by responsibility.
+
+============================================================
+8. DEVELOPMENT ROADMAP
+============================================================
+
+Phase 1 — Requirements and Prototype
+- Confirm the first supported project type.
+- Sketch the entrance page and main workspace.
+- Define the shared project data model.
+- Choose a small initial component catalogue.
+
+Phase 2 — Basic Frontend
+- Create the entrance page.
+- Build the main workspace layout.
+- Add project creation and editing.
+- Make the interface usable without camera or microphone access.
+
+Phase 3 — Component Catalogue
+- Add verified component records.
+- Display component details and datasheet references.
+- Support adding and removing components from a project.
+
+Phase 4 — 3D Workspace
+- Load simple component models.
+- Add selection, rotation, zoom, and repositioning.
+- Synchronize the scene with the project data.
+
+Phase 5 — 2D Circuit Diagrams
+- Define a structured representation of pins and connections.
+- Generate a simple, readable diagram.
+- Ensure it matches the project data.
+
+Phase 6 — Backend and AI
+- Build API endpoints.
+- Connect the selected AI model through a secure backend.
+- Convert user requests into structured actions.
+- Validate actions before changing the project.
+
+Phase 7 — Engineering Rules
+- Implement checks for the supported components.
+- Show warnings and unresolved questions.
+- Test validation rules with known examples.
+
+Phase 8 — Inventory and Costing
+- Calculate component quantities and estimated costs.
+- Track unknown prices and sources.
+- Display a bill of materials.
+
+Phase 9 — Reports
+- Generate PDF and DOCX reports.
+- Include diagrams, connections, costs, and warnings.
+- Test exported documents for readability and accuracy.
+
+Phase 10 — Voice, Gestures, and Refinement
+- Add voice input and optional spoken responses.
+- Add hand gesture recognition.
+- Provide permission prompts and privacy controls.
+- Test performance, accessibility, and reliability.
+
+============================================================
+9. FIRST END-TO-END DEMO: ESP32 + LED
+============================================================
+
+Goal:
+A user asks EVA to create a simple ESP32 LED circuit. EVA adds the required parts, generates a matching circuit diagram, provides connection steps, validates the known requirements, and creates a report.
+
+Suggested sequence:
+1. User enters: "Create a simple ESP32 LED circuit."
+2. EVA identifies the board, LED, suitable current-limiting resistor, and necessary connections.
+3. EVA checks the selected ESP32 board's pin and electrical specifications.
+4. EVA adds the components to the shared project model.
+5. The 3D workspace updates.
+6. The circuit diagram is generated from the same connection data.
+7. The inventory and estimated cost are calculated.
+8. Engineering checks run and show any warnings.
+9. EVA generates the PDF and DOCX report.
+
+Safety and accuracy:
+- Do not connect an LED directly to a GPIO without appropriate current limiting.
+- Verify the selected board's voltage and pin limits.
+- Use a pin that is appropriate for the chosen board and circuit.
+- Do not assume all ESP32 variants have identical pin capabilities.
+- Clearly mark anything that has not been verified.
+
+============================================================
+10. CAMERA, PRIVACY, AND SECURITY
+============================================================
+
+- Request camera and microphone access only when needed.
+- Explain why each permission is requested.
+- Provide a way to disable camera, microphone, and gesture features.
+- Prefer local processing for camera frames when practical.
+- Do not save or upload camera frames unless the user explicitly chooses a feature that requires it.
+- Keep API keys and credentials on the backend.
+- Validate user input and AI-generated structured actions.
+- Use authentication and authorization if user accounts and saved projects are introduced.
+- Avoid logging secrets or unnecessary personal data.
+- Handle API errors and model unavailability gracefully.
+
+============================================================
+11. LIMITATIONS AND RELIABILITY
+============================================================
+
+- A digital hologram-inspired interface is a screen effect, not a physical hologram.
+- Camera gesture recognition may be affected by lighting, camera quality, and hand position.
+- A 3D model is a visualization and does not prove that a circuit is electrically correct.
+- AI may produce incorrect or incomplete information.
+- Component prices and availability can change.
+- Some component models, datasheets, and specifications may be unavailable.
+- Engineering validation is only as complete as the verified data and rules available.
+- Do not claim support for every IoT or robotics design until that support has been tested.
+
+============================================================
+12. FUTURE ENHANCEMENTS
+============================================================
+
+Possible later additions:
+- More component families and robotics assemblies.
+- Simulation integrations.
+- Microcontroller code generation.
+- Saved project libraries and version history.
+- Team collaboration and sharing.
+- Supplier links and updated price sources.
+- Guided tutorials and educational modes.
+- Import and export for compatible engineering tools.
+- Optional connection to physical hardware for supported projects.
+
+============================================================
+13. SUCCESS CRITERIA
+============================================================
+
+The first version should be considered successful when:
+- A user can create and save a project.
+- Components can be added, selected, and manipulated in the 3D scene.
+- A supported circuit diagram matches the structured project connections.
+- Inventory quantities and estimated costs are calculated consistently.
+- Known engineering checks produce appropriate warnings.
+- A PDF and DOCX report can be exported.
+- Camera and microphone features are optional.
+- Errors and unverified information are clearly communicated.
+
+============================================================
+14. FINAL PROJECT PRINCIPLE
+============================================================
+
+Build EVA in small, testable stages. Start with a reliable workflow for a limited set of components, then expand the catalogue and supported designs. Accuracy, traceability, and consistency are more important than claiming to support every engineering project from the beginning.
+
+EVA — Engineering Virtual Assistant
+Prepared by RSY Techlab

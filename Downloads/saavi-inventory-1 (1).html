@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SAAVI Nutrition — Inventory</title>
+<style>
+  :root{
+    --green-900:#0f3d24;
+    --green-800:#134a2c;
+    --green-700:#1c5c37;
+    --green-600:#237a45;
+    --green-500:#2f9954;
+    --green-100:#e6f4ea;
+    --ink:#152018;
+    --muted:#66756c;
+    --line:#e3e8e4;
+    --bg:#f4f7f5;
+    --card:#ffffff;
+    --amber-bg:#fff2df;
+    --amber-fg:#a15c07;
+    --red-bg:#fde8e8;
+    --red-fg:#b42318;
+    --radius:10px;
+    --shadow:0 1px 2px rgba(15,61,36,.06),0 8px 24px -12px rgba(15,61,36,.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family: "Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{display:flex; min-height:100vh;}
+
+  /* ---------- Sidebar ---------- */
+  .sidebar{
+    width:250px;
+    flex-shrink:0;
+    background:linear-gradient(180deg,var(--green-900),var(--green-800) 60%);
+    color:#eafaf0;
+    display:flex;
+    flex-direction:column;
+    padding:22px 14px;
+  }
+  .brand{padding:2px 10px 18px 10px; border-bottom:1px solid rgba(255,255,255,.12); margin-bottom:14px;}
+  .brand-name{display:flex; align-items:center; gap:9px; font-size:19px; font-weight:700; letter-spacing:.2px;}
+  .brand-name svg{flex-shrink:0;}
+  .brand-name span.hi{color:#8be3a8;}
+  .brand-tag{font-size:11px; color:#a9c9b6; margin-top:4px; letter-spacing:.3px;}
+
+  .nav{list-style:none; margin:0; padding:0; flex:1;}
+  .nav-item{margin-bottom:2px;}
+  .nav-link{
+    display:flex; align-items:center; gap:11px;
+    padding:10px 12px; border-radius:8px;
+    color:#d9ecdf; text-decoration:none; font-size:13.5px; font-weight:500;
+    cursor:pointer; transition:background .15s ease, color .15s ease;
+    user-select:none;
+  }
+  .nav-link svg{width:17px;height:17px;flex-shrink:0; opacity:.9;}
+  .nav-link:hover{background:rgba(255,255,255,.07); color:#fff;}
+  .nav-link.active{background:var(--green-500); color:#fff; box-shadow:0 4px 10px -4px rgba(0,0,0,.4);}
+  .nav-caret{margin-left:auto; transition:transform .15s ease; font-size:11px;}
+  .nav-group.open .nav-caret{transform:rotate(90deg);}
+  .sub-nav{list-style:none; margin:2px 0 6px 0; padding:0 0 0 30px; display:none;}
+  .nav-group.open .sub-nav{display:block;}
+  .sub-link{
+    display:flex; align-items:center; gap:8px; padding:8px 10px; margin:1px 0;
+    border-radius:7px; font-size:13px; color:#bfe0c9; cursor:pointer; text-decoration:none;
+    position:relative;
+  }
+  .sub-link:before{content:""; width:5px;height:5px;border-radius:50%; background:#7fbf94; flex-shrink:0;}
+  .sub-link:hover{background:rgba(255,255,255,.07); color:#fff;}
+  .sub-link.active{background:rgba(255,255,255,.14); color:#fff; font-weight:600;}
+  .sub-link.active:before{background:#fff;}
+
+  .sidebar-foot{
+    margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,.12);
+    font-size:11.5px; color:#9dc0a9; line-height:1.5;
+  }
+  .sidebar-foot b{color:#e3f6e9;}
+
+  /* ---------- Main ---------- */
+  .main{flex:1; min-width:0; display:flex; flex-direction:column;}
+  .topbar{
+    background:#fff; border-bottom:1px solid var(--line);
+    padding:16px 28px; display:flex; align-items:center; justify-content:space-between;
+    gap:20px;
+  }
+  .topbar-left h1{font-size:19px; margin:0 0 2px 0; font-weight:700;}
+  .topbar-left .sub{font-size:12.5px; color:var(--muted);}
+  .crumb{font-size:12px; color:var(--muted); margin-bottom:6px;}
+  .crumb b{color:var(--ink); font-weight:600;}
+  .topbar-right{display:flex; align-items:center; gap:16px; flex-shrink:0;}
+  .icon-btn{
+    width:36px;height:36px;border-radius:9px; border:1px solid var(--line); background:#fff;
+    display:flex; align-items:center; justify-content:center; cursor:pointer; position:relative;color:var(--muted);
+  }
+  .icon-btn:hover{background:var(--green-100); color:var(--green-700);}
+  .dot-badge{position:absolute; top:-4px; right:-4px; width:16px; height:16px; border-radius:50%; background:#e14b4b; color:#fff; font-size:9.5px; display:flex; align-items:center; justify-content:center; border:2px solid #fff; font-weight:700;}
+  .user-chip{display:flex; align-items:center; gap:9px; cursor:pointer;}
+  .avatar{width:34px;height:34px;border-radius:50%; background:var(--green-600); color:#fff; display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px;}
+  .user-meta .name{font-size:13px; font-weight:600; line-height:1.2;}
+  .user-meta .role{font-size:11px; color:var(--muted);}
+
+  .content{padding:22px 28px 40px; overflow-x:auto;}
+
+  .btn{
+    border:none; border-radius:8px; padding:9px 16px; font-size:13px; font-weight:600;
+    cursor:pointer; display:inline-flex; align-items:center; gap:7px; transition:filter .12s ease, transform .05s ease;
+    white-space:nowrap;
+  }
+  .btn:active{transform:translateY(1px);}
+  .btn-primary{background:var(--green-600); color:#fff;}
+  .btn-primary:hover{filter:brightness(1.07);}
+  .btn-ghost{background:#fff; color:var(--ink); border:1px solid var(--line);}
+  .btn-ghost:hover{background:#f2f5f3;}
+  .btn-outline-green{background:#fff; color:var(--green-700); border:1px solid var(--green-600);}
+  .btn-outline-green:hover{background:var(--green-100);}
+  .btn-danger-text{background:transparent; color:#b42318; border:1px solid #f3c6c1;}
+  .btn-danger-text:hover{background:var(--red-bg);}
+  .btn-sm{padding:7px 12px; font-size:12.5px;}
+
+  .card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow);}
+
+  .page-head{display:flex; align-items:flex-start; justify-content:space-between; gap:16px; margin-bottom:18px; flex-wrap:wrap;}
+
+  .toolbar{
+    display:flex; align-items:center; gap:10px; padding:16px 18px; border-bottom:1px solid var(--line); flex-wrap:wrap;
+  }
+  .search-box{
+    flex:1; min-width:200px; position:relative;
+  }
+  .search-box input{
+    width:100%; padding:9px 12px 9px 34px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fbfcfb;
+  }
+  .search-box input:focus{outline:2px solid var(--green-500); outline-offset:1px; background:#fff;}
+  .search-box svg{position:absolute; left:11px; top:50%; transform:translateY(-50%); color:#9fb0a6;}
+  select.select{
+    padding:9px 30px 9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fbfcfb; color:var(--ink);
+    appearance:none; -webkit-appearance:none;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%2366756c'/></svg>");
+    background-repeat:no-repeat; background-position:right 12px center;
+  }
+
+  table{width:100%; border-collapse:collapse; font-size:13px;}
+  thead th{
+    text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.4px; color:var(--muted);
+    background:#fafcfa; padding:12px 16px; border-bottom:1px solid var(--line); white-space:nowrap;
+  }
+  tbody td{padding:13px 16px; border-bottom:1px solid #eef1ef; vertical-align:middle;}
+  tbody tr:hover{background:#fafcfa;}
+  tbody tr:last-child td{border-bottom:none;}
+  .cell-name{display:flex; align-items:center; gap:10px; font-weight:600;}
+  .cell-icon{
+    width:34px;height:34px; border-radius:8px; background:var(--green-100); color:var(--green-700);
+    display:flex; align-items:center; justify-content:center; font-size:14px; flex-shrink:0;
+  }
+  .badge{
+    padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; display:inline-block;
+  }
+  .badge.in-stock{background:var(--green-100); color:var(--green-700);}
+  .badge.low-stock{background:var(--amber-bg); color:var(--amber-fg);}
+  .badge.out-stock{background:var(--red-bg); color:var(--red-fg);}
+  .muted-cell{color:var(--muted);}
+  .num-strong{font-weight:700;}
+
+  .table-foot{
+    display:flex; align-items:center; justify-content:space-between; padding:14px 18px; font-size:12.5px; color:var(--muted); flex-wrap:wrap; gap:10px;
+  }
+  .pager{display:flex; align-items:center; gap:6px;}
+  .pager button{
+    width:30px;height:30px;border-radius:7px; border:1px solid var(--line); background:#fff; cursor:pointer; font-size:12.5px; color:var(--ink);
+  }
+  .pager button.active{background:var(--green-600); color:#fff; border-color:var(--green-600); font-weight:700;}
+  .pager button:disabled{opacity:.4; cursor:not-allowed;}
+
+  .tabs{display:flex; gap:22px; padding:0 18px; border-bottom:1px solid var(--line); background:#fff;}
+  .tab{
+    padding:14px 2px; font-size:13.5px; font-weight:600; color:var(--muted); cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-1px;
+  }
+  .tab.active{color:var(--green-700); border-color:var(--green-600);}
+
+  .prod-layout{display:grid; grid-template-columns:1fr 340px; gap:20px; align-items:flex-start;}
+  @media (max-width:1100px){.prod-layout{grid-template-columns:1fr;}}
+
+  .panel{padding:18px;}
+  .panel h3{margin:0 0 3px 0; font-size:15px;}
+  .panel .p-sub{font-size:12px; color:var(--muted); margin-bottom:16px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block; font-size:12px; font-weight:600; color:var(--ink); margin-bottom:6px;}
+  .field input[type=date], .field input[type=text], .field textarea{
+    width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fbfcfb;
+  }
+  .field textarea{resize:vertical; min-height:64px; font-family:inherit;}
+
+  .qty-table{width:100%; border-collapse:collapse; margin-bottom:6px;}
+  .qty-table th{font-size:10.5px; text-transform:uppercase; color:var(--muted); text-align:left; padding:8px 0 8px 0; border-bottom:1px solid var(--line);}
+  .qty-table td{padding:9px 0; border-bottom:1px solid #f0f3f1; vertical-align:middle;}
+  .qty-table td.qty-input-cell{width:90px;}
+  .qty-table input[type=number]{
+    width:100%; padding:7px 9px; border:1px solid var(--line); border-radius:7px; font-size:13px; text-align:center;
+  }
+  .qty-table .prod-mini{display:flex; align-items:center; gap:8px; font-size:12.5px; font-weight:600;}
+  .mini-icon{width:26px;height:26px;border-radius:6px; background:var(--green-100); color:var(--green-700); display:flex; align-items:center; justify-content:center; font-size:11px; flex-shrink:0;}
+
+  .panel-actions{display:flex; gap:10px; margin-top:14px;}
+  .panel-actions .btn{flex:1; justify-content:center;}
+
+  .how-box{
+    margin-top:18px; background:#f2f8f4; border:1px solid var(--green-100); border-radius:10px; padding:14px 16px; font-size:12px; color:var(--green-800);
+  }
+  .how-box h4{margin:0 0 8px 0; font-size:12.5px;}
+  .how-box li{margin-bottom:6px; line-height:1.4;}
+  .how-box ul{margin:0; padding-left:18px;}
+
+  tfoot .totals-row td{padding:13px 16px; font-weight:700; background:#fafcfa; border-top:1px solid var(--line); border-bottom:none; vertical-align:middle; box-sizing:border-box;}
+
+  .toast{
+    position:fixed; bottom:24px; right:24px; background:var(--green-800); color:#fff; padding:13px 18px; border-radius:9px;
+    font-size:13px; font-weight:600; box-shadow:0 12px 30px -10px rgba(0,0,0,.4); display:flex; align-items:center; gap:9px;
+    transform:translateY(20px); opacity:0; pointer-events:none; transition:all .25s ease; z-index:50;
+  }
+  .toast.show{transform:translateY(0); opacity:1;}
+
+  /* modal */
+  .modal-overlay{
+    position:fixed; inset:0; background:rgba(15,30,20,.45); display:none; align-items:center; justify-content:center; z-index:60; padding:20px;
+  }
+  .modal-overlay.show{display:flex;}
+  .modal{
+    background:#fff; border-radius:12px; width:100%; max-width:440px; padding:22px 22px 18px; box-shadow:0 30px 60px -20px rgba(0,0,0,.4);
+    position:relative;
+  }
+  .modal h3{margin:0 0 4px 0; font-size:16px;}
+  .modal .p-sub{font-size:12px; color:var(--muted); margin-bottom:16px;}
+  .modal .grid2{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .modal .field input, .modal .field select{
+    width:100%; padding:9px 12px; border:1px solid var(--line); border-radius:8px; font-size:13px; background:#fbfcfb;
+  }
+  .modal-actions{display:flex; justify-content:flex-end; gap:10px; margin-top:16px;}
+  .modal-close{
+    position:absolute; top:16px; right:16px; width:28px; height:28px; border:none; background:transparent;
+    color:var(--muted); cursor:pointer; display:flex; align-items:center; justify-content:center; border-radius:6px;
+  }
+  .modal-close:hover{background:#f0f3f1; color:var(--ink);}
+  .modal-lg{max-width:600px; max-height:88vh; overflow-y:auto;}
+
+  .placeholder-tab{padding:60px 20px; text-align:center; color:var(--muted); font-size:13.5px;}
+  .placeholder-tab svg{margin-bottom:12px; opacity:.5;}
+
+  ::-webkit-scrollbar{height:8px; width:8px;}
+  ::-webkit-scrollbar-thumb{background:#c9d6cd; border-radius:8px;}
+
+  .hidden{display:none !important;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- ============ SIDEBAR ============ -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-name">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 2C9 6 7 9 7 12.5C7 16.09 9.24 19 12 19C14.76 19 17 16.09 17 12.5C17 9 15 6 12 2Z" fill="#8be3a8"/><path d="M12 19V22" stroke="#8be3a8" stroke-width="1.6" stroke-linecap="round"/></svg>
+        SAAVI <span class="hi">Nutrition</span>
+      </div>
+      <div class="brand-tag">Nourishing Health, Naturally</div>
+    </div>
+
+    <ul class="nav" id="navList">
+      <li class="nav-item"><a class="nav-link" data-page="dashboard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>Dashboard</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="production"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="7" height="7" rx="1"/><rect x="14" y="7" width="7" height="7" rx="1"/><path d="M6.5 14v3M17.5 14v3M6.5 17h11"/></svg>Production</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="inventories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 7v10l9 4 9-4V7"/></svg>Inventories</a></li>
+
+      <li class="nav-item nav-group open" id="resGroup">
+        <a class="nav-link" id="resToggle"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 004.6 15a1.65 1.65 0 00-1.51-1H3a2 2 0 110-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 4.6a1.65 1.65 0 001-1.51V3a2 2 0 114 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06A1.65 1.65 0 0019.4 9c.23.5.7.86 1.51 1H21a2 2 0 110 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Resource Maintenance<span class="nav-caret">▸</span></a>
+        <ul class="sub-nav">
+          <li><a class="sub-link" data-page="raw-materials">Raw Materials</a></li>
+          <li><a class="sub-link" data-page="medicines">Medicines</a></li>
+        </ul>
+      </li>
+
+      <li class="nav-item"><a class="nav-link" data-page="sales-orders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 2h6l1 4H8l1-4z"/><rect x="4" y="6" width="16" height="15" rx="2"/><path d="M9 11h6M9 15h6"/></svg>Sales Orders</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="allocations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/></svg>Allocations</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="delivery"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="7" width="14" height="10" rx="1"/><path d="M15 10h4l3 3v4h-7z"/><circle cx="6" cy="19" r="1.6"/><circle cx="17.5" cy="19" r="1.6"/></svg>Delivery Management</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>Reports</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.2 4.2l2.8 2.8M17 17l2.8 2.8M1 12h4M19 12h4M4.2 19.8L7 17M17 7l2.8-2.8"/></svg>Settings</a></li>
+
+      <li class="nav-item"><a class="nav-link" data-page="logout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>Logout</a></li>
+    </ul>
+
+    <div class="sidebar-foot"><b>SAAVI Nutrition</b><br>Premium nutrition for healthy cattle.</div>
+  </aside>
+
+  <!-- ============ MAIN ============ -->
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="crumb" id="crumb">Dashboard &nbsp;›&nbsp; <b>Medicines</b></div>
+        <h1 id="pageTitle">Medicines — Resource Maintenance</h1>
+        <div class="sub" id="pageSub">Manage and track medicines inventory</div>
+      </div>
+      <div class="topbar-right">
+        <button class="icon-btn" title="Notifications">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+          <span class="dot-badge">3</span>
+        </button>
+        <div class="user-chip">
+          <div class="avatar">IT</div>
+          <div class="user-meta"><div class="name">Inventory Team</div><div class="role">Inventory Manager</div></div>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+
+      <!-- ================= MEDICINES PAGE ================= -->
+      <section id="page-medicines">
+        <div class="page-head">
+          <div></div>
+          <div style="display:flex; gap:10px;">
+            <button class="btn btn-ghost" id="exportBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+              Export Report
+            </button>
+            <button class="btn btn-primary" id="addMedicineBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Add Medicine
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display:flex; align-items:center; gap:10px; padding:16px 18px 0 18px;">
+            <div class="cell-icon" style="width:38px;height:38px;">💊</div>
+            <div>
+              <div style="font-weight:700; font-size:14.5px;">MEDICINES — STOCK SUMMARY</div>
+              <div style="font-size:12px; color:var(--muted);">Track opening stock, consumed quantity and closing stock of medicines</div>
+            </div>
+          </div>
+
+          <div class="toolbar">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+              <input type="text" id="medSearch" placeholder="Search medicine...">
+            </div>
+            <select class="select" id="medCategoryFilter">
+              <option value="">All Categories</option>
+            </select>
+            <select class="select" id="medStatusFilter">
+              <option value="">All Status</option>
+              <option value="In Stock">In Stock</option>
+              <option value="Low Stock">Low Stock</option>
+              <option value="Out of Stock">Out of Stock</option>
+            </select>
+          </div>
+
+          <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Medicine Name</th>
+                <th>Category</th>
+                <th>Unit</th>
+                <th>Opening Stock (Pcs/Ltr)</th>
+                <th>Consumed (Pcs/Ltr)</th>
+                <th>Closing Stock (Pcs/Ltr)</th>
+                <th>Status</th>
+                <th>Expiry Date</th>
+                <th>Last Updated</th>
+              </tr>
+            </thead>
+            <tbody id="medTbody"></tbody>
+          </table>
+          </div>
+
+          <div class="table-foot">
+            <span id="medShowing">Showing 1 to 10 of 20 entries</span>
+            <div class="pager" id="medPager"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= PRODUCTION PAGE ================= -->
+      <section id="page-production" class="hidden">
+        <div class="page-head">
+          <div></div>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <div class="search-box" style="min-width:170px;">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+              <input type="text" id="prodDateDisplay" readonly value="28 May 2025" style="cursor:pointer;">
+            </div>
+            <button class="btn btn-primary" id="scrollUploadBtn">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+              Upload Production
+            </button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <div class="tabs">
+            <div class="tab active" data-tab="daily">Daily Production</div>
+            <div class="tab" data-tab="history">Production History</div>
+            <div class="tab" data-tab="monthly">Monthly Summary</div>
+          </div>
+
+          <div id="tab-daily">
+            <div class="toolbar">
+              <div class="search-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>
+                <input type="text" id="prodSearch" placeholder="Search products...">
+              </div>
+              <select class="select" id="prodCategoryFilter">
+                <option value="">All Categories</option>
+              </select>
+              <select class="select" id="prodStatusFilter">
+                <option value="">All Status</option>
+                <option value="In Stock">In Stock</option>
+                <option value="Low Stock">Low Stock</option>
+              </select>
+              <button class="btn btn-ghost btn-sm" id="prodFilterBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+                Filter
+              </button>
+            </div>
+
+            <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Product</th>
+                  <th>Category</th>
+                  <th>Opening Stock (Bags)</th>
+                  <th>Today's Production (Bags)</th>
+                  <th>Total Stock (Bags)</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="prodTbody"></tbody>
+              <tfoot>
+                <tr class="totals-row">
+                  <td>Total</td>
+                  <td></td>
+                  <td id="totOpening">—</td>
+                  <td id="totToday">—</td>
+                  <td id="totStock">—</td>
+                  <td></td>
+                </tr>
+              </tfoot>
+            </table>
+            </div>
+            <div class="table-foot"><span id="prodShowing">Showing 1 to 6 of 6 products</span></div>
+          </div>
+
+          <div id="tab-history" class="placeholder-tab hidden">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>
+            <div>Production history for previous dates will appear here.</div>
+          </div>
+          <div id="tab-monthly" class="placeholder-tab hidden">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>
+            <div>A monthly rollup of production totals will appear here.</div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- generic placeholder for other nav items -->
+      <section id="page-generic" class="hidden">
+        <div class="card placeholder-tab">
+          <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 9v4M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg>
+          <div id="genericMsg">This section isn't part of the demo yet.</div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+</div>
+
+<!-- Add Medicine Modal -->
+<div class="modal-overlay" id="medModalOverlay">
+  <div class="modal">
+    <h3>Add Medicine</h3>
+    <div class="p-sub">Add a new medicine to the stock summary</div>
+    <div class="field"><label>Medicine Name</label><input type="text" id="m_name" placeholder="e.g. Meloxicam Injection"></div>
+    <div class="grid2">
+      <div class="field"><label>Category</label>
+        <select id="m_category">
+          <option>Liver Tonic</option><option>Mineral Supplement</option><option>Vitamin</option>
+          <option>Dewormer</option><option>Antibiotic</option><option>Hormone</option><option>Antiparasitic</option>
+        </select>
+      </div>
+      <div class="field"><label>Unit</label>
+        <select id="m_unit"><option>Bottle</option><option>Pcs</option><option>Vial</option></select>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="field"><label>Opening Stock</label><input type="number" id="m_opening" placeholder="0" min="0"></div>
+      <div class="field"><label>Consumed</label><input type="number" id="m_consumed" placeholder="0" min="0"></div>
+    </div>
+    <div class="field"><label>Expiry Date</label><input type="date" id="m_expiry"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="m_cancel">Cancel</button>
+      <button class="btn btn-primary" id="m_save">Save Medicine</button>
+    </div>
+  </div>
+</div>
+
+<!-- Upload Daily Production Modal -->
+<div class="modal-overlay" id="uploadModalOverlay">
+  <div class="modal modal-lg">
+    <button class="modal-close" id="uploadModalClose" aria-label="Close">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <h3>Upload Daily Production</h3>
+    <div class="p-sub">Enter the production quantity for today</div>
+
+    <div class="field">
+      <label>Production Date</label>
+      <input type="date" id="prodDateInput" value="2025-05-28">
+    </div>
+
+    <table class="qty-table">
+      <thead><tr><th>Product</th><th style="text-align:right;">Production Quantity (Bags)</th></tr></thead>
+      <tbody id="qtyTbody"></tbody>
+    </table>
+
+    <div class="field" style="margin-top:14px;">
+      <label>Notes (Optional)</label>
+      <textarea id="prodNotes" placeholder="Enter any notes about today's production..."></textarea>
+    </div>
+
+    <div class="panel-actions">
+      <button class="btn btn-ghost" id="resetProdBtn">Reset</button>
+      <button class="btn btn-primary" id="saveProdBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+        Save Production
+      </button>
+    </div>
+
+    <div class="how-box">
+      <h4>How it works?</h4>
+      <ul>
+        <li>Enter the production quantity for each product.</li>
+        <li>Today's production is added to opening stock to get total stock.</li>
+        <li>Save to update the daily production table instantly.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+const todayStr = "2025-05-28";
+
+let medicines = [
+  {name:"Liv. 52 Vet", category:"Liver Tonic", unit:"Bottle", opening:120, consumed:30, expiry:"2026-08-15", updated:"24 May 2026 10:30 AM"},
+  {name:"Calcium Bolus", category:"Mineral Supplement", unit:"Pcs", opening:200, consumed:50, expiry:"2026-09-10", updated:"24 May 2026 10:30 AM"},
+  {name:"Vitamin AD3E Injection", category:"Vitamin", unit:"Vial", opening:150, consumed:40, expiry:"2026-07-20", updated:"24 May 2026 10:30 AM"},
+  {name:"Albendazole Bolus", category:"Dewormer", unit:"Pcs", opening:300, consumed:80, expiry:"2026-11-05", updated:"24 May 2026 10:30 AM"},
+  {name:"Enrofloxacin Injection", category:"Antibiotic", unit:"Vial", opening:100, consumed:25, expiry:"2026-10-18", updated:"24 May 2026 10:30 AM"},
+  {name:"Cobalt Bolus", category:"Mineral Supplement", unit:"Pcs", opening:250, consumed:60, expiry:"2026-12-12", updated:"24 May 2026 10:30 AM"},
+  {name:"Melonex Plus Bolus", category:"Mineral Supplement", unit:"Pcs", opening:180, consumed:45, expiry:"2026-11-22", updated:"24 May 2026 10:30 AM"},
+  {name:"Oxytocin Injection", category:"Hormone", unit:"Vial", opening:90, consumed:20, expiry:"2026-06-30", updated:"24 May 2026 10:30 AM"},
+  {name:"Ivermectin Injection", category:"Antiparasitic", unit:"Vial", opening:160, consumed:35, expiry:"2026-09-17", updated:"24 May 2026 10:30 AM"},
+  {name:"Tylosin Injection", category:"Antibiotic", unit:"Vial", opening:140, consumed:30, expiry:"2026-10-03", updated:"24 May 2026 10:30 AM"},
+  {name:"Ketoprofen Injection", category:"Antibiotic", unit:"Vial", opening:80, consumed:55, expiry:"2026-08-02", updated:"24 May 2026 10:30 AM"},
+  {name:"Multivitamin Bolus", category:"Vitamin", unit:"Pcs", opening:220, consumed:40, expiry:"2027-01-14", updated:"24 May 2026 10:30 AM"},
+  {name:"Fenbendazole Suspension", category:"Dewormer", unit:"Bottle", opening:70, consumed:8, expiry:"2026-07-09", updated:"24 May 2026 10:30 AM"},
+  {name:"Prostaglandin Injection", category:"Hormone", unit:"Vial", opening:60, consumed:12, expiry:"2026-08-28", updated:"24 May 2026 10:30 AM"},
+];
+
+let production = [
+  {name:"Protin Gold 25kg", category:"Cattle Feed", opening:280, today:40},
+  {name:"Protin 20kg", category:"Cattle Feed", opening:210, today:30},
+  {name:"Milk Booster 10kg", category:"Supplement", opening:155, today:25},
+  {name:"Calf Starter 15kg", category:"Cattle Feed", opening:130, today:20},
+  {name:"Energy Plus 25kg", category:"Supplement", opening:95, today:15},
+  {name:"Mineral Mix 5kg", category:"Supplement", opening:60, today:10},
+];
+
+let medState = {page:1, perPage:10, search:"", category:"", status:""};
+let prodState = {search:"", category:"", status:""};
+
+const productIcon = {"Cattle Feed":"🐄","Supplement":"🥛"};
+
+/* ============================================================
+   HELPERS
+============================================================ */
+function closingStock(m){ return Math.max(m.opening - m.consumed, 0); }
+function medStatus(m){
+  const c = closingStock(m);
+  if(c<=0) return "Out of Stock";
+  if(c < m.opening*0.3) return "Low Stock";
+  return "In Stock";
+}
+function badgeClass(status){
+  if(status==="In Stock") return "in-stock";
+  if(status==="Low Stock") return "low-stock";
+  return "out-stock";
+}
+function fmt(n){ return n.toLocaleString(); }
+function fmtDate(iso){
+  const d = new Date(iso+"T00:00:00");
+  return d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'});
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>t.classList.remove('show'), 2600);
+}
+
+/* ============================================================
+   MEDICINES PAGE RENDER
+============================================================ */
+function populateCategoryFilter(){
+  const sel = document.getElementById('medCategoryFilter');
+  const cats = [...new Set(medicines.map(m=>m.category))];
+  sel.innerHTML = '<option value="">All Categories</option>' + cats.map(c=>`<option value="${c}">${c}</option>`).join('');
+
+  const psel = document.getElementById('prodCategoryFilter');
+  const pcats = [...new Set(production.map(p=>p.category))];
+  psel.innerHTML = '<option value="">All Categories</option>' + pcats.map(c=>`<option value="${c}">${c}</option>`).join('');
+}
+
+function getFilteredMedicines(){
+  return medicines.filter(m=>{
+    const matchesSearch = m.name.toLowerCase().includes(medState.search.toLowerCase());
+    const matchesCat = !medState.category || m.category === medState.category;
+    const matchesStatus = !medState.status || medStatus(m) === medState.status;
+    return matchesSearch && matchesCat && matchesStatus;
+  });
+}
+
+function renderMedicines(){
+  const filtered = getFilteredMedicines();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / medState.perPage));
+  if(medState.page > totalPages) medState.page = totalPages;
+  const start = (medState.page-1)*medState.perPage;
+  const pageRows = filtered.slice(start, start+medState.perPage);
+
+  const tbody = document.getElementById('medTbody');
+  if(pageRows.length===0){
+    tbody.innerHTML = `<tr><td colspan="10" style="text-align:center; padding:36px; color:var(--muted);">No medicines match your search.</td></tr>`;
+  } else {
+    tbody.innerHTML = pageRows.map((m,i)=>{
+      const status = medStatus(m);
+      return `<tr>
+        <td class="muted-cell">${start+i+1}</td>
+        <td><div class="cell-name"><div class="cell-icon">💊</div>${m.name}</div></td>
+        <td class="muted-cell">${m.category}</td>
+        <td class="muted-cell">${m.unit}</td>
+        <td>${fmt(m.opening)}</td>
+        <td>${fmt(m.consumed)}</td>
+        <td class="num-strong">${fmt(closingStock(m))}</td>
+        <td><span class="badge ${badgeClass(status)}">${status}</span></td>
+        <td class="muted-cell">${fmtDate(m.expiry)}</td>
+        <td class="muted-cell">${m.updated}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const showEnd = Math.min(start+medState.perPage, filtered.length);
+  document.getElementById('medShowing').textContent =
+    filtered.length===0 ? "No entries found" : `Showing ${start+1} to ${showEnd} of ${filtered.length} entries`;
+
+  const pager = document.getElementById('medPager');
+  let html = `<button ${medState.page===1?'disabled':''} data-p="prev">‹</button>`;
+  for(let p=1;p<=totalPages;p++){
+    html += `<button class="${p===medState.page?'active':''}" data-p="${p}">${p}</button>`;
+  }
+  html += `<button ${medState.page===totalPages?'disabled':''} data-p="next">›</button>`;
+  pager.innerHTML = html;
+}
+
+document.getElementById('medPager').addEventListener('click', e=>{
+  const btn = e.target.closest('button'); if(!btn) return;
+  const val = btn.dataset.p;
+  const filtered = getFilteredMedicines();
+  const totalPages = Math.max(1, Math.ceil(filtered.length / medState.perPage));
+  if(val==='prev') medState.page = Math.max(1, medState.page-1);
+  else if(val==='next') medState.page = Math.min(totalPages, medState.page+1);
+  else medState.page = parseInt(val);
+  renderMedicines();
+});
+
+document.getElementById('medSearch').addEventListener('input', e=>{
+  medState.search = e.target.value; medState.page = 1; renderMedicines();
+});
+document.getElementById('medCategoryFilter').addEventListener('change', e=>{
+  medState.category = e.target.value; medState.page = 1; renderMedicines();
+});
+document.getElementById('medStatusFilter').addEventListener('change', e=>{
+  medState.status = e.target.value; medState.page = 1; renderMedicines();
+});
+
+/* Export Report -> CSV download */
+document.getElementById('exportBtn').addEventListener('click', ()=>{
+  const rows = [["#","Medicine Name","Category","Unit","Opening Stock","Consumed","Closing Stock","Status","Expiry Date","Last Updated"]];
+  getFilteredMedicines().forEach((m,i)=>{
+    rows.push([i+1, m.name, m.category, m.unit, m.opening, m.consumed, closingStock(m), medStatus(m), fmtDate(m.expiry), m.updated]);
+  });
+  const csv = rows.map(r=>r.map(v=>`"${v}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = "medicines_stock_summary.csv"; a.click();
+  URL.revokeObjectURL(url);
+  showToast("Report exported ✓");
+});
+
+/* Add Medicine modal */
+const medModal = document.getElementById('medModalOverlay');
+document.getElementById('addMedicineBtn').addEventListener('click', ()=>{
+  ['m_name','m_opening','m_consumed'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('m_expiry').value = '';
+  medModal.classList.add('show');
+});
+document.getElementById('m_cancel').addEventListener('click', ()=>medModal.classList.remove('show'));
+medModal.addEventListener('click', e=>{ if(e.target===medModal) medModal.classList.remove('show'); });
+
+document.getElementById('m_save').addEventListener('click', ()=>{
+  const name = document.getElementById('m_name').value.trim();
+  if(!name){ showToast("Please enter a medicine name"); return; }
+  const opening = parseInt(document.getElementById('m_opening').value) || 0;
+  const consumed = parseInt(document.getElementById('m_consumed').value) || 0;
+  const expiry = document.getElementById('m_expiry').value || "2026-12-31";
+  medicines.unshift({
+    name,
+    category: document.getElementById('m_category').value,
+    unit: document.getElementById('m_unit').value,
+    opening, consumed, expiry,
+    updated: "Just now"
+  });
+  populateCategoryFilter();
+  medState.page = 1;
+  renderMedicines();
+  medModal.classList.remove('show');
+  showToast(`${name} added to stock summary ✓`);
+});
+
+/* ============================================================
+   PRODUCTION PAGE RENDER
+============================================================ */
+function getFilteredProduction(){
+  return production.filter(p=>{
+    const matchesSearch = p.name.toLowerCase().includes(prodState.search.toLowerCase());
+    const matchesCat = !prodState.category || p.category === prodState.category;
+    const status = p.opening+p.today < 100 ? "Low Stock" : "In Stock";
+    const matchesStatus = !prodState.status || status === prodState.status;
+    return matchesSearch && matchesCat && matchesStatus;
+  });
+}
+
+function renderProduction(){
+  const filtered = getFilteredProduction();
+  const tbody = document.getElementById('prodTbody');
+  if(filtered.length===0){
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:36px; color:var(--muted);">No products match your search.</td></tr>`;
+  } else {
+    tbody.innerHTML = filtered.map(p=>{
+      const total = p.opening + p.today;
+      const status = total < 100 ? "Low Stock" : "In Stock";
+      return `<tr>
+        <td><div class="cell-name"><div class="cell-icon">${productIcon[p.category]||'📦'}</div>${p.name}</div></td>
+        <td class="muted-cell">${p.category}</td>
+        <td>${fmt(p.opening)}</td>
+        <td>${fmt(p.today)}</td>
+        <td class="num-strong">${fmt(total)}</td>
+        <td><span class="badge ${badgeClass(status)}">${status}</span></td>
+      </tr>`;
+    }).join('');
+  }
+
+  document.getElementById('totOpening').textContent = fmt(production.reduce((s,p)=>s+p.opening,0));
+  document.getElementById('totToday').textContent = fmt(production.reduce((s,p)=>s+p.today,0));
+  document.getElementById('totStock').textContent = fmt(production.reduce((s,p)=>s+p.opening+p.today,0));
+  document.getElementById('prodShowing').textContent = `Showing 1 to ${filtered.length} of ${production.length} products`;
+
+  renderQtyPanel();
+}
+
+function renderQtyPanel(){
+  const tbody = document.getElementById('qtyTbody');
+  tbody.innerHTML = production.map((p,i)=>`
+    <tr>
+      <td><div class="prod-mini"><div class="mini-icon">${productIcon[p.category]||'📦'}</div>${p.name}</div></td>
+      <td class="qty-input-cell"><input type="number" min="0" data-idx="${i}" class="qtyInput" value="${p.today}"></td>
+    </tr>
+  `).join('');
+}
+
+document.getElementById('prodSearch').addEventListener('input', e=>{
+  prodState.search = e.target.value; renderProduction();
+});
+document.getElementById('prodCategoryFilter').addEventListener('change', e=>{
+  prodState.category = e.target.value; renderProduction();
+});
+document.getElementById('prodStatusFilter').addEventListener('change', e=>{
+  prodState.status = e.target.value; renderProduction();
+});
+document.getElementById('prodFilterBtn').addEventListener('click', ()=>{
+  showToast("Use the dropdowns above to filter by category or status");
+});
+
+const uploadModal = document.getElementById('uploadModalOverlay');
+document.getElementById('scrollUploadBtn').addEventListener('click', ()=>{
+  renderQtyPanel();
+  uploadModal.classList.add('show');
+});
+document.getElementById('uploadModalClose').addEventListener('click', ()=>uploadModal.classList.remove('show'));
+uploadModal.addEventListener('click', e=>{ if(e.target===uploadModal) uploadModal.classList.remove('show'); });
+
+document.getElementById('saveProdBtn').addEventListener('click', ()=>{
+  const inputs = document.querySelectorAll('.qtyInput');
+  inputs.forEach(inp=>{
+    const idx = parseInt(inp.dataset.idx);
+    const val = parseInt(inp.value);
+    production[idx].today = isNaN(val) ? 0 : Math.max(0,val);
+  });
+  const dateVal = document.getElementById('prodDateInput').value;
+  if(dateVal) document.getElementById('prodDateDisplay').value = fmtDate(dateVal);
+  renderProduction();
+  showToast("Production saved ✓");
+  document.getElementById('prodNotes').value = '';
+  uploadModal.classList.remove('show');
+});
+
+document.getElementById('resetProdBtn').addEventListener('click', ()=>{
+  document.querySelectorAll('.qtyInput').forEach(inp=>inp.value = 0);
+  document.getElementById('prodNotes').value = '';
+});
+
+/* production tabs */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    ['daily','history','monthly'].forEach(id=>{
+      document.getElementById('tab-'+id).classList.toggle('hidden', id!==tab.dataset.tab);
+    });
+  });
+});
+
+/* ============================================================
+   NAVIGATION
+============================================================ */
+const pageMeta = {
+  medicines:{crumb:"Dashboard &nbsp;›&nbsp; Resource Maintenance &nbsp;›&nbsp; <b>Medicines</b>", title:"Medicines — Resource Maintenance", sub:"Manage and track medicines inventory"},
+  production:{crumb:"Dashboard &nbsp;›&nbsp; <b>Production</b>", title:"Production", sub:"Track and update daily production quantities"},
+  dashboard:{crumb:"<b>Dashboard</b>", title:"Dashboard", sub:"Overview of your inventory operations", generic:"Your dashboard overview will appear here."},
+  inventories:{crumb:"<b>Inventories</b>", title:"Inventories", sub:"Manage warehouse and stock inventories", generic:"Inventory management will appear here."},
+  "raw-materials":{crumb:"Dashboard &nbsp;›&nbsp; Resource Maintenance &nbsp;›&nbsp; <b>Raw Materials</b>", title:"Raw Materials — Resource Maintenance", sub:"Manage and track raw material inventory", generic:"Raw materials stock summary will appear here."},
+  "sales-orders":{crumb:"<b>Sales Orders</b>", title:"Sales Orders", sub:"Manage customer orders", generic:"Sales orders will appear here."},
+  allocations:{crumb:"<b>Allocations</b>", title:"Allocations", sub:"Allocate inventory to delivery partners", generic:"Allocations will appear here."},
+  delivery:{crumb:"<b>Delivery Management</b>", title:"Delivery Management", sub:"Track delivery partners and shipments", generic:"Delivery management will appear here."},
+  reports:{crumb:"<b>Reports</b>", title:"Reports", sub:"Generate and view business reports", generic:"Reports will appear here."},
+  settings:{crumb:"<b>Settings</b>", title:"Settings", sub:"Configure your account and preferences", generic:"Settings will appear here."},
+  logout:{crumb:"<b>Logout</b>", title:"Logout", sub:"", generic:"You have been logged out (demo)."}
+};
+
+function goToPage(page){
+  document.getElementById('page-medicines').classList.add('hidden');
+  document.getElementById('page-production').classList.add('hidden');
+  document.getElementById('page-generic').classList.add('hidden');
+
+  const meta = pageMeta[page] || pageMeta.dashboard;
+  document.getElementById('crumb').innerHTML = meta.crumb;
+  document.getElementById('pageTitle').textContent = meta.title;
+  document.getElementById('pageSub').textContent = meta.sub;
+
+  if(page==='medicines'){
+    document.getElementById('page-medicines').classList.remove('hidden');
+  } else if(page==='production'){
+    document.getElementById('page-production').classList.remove('hidden');
+  } else {
+    document.getElementById('genericMsg').textContent = meta.generic || "This section isn't part of the demo yet.";
+    document.getElementById('page-generic').classList.remove('hidden');
+  }
+
+  document.querySelectorAll('.nav-link, .sub-link').forEach(l=>l.classList.remove('active'));
+  const activeLink = document.querySelector(`[data-page="${page}"]`);
+  if(activeLink) activeLink.classList.add('active');
+  if(page==='medicines' || page==='raw-materials'){
+    document.getElementById('resGroup').classList.add('open');
+  }
+}
+
+document.querySelectorAll('.nav-link[data-page], .sub-link[data-page]').forEach(link=>{
+  link.addEventListener('click', ()=> goToPage(link.dataset.page));
+});
+
+document.getElementById('resToggle').addEventListener('click', ()=>{
+  document.getElementById('resGroup').classList.toggle('open');
+});
+
+/* ============================================================
+   INIT
+============================================================ */
+populateCategoryFilter();
+renderMedicines();
+renderProduction();
+goToPage('medicines');
+</script>
+</body>
+</html>

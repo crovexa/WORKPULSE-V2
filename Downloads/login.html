@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — Savi Nutrition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .split{min-height:100vh;display:grid;grid-template-columns:1fr 560px;}
+  .left{background:linear-gradient(180deg,#eef2ed,#dbe6df);padding:56px 56px 0;display:flex;flex-direction:column;position:relative;overflow:hidden;}
+  .left .brand{padding:0;margin-bottom:30px;}
+  .left .brand .leaf{background:#fff;color:var(--green);width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:var(--shadow);}
+  .left .brand h1{font-size:19px;color:var(--ink);}
+  .left .brand p{margin:0;font-size:11px;color:var(--muted);}
+  .left h2{font-size:32px;font-weight:800;line-height:1.2;color:var(--ink);}
+  .left h2 .accent{color:var(--green);display:block;}
+  .left p.lead{font-size:14.5px;color:#3c4653;margin:16px 0 30px;max-width:420px;line-height:1.6;}
+  .perkrow{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;max-width:520px;margin-bottom:30px;}
+  .perkrow .p{text-align:left;}
+  .perkrow .pic{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;box-shadow:var(--shadow);}
+  .perkrow b{display:block;font-size:12.5px;margin-bottom:3px;}
+  .perkrow span{font-size:11px;color:var(--muted);line-height:1.4;}
+  .farm-strip{margin-top:auto;height:230px;border-radius:16px 16px 0 0;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#a9c4b2,#6f9179);}
+  .farm-strip .barn{position:absolute;left:44%;bottom:60px;width:200px;height:110px;background:#f4f1ea;border-radius:4px;}
+  .farm-strip .barn::before{content:'';position:absolute;top:-30px;left:-6px;right:-6px;height:44px;background:var(--green-dark);clip-path:polygon(0 100%,50% 0,100% 100%);}
+  .farm-strip .bags{position:absolute;left:20px;bottom:0;display:flex;gap:6px;}
+  .farm-strip .bags .bag{width:52px;height:60px;border-radius:5px;box-shadow:0 5px 12px rgba(0,0,0,.2);display:flex;align-items:flex-end;justify-content:center;color:#fff;font-size:8px;font-weight:700;padding-bottom:5px;text-align:center;}
+
+  .right{background:#fff;display:flex;align-items:center;justify-content:center;padding:40px;}
+  .auth-card{width:100%;max-width:440px;}
+  .auth-head{display:flex;align-items:center;gap:14px;margin-bottom:26px;}
+  .auth-head .ai{width:52px;height:52px;border-radius:50%;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .auth-head h3{font-size:21px;}
+  .auth-head p{margin:2px 0 0;font-size:13px;color:var(--muted);}
+
+  .mobile-row{display:flex;gap:10px;}
+  .mobile-row .field{flex:1;margin-bottom:0;}
+  .mobile-row .btn{white-space:nowrap;}
+
+  .otp-section{margin-top:20px;display:none;}
+  .otp-section.show{display:block;}
+  .otp-boxes{display:flex;gap:10px;margin:10px 0 8px;}
+  .otp-boxes input{width:100%;aspect-ratio:1;text-align:center;font-size:19px;font-weight:700;border:1.5px solid var(--line);border-radius:9px;outline:none;}
+  .otp-boxes input:focus{border-color:var(--green);}
+  .otp-meta{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:20px;}
+  .otp-meta .timer{color:var(--ink);}
+  .otp-meta .timer b{color:var(--green);}
+  .otp-meta a{color:var(--green);font-weight:600;text-decoration:none;cursor:pointer;}
+
+  .divider-row{display:flex;align-items:center;gap:12px;margin:18px 0;color:var(--faint);font-size:12px;}
+  .divider-row::before, .divider-row::after{content:'';flex:1;height:1px;background:var(--line);}
+
+  .safe-note{display:flex;align-items:center;gap:10px;background:var(--green-light);border-radius:10px;padding:12px 14px;font-size:12px;color:#0f5132;margin-top:20px;}
+  .safe-note .si{color:var(--green);}
+
+  @media (max-width:1000px){
+    .split{grid-template-columns:1fr;}
+    .left{display:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="split">
+  <div class="left">
+    <div class="brand">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="leaf">🐄</div>
+        <div><h1>SAVI NUTRITION</h1><p>Better Nutrition, Better Production</p></div>
+      </div>
+    </div>
+    <h2>Empowering Sales,<span class="accent">Building Stronger Relationships</span></h2>
+    <p class="lead">Join Savi Nutrition as a Salesman and be a part of our mission to deliver premium cattle feed and create value for farmers.</p>
+
+    <div class="perkrow">
+      <div class="p"><div class="pic">🕐</div><b>Flexible Working Hours</b><span>Work on your own time</span></div>
+      <div class="p"><div class="pic">👛</div><b>High Earnings Potential</b><span>More sales, more earnings</span></div>
+      <div class="p"><div class="pic">📅</div><b>Weekly / Daily Payouts</b><span>Get paid on time, every time</span></div>
+      <div class="p"><div class="pic">✅</div><b>Insurance Coverage</b><span>Your safety is our priority</span></div>
+    </div>
+
+    <div class="farm-strip">
+      <div class="barn"></div>
+      <div class="bags">
+        <div class="bag" style="background:#e0a72e;">PROTIN GOLD</div>
+        <div class="bag" style="background:#5b3fa0;">PROTIN GOLD</div>
+        <div class="bag" style="background:#1f7a52;">MILK BOOSTER</div>
+        <div class="bag" style="background:#1e4d8f;">CALF STARTER</div>
+        <div class="bag" style="background:#c9502f;">ENERGY PLUS</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="right">
+    <div class="auth-card">
+      <div class="auth-head">
+        <div class="ai">👤</div>
+        <div><h3>Welcome Back!</h3><p>Login to continue as a Salesman</p></div>
+      </div>
+
+      <form id="loginForm" onsubmit="return false;">
+        <div class="field no-icon">
+          <label>Mobile Number</label>
+          <div class="mobile-row">
+            <div class="input-wrap" style="flex:1;">
+              <span class="fic">📞</span>
+              <input type="tel" id="mobileInput" maxlength="10" placeholder="Enter 10-digit mobile number" style="padding-left:36px;">
+            </div>
+            <button type="button" class="btn btn-primary" id="sendOtpBtn">Send OTP</button>
+          </div>
+        </div>
+
+        <div class="otp-section" id="otpSection">
+          <label style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px;">Enter OTP</label>
+          <div class="otp-boxes" id="otpBoxes">
+            <input type="text" maxlength="1" inputmode="numeric">
+            <input type="text" maxlength="1" inputmode="numeric">
+            <input type="text" maxlength="1" inputmode="numeric">
+            <input type="text" maxlength="1" inputmode="numeric">
+            <input type="text" maxlength="1" inputmode="numeric">
+            <input type="text" maxlength="1" inputmode="numeric">
+          </div>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 14px;">Enter the 6-digit OTP sent to your mobile number</p>
+          <div class="otp-meta">
+            <span class="timer">⏱ OTP will expire in <b id="otpTimer">01:30</b></span>
+            <a id="resendLink">Resend OTP</a>
+          </div>
+          <button type="button" class="btn btn-primary btn-block btn-lg" id="loginBtn">Login</button>
+        </div>
+      </form>
+
+      <div class="divider-row">OR</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+        <span style="font-size:13px;color:var(--muted);">New to Savi Nutrition?</span>
+        <a href="register.html" class="btn btn-ghost">👤+ Create Account</a>
+      </div>
+
+      <div class="safe-note"><span class="si">🛡️</span> Your information is safe with us. We never share your data.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const mobileInput = document.getElementById('mobileInput');
+const sendOtpBtn = document.getElementById('sendOtpBtn');
+const otpSection = document.getElementById('otpSection');
+const otpBoxes = document.querySelectorAll('#otpBoxes input');
+const loginBtn = document.getElementById('loginBtn');
+const resendLink = document.getElementById('resendLink');
+const otpTimerEl = document.getElementById('otpTimer');
+
+let timerInterval = null;
+
+function startTimer(){
+  let seconds = 90;
+  clearInterval(timerInterval);
+  timerInterval = setInterval(()=>{
+    seconds--;
+    if(seconds < 0){ clearInterval(timerInterval); otpTimerEl.textContent = "00:00"; return; }
+    const m = String(Math.floor(seconds/60)).padStart(2,'0');
+    const s = String(seconds%60).padStart(2,'0');
+    otpTimerEl.textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+sendOtpBtn.addEventListener('click', ()=>{
+  const val = mobileInput.value.trim();
+  if(val.length !== 10 || isNaN(val)){
+    mobileInput.style.borderColor = 'var(--red)';
+    mobileInput.focus();
+    return;
+  }
+  mobileInput.style.borderColor = '';
+  otpSection.classList.add('show');
+  startTimer();
+  otpBoxes[0].focus();
+});
+
+otpBoxes.forEach((box, i)=>{
+  box.addEventListener('input', ()=>{
+    box.value = box.value.replace(/[^0-9]/g,'');
+    if(box.value && i < otpBoxes.length-1) otpBoxes[i+1].focus();
+  });
+  box.addEventListener('keydown', (e)=>{
+    if(e.key === 'Backspace' && !box.value && i > 0) otpBoxes[i-1].focus();
+  });
+});
+
+resendLink.addEventListener('click', ()=>{
+  otpBoxes.forEach(b=>b.value='');
+  otpBoxes[0].focus();
+  startTimer();
+});
+
+loginBtn.addEventListener('click', ()=>{
+  const code = Array.from(otpBoxes).map(b=>b.value).join('');
+  if(code.length !== 6){
+    alert('Please enter the full 6-digit OTP.');
+    return;
+  }
+  window.location.href = 'profile.html';
+});
+</script>
+</body>
+</html>

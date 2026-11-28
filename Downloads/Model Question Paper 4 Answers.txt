@@ -1,0 +1,267 @@
+Model Question Paper 4: Answers
+
+These come from the textbook, in simple words, with section numbers where I found them. The book has no ready-made table for Q17(a), so I built that answer from its separate Linear Regression and Logistic Regression sections.
+
+## Section A (2 marks each, answer any 8)
+
+**1. Logistic Regression** (Sec 1.4.4)
+It is a classification algorithm that predicts the probability that an observation belongs to a class. It uses a logistic function to map the output to a value between 0 and 1. Example: spam or not spam.
+
+**2. Support Vector Machine (SVM)** (Sec 1.9)
+It is a supervised algorithm used mainly for classification. It finds the best boundary (hyperplane) that separates the classes with the maximum margin. With kernel functions it can handle non-linear data.
+
+**3. F1 Score** (Sec 1.11.4)
+It is the harmonic mean of precision and recall. It gives a balance between the two and is useful for imbalanced data.
+F1 = 2 × (Precision × Recall) / (Precision + Recall)
+
+**4. Principal Component** (Sec 2.5)
+A principal component is a new feature created by combining the original features. The first one captures the maximum possible variance, and the next ones capture the remaining variance while staying perpendicular (uncorrelated).
+
+**5. Anomaly Detection** (Sec 2.8)
+It is a machine learning technique to identify data points, events or patterns that differ significantly from the normal behaviour of a dataset. Such points are called anomalies or outliers.
+
+**6. McCulloch-Pitts Neuron** (Sec 3.2)
+It is a mathematical model of an artificial neuron. It takes binary inputs, calculates their weighted sum and gives a binary output by comparing the sum with a fixed threshold.
+
+**7. Tanh Activation Function** (Sec 3.5.5)
+It is written f(z) = tanh(z) and its output lies between −1 and +1. It gives negative output for negative input, positive output for positive input and 0 when the input is 0.
+
+**8. Epoch** (Sec 3.3)
+One epoch is one complete pass through all the training examples.
+
+**9. Local Minimum** (Sec 4.2.7)
+It is a point where the loss is lower than at nearby points, but it is not necessarily the lowest value of the whole loss function.
+
+**10. Zero-Shot Prompting** (Sec 4.6.2)
+It is a technique in which the model is asked to perform a task without being given any worked examples. Example: "Classify this sentence as positive, negative or neutral: The service was excellent."
+
+---
+
+## Section B (6 marks each, answer any 4)
+
+### 11. K-Fold Cross-Validation and its main steps (Sec 1.11.7)
+
+**Meaning:** Cross-Validation checks how well a model performs on different subsets of the data. In K-Fold, the dataset is divided into **K equal parts called folds**.
+
+**Main steps**
+1. Divide the dataset into K folds.
+2. In each iteration, use **one fold for validation** and the **remaining K−1 folds for training**.
+3. Train and test the model K times, so every fold is used once for validation.
+4. Record the accuracy of each iteration.
+5. Take the **average** as the final performance.
+
+**Example (5 folds):** accuracies of 85, 88, 86, 90 and 91% give an average of **88%**.
+
+**Benefits:** it gives a more reliable estimate than a single train-test split. It also helps compare algorithms and choose hyperparameters. For unequal class sizes, **Stratified K-Fold** keeps similar class proportions in each fold.
+
+### 12. Accuracy, Precision and Recall (Sec 1.11.4)
+
+These are based on the **Confusion Matrix**, a table of TP, TN, FP and FN counts.
+
+| Metric | Formula | Meaning |
+|---|---|---|
+| Accuracy | (TP+TN) / (TP+FP+TN+FN) | Ratio of correct predictions to total predictions. It can mislead on imbalanced data. |
+| Precision | TP / (TP+FP) | Of all predicted positives, how many are actually positive. |
+| Recall | TP / (TP+FN) | Of all actual positives, how many were found. Useful when false negatives are costly. |
+
+**Example (100 emails):** TP = 20, TN = 65, FP = 5, FN = 10.
+- Accuracy = 85/100 = **85%**
+- Precision = 20/25 = **80%**
+- Recall = 20/30 = **67%**
+
+### 13. Advantages and limitations of K-Means Clustering (Sec 2.3.6)
+
+**Advantages**
+- It is computationally efficient and can handle large datasets at low cost.
+- It is easy to implement and interpret.
+- It can use various distance metrics.
+- It works well when clusters are spherical with similar variance.
+- It can be parallelized to speed up computation.
+
+**Limitations**
+- The number of clusters **K must be specified in advance**.
+- Results depend on the **initial choice of centroids**, so several runs may be needed.
+- It works best with spherical clusters of similar size and density.
+- It struggles with irregular shapes, different sizes or varying densities.
+
+### 14. Layers of an Artificial Neural Network (Sec 3.1.4)
+
+An ANN is divided into layers, and each layer has a specific function. Data flows from the input layer through the hidden layers to the output layer.
+
+1. **Input layer:** It receives the raw data from outside. It does only the job of passing values to the next layer, with no processing or learning. Each neuron represents one feature.
+2. **Hidden layer(s):** They lie between input and output and analyse the data. Example: in face recognition they learn edges, curves, eye position and nose shape. With training the network gets better at the task.
+3. **Output layer:** It is the final layer and produces the result. For classification, it represents the classes. For prediction, it gives the predicted value. Example: the identity of the person.
+
+### 15. Importance of Learning Rate in Gradient Descent (Sec 3.7.4, 4.2.7)
+
+The **learning rate (η)** controls the size of the adjustment made to weights and biases at each update.
+
+Update rule: **w_new = w_old − η (∂L/∂w)**
+
+| Learning rate | Effect |
+|---|---|
+| Small | Small adjustments, stable but training is slow and needs many iterations |
+| Suitable | Loss decreases efficiently and training stays stable |
+| Large | Large adjustments, may overshoot the minimum or diverge |
+
+**Example:** with weight 0.5 and gradient −4, the updated weight is 0.54 for η = 0.01, 0.90 for η = 0.1 and 2.50 for η = 0.5. So the learning rate affects both the **speed and stability** of training.
+
+### 16. Self-Attention in Transformers (Sec 4.5.2)
+
+Self-attention is the **central concept of the Transformer**. It lets each token use information from other relevant tokens in the sequence. It decides how strongly the tokens contribute to each other's representation.
+
+It uses three vectors:
+- **Query (Q):** the information a token is looking for.
+- **Key (K):** used to decide how relevant a token is to a query.
+- **Value (V):** the information that is combined to give the output.
+
+**Formula:** Attention(Q, K, V) = Softmax(QKᵀ / √d_k) · V
+
+**Steps**
+1. Multiply the queries with the keys to get attention scores.
+2. Scale the scores.
+3. Apply Softmax to get normalized weights.
+4. Use these weights to take a weighted combination of the value vectors.
+
+**Multi-head attention** runs several attention operations in parallel, and each head can learn different relationships. Because of this, a Transformer translates a sentence using context rather than word by word.
+
+---
+
+## Section C (8 marks each, answer any 5)
+
+### 17. (a) Linear vs Logistic Regression (4 marks) (Sec 1.4)
+
+| Linear Regression | Logistic Regression |
+|---|---|
+| Predicts a **continuous numerical value** | Predicts the **probability** of a class (classification) |
+| Fits a linear equation Y = C₀ + C₁X₁ + … + CₙXₙ | Uses a **logistic function** to map the output to 0–1 |
+| Cost function is usually **Mean Squared Error** | Output is compared with a threshold (e.g., 0.5) to choose the class |
+| Evaluated with MAE, MSE, RMSE, R² | Evaluated with Accuracy, Precision, Recall, F1 |
+| Example: house or car price prediction | Example: spam detection, pass/fail, fraud detection |
+
+### 17. (b) Ensemble Learning (4 marks) (Sec 1.10)
+
+**Concept:** Ensemble Learning combines the predictions of multiple models to get a more accurate and reliable result than a single model. Each model is called a **base learner**, and predictions are combined by majority voting, averaging or another model.
+
+**Example:** three models predict loan approval. Two say Approved and one says Rejected. By majority voting the final result is **Approved**.
+
+**Objectives:** improve accuracy, reduce errors, reduce overfitting, improve stability, and reduce bias or variance.
+
+**Types:** Bagging (Bootstrap Aggregating), Boosting, Stacking, and Voting and Averaging. For example, Random Forest is a bagging-based method.
+
+**Uses:** fraud detection, medical diagnosis, financial forecasting and house price prediction.
+
+### 18. (a) Anomaly Detection (4 marks) (Sec 2.8)
+
+**Concept:** It identifies unusual data points, events or patterns that differ significantly from normal observations. They may be caused by errors, fraud or equipment failures. Example: a ₹2,00,000 transaction in an account that usually has small transactions.
+
+**Types of anomalies**
+- **Point anomaly:** one data point differs from the rest (a ₹5,00,000 salary among ₹20,000 to ₹60,000).
+- **Contextual anomaly:** unusual only in a context such as time or place.
+- **Collective anomaly:** a group of points behaves unusually (hundreds of login attempts in a short time).
+
+**Methods:** supervised (labelled data), unsupervised (unlabelled data) and semi-supervised (learns from mostly normal data). Common algorithms are **Isolation Forest** and **One-Class SVM**.
+
+**Uses:** fraud prevention, security, early fault detection, data quality checks and automated monitoring.
+
+### 18. (b) Uses of the Silhouette Score for evaluating clustering (4 marks) (Sec 2.9.3)
+
+The Silhouette Score measures **how similar a point is to its own cluster and how well it is separated from other clusters**.
+
+**Formula:** S(i) = (b(i) − a(i)) / max(a(i), b(i))
+- a(i) = average distance to other points in its own cluster.
+- b(i) = lowest average distance to points in another cluster.
+
+The score ranges from **−1 to +1**:
+- Close to **+1**: well matched to its own cluster and well separated from others.
+- Close to **0**: the point lies near the boundary between clusters.
+- **Negative**: the point may be in a wrong cluster.
+
+**Example:** a = 2 and b = 6 gives S = (6−2)/6 = 0.67, which is a good clustering.
+
+**Uses:** assessing cluster quality, comparing algorithms, choosing parameters such as the number of clusters K, and finding overlapping clusters. A higher average score means better-defined clusters.
+
+### 19. (a) McCulloch-Pitts Neuron vs Perceptron (4 marks) (Sec 3.2, 3.3)
+
+| McCulloch-Pitts Neuron | Perceptron |
+|---|---|
+| Inputs are **binary** (0 or 1) | Accepts numerical inputs |
+| Weights are **fixed** and predefined | Weights are **adjustable** |
+| **No learning** mechanism | **Learns** by updating weights and bias |
+| Uses a fixed **threshold** | Uses a **bias** and a step activation function |
+| Implements basic logic gates (AND, OR, NOT) | Used for binary classification of linearly separable data |
+| Cannot solve XOR | Also cannot solve XOR (single perceptron is linear) |
+
+The perceptron (introduced in 1958) extends the McCulloch-Pitts idea by adding a learning algorithm.
+
+### 19. (b) Importance of Activation Functions in ANN (4 marks) (Sec 3.5.2)
+
+Activation functions decide how artificial neurons process information. Their importance:
+1. **Introduce non-linearity:** the network can learn complex relationships.
+2. **Determine neuron output:** they convert the weighted sum and bias into a suitable output.
+3. **Support complex learning:** networks with hidden layers can learn more complex patterns than a linear model.
+4. **Control output range:** Sigmoid gives 0 to 1 and Tanh gives −1 to 1.
+5. **Support classification:** Sigmoid and Softmax are commonly used for classification.
+6. **Enable gradient-based learning:** differentiable functions allow gradients to be calculated in backpropagation.
+
+### 20. Working and applications of Naive Bayes Classification (Sec 1.6)
+
+**Working:** It calculates the posterior probability of each class using Bayes' Theorem and **assumes the features are independent**. The class with the highest posterior probability is chosen.
+
+**Steps (spam example with the words "free" and "money")**
+1. Calculate the prior probabilities, P(spam) = 0.5 and P(not spam) = 0.5.
+2. Calculate the likelihood by multiplying the feature probabilities.
+   P(X|spam) = 0.4 × 0.3 = 0.12, and P(X|not spam) = 0.1 × 0.2 = 0.02.
+3. Calculate the total probability: P(X) = (0.12×0.5) + (0.02×0.5) = 0.07.
+4. Calculate the posterior probabilities.
+   P(spam|X) = 0.06/0.07 = **0.857**, and P(not spam|X) = 0.01/0.07 = 0.143.
+5. **Decision rule:** choose the highest posterior, so the email is classified as **spam**.
+
+**Types:** Gaussian, Multinomial, Bernoulli, Complement, Categorical and Mixed Naive Bayes.
+
+**Applications:** text classification, spam filtering, medical diagnosis, recommendation systems, fraud detection, document classification, sentiment analysis, customer segmentation, fault diagnosis and biometric authentication.
+
+### 21. Dimensionality Reduction Techniques (Sec 2.4)
+
+Dimensionality Reduction reduces the number of features in a dataset while keeping as much useful information as possible. It lowers computation cost and improves efficiency. There are two main approaches.
+
+**1. Feature Selection:** selects the important original features and removes irrelevant or redundant ones. Example: for house prices, keep location, area and bedrooms.
+- **Filter methods:** use statistical measures like correlation and variance.
+- **Wrapper methods:** test feature combinations using a model.
+- **Embedded methods:** select features during model training.
+
+**2. Feature Extraction:** creates new features by combining or transforming the existing ones.
+- **PCA:** transforms correlated features into a smaller set of uncorrelated principal components.
+- **t-SNE:** reduces data to 2 or 3 dimensions for visualization, preserving local relationships.
+- **UMAP:** reduces dimensions while preserving the data structure.
+- **Autoencoders:** neural networks that learn a compressed form of the data and reconstruct the input.
+
+| Feature Selection | Feature Extraction |
+|---|---|
+| Selects from the original features | Creates new features |
+| Keeps the meaning of features | New features are harder to interpret |
+| Examples: Filter, Wrapper, Embedded | Examples: PCA, t-SNE, UMAP, Autoencoders |
+
+### 22. Applications of SLP and MLP in classification and estimation (Sec 4.3.4)
+
+**Classification** (assigning inputs to categories)
+- **SLP:** works only for **linearly separable** data. Examples: AND and OR logic gates, simple linearly separable datasets, and Pass/Fail decisions from marks and attendance using a linear rule.
+- **MLP:** learns **non-linear** relationships, so it handles complex problems. Examples: email spam detection, handwritten digit classification, bank fraud detection, disease classification and customer-category classification. In fraud detection, features like amount, time, location and frequency go through the hidden layers to predict normal or fraudulent.
+
+**Estimation** (predicting a continuous value, also called regression)
+- **SLP:** a standard step-activation SLP is mainly a binary classifier. With a linear output it can do only simple linear regression.
+- **MLP:** can learn complex numerical relationships, usually with a linear activation in the output layer. Examples: house-price estimation, sales and revenue estimation, electricity-demand estimation, temperature estimation and travel-time estimation.
+
+### 23. Prompt Engineering techniques with examples (Sec 4.6.2)
+
+Prompt engineering techniques are methods of structuring prompts so that an AI model performs the task better.
+
+1. **Zero-Shot:** no examples are given. *Classify "The service was excellent" as positive, negative or neutral. → Positive.*
+2. **One-Shot:** one example is given to show the task. *Example: "The movie was wonderful" → Positive. Classify: "The food was disappointing" → Negative.*
+3. **Few-Shot:** a small number of examples are given. *"Excellent product" → Positive; "Delivery delayed" → Negative; "Package arrived yesterday" → Neutral. Now classify "Customer support was helpful" → Positive.*
+4. **Role-Based:** assigns a role or perspective to the model to guide style and terminology. *"Act as a mathematics teacher and explain percentages to undergraduate students."*
+5. **Step-by-Step:** asks the model to show the solution as understandable steps (useful for calculations). *"Solve by showing formula, substitution and calculation: Find 20% of 450."* → 20/100 × 450 = 90.
+6. **Context-Based:** gives background information the answer must be based on. *"Based only on this paragraph about supervised learning, prepare five short-answer questions."*
+7. **Output-Format:** specifies the structure of the answer. *"Compare supervised and unsupervised learning in a table with three columns."*
+
+**Tips for good prompts:** define the task clearly, give context, use simple and specific instructions, and include examples when the output pattern is hard to describe.

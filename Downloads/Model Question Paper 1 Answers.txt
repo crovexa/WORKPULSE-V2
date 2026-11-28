@@ -1,0 +1,387 @@
+Model Question Paper 1: Answers
+
+These come from the textbook, simplified, with section numbers where I found them.
+
+## Section A (2 marks each, answer any 8)
+
+**1. Machine Learning** (Sec 1.1.1)
+It is a branch of artificial intelligence that enables machines to learn automatically from data and past experience, to identify patterns and make predictions with minimal human intervention. Arthur Samuel defined it as the field of study that gives computers the ability to learn without being explicitly programmed.
+
+**2. Supervised Learning** (Sec 1.2.1)
+It is a type of machine learning where the model is trained on **labelled data**, i.e. inputs paired with the correct outputs. It learns a mapping from input to output and then predicts outputs for new data.
+
+**3. Linear Regression** (Sec 1.4.3)
+It is a supervised algorithm that predicts a **continuous numerical output** from one or more input features. It finds the best-fitting linear relationship: Y = C₀ + C₁X₁ + … + CₙXₙ.
+
+**4. K-Means Clustering** (Sec 2.3.6)
+It is a partitional clustering algorithm that divides a dataset into **K clusters**, where K is specified by the user. Each point is assigned to the nearest centroid, and each centroid is updated as the mean of its cluster.
+
+**5. Principal Component Analysis (PCA)** (Sec 2.5)
+It is a dimensionality reduction technique that transforms correlated features into a smaller set of **uncorrelated principal components** that capture the maximum variance.
+
+**6. Artificial Neural Network (ANN)** (Sec 3.1.1)
+It is a computational model inspired by the structure and functioning of the human brain. It consists of interconnected artificial neurons arranged in layers, and it learns by adjusting weights during training.
+
+**7. Biological Neuron** (Sec 3.1.3)
+It is a specialised nerve cell in the brain and nervous system. It receives information through dendrites, processes signals in the cell body and sends electrical impulses along the axon. Neurons communicate through synapses.
+
+**8. Single-Layer Perceptron (SLP)** (Sec 4.2)
+It is a simple feedforward neural network with an input layer and an output layer, **without hidden layers**. Information flows in one direction only, from input to output.
+
+**9. Learning Rate** (Sec 4.2.7)
+It is a parameter (η, eta) that controls the size of the adjustments made to the weights and biases during each training step.
+
+**10. Large Language Model (LLM)** (Sec 4.4)
+It is an AI model trained on large amounts of text to understand and generate language. LLMs learn patterns, relationships and context from training data, and many use the Transformer architecture.
+
+---
+
+## Section B (6 marks each, answer any 4)
+
+### 11. Goals and applications of Machine Learning (Sec 1.1.4, 1.1.7)
+
+**Goals**
+- To let computers learn automatically from data without being explicitly programmed for every task.
+- To find useful patterns and relationships hidden in large data.
+- To classify and organize data into meaningful categories.
+- To make accurate predictions from past data.
+- To improve decision-making with data-driven insights.
+- To automate repetitive and complex tasks.
+- To improve accuracy as more data and experience become available.
+- To adapt to new data and changing conditions.
+- To give personalized recommendations and services.
+- To build systems that perform tasks normally needing human intelligence.
+
+**Applications**
+- **Image recognition:** e.g. Facebook tag suggestions.
+- **Speech recognition:** Google Assistant, Siri, Alexa.
+- **Traffic prediction:** Google Maps route suggestions.
+- **Product recommendations:** Amazon, Netflix.
+- **Self-driving cars:** recognizing roads, signals and pedestrians.
+- **Email spam and malware filtering:** Gmail.
+- **Virtual personal assistants:** playing music, setting reminders.
+- **Online fraud detection:** banks and payment systems.
+- **Stock market trading:** analysing historical prices.
+- **Medical diagnosis:** analysing images such as MRI and CT scans.
+- **Language translation:** e.g. Google Translate.
+
+### 12. Regression vs Classification (Sec 1.3)
+
+Both are types of supervised learning, and the choice depends on the type of output being predicted.
+
+| Regression | Classification |
+|---|---|
+| Predicts **continuous numerical values** | Predicts **discrete class labels** (categories) |
+| Output is a real number | Output is a category |
+| Finds the relationship between dependent and independent variables | Maps input features to classes |
+| Examples: house price, stock price, sales forecasting | Examples: spam or not spam, disease or no disease |
+| Algorithms: Linear, Polynomial, Ridge, Lasso, SVR | Algorithms: Logistic Regression, KNN, Decision Tree, Naive Bayes, SVM |
+| Metrics: MSE, RMSE, MAE, R² | Metrics: Accuracy, Precision, Recall, F1 Score |
+
+### 13. Working of the K-Means Clustering algorithm (Sec 2.3.6)
+
+K-Means partitions a dataset into K clusters, with K specified by the user.
+
+**Steps**
+1. **Choose K** (number of clusters).
+2. **Initialization:** randomly select K points as the initial centroids.
+3. **Assignment:** calculate the distance (Euclidean) from each point to each centroid, and assign each point to the nearest centroid.
+4. **Update:** recalculate each centroid as the **mean** of all points assigned to its cluster.
+5. **Repeat** steps 3 and 4 until convergence, i.e. when the centroids no longer change or the change is below a threshold.
+
+**Euclidean distance:** d = √[(x₂−x₁)² + (y₂−y₁)²]
+
+**Example (K = 2):** points A(2,3), B(3,3), C(8,6), D(9,5), with initial centroids C1 = (2,3) and C2 = (8,6). A and B are nearest to C1, and C and D are nearest to C2. The updated centroids (means) become C1 = (2.5, 3) and C2 = (8.5, 5.5), and the process repeats until nothing changes.
+
+**Note:** K-Means is sensitive to the initial centroids, so it is often run several times and the best result is chosen.
+
+### 14. Biological Neuron vs Artificial Neuron (Sec 3.1.3)
+
+| Biological Neuron | Artificial Neuron |
+|---|---|
+| A living nerve cell in the brain and nervous system | A mathematical model implemented using computer programs |
+| Receives information through **dendrites** | Receives information through **numerical inputs** |
+| Processes signals in the **cell body** | Processes inputs using **weights, bias and an activation function** |
+| Transmits electrical impulses along the **axon** | Produces a **numerical output** |
+| Communicates through **synapses** | Communicates through **weighted connections** |
+| Learns through changes in **synaptic strength** | Learns by **adjusting weights and biases** during training |
+| Uses electrical and chemical signals | Uses mathematical calculations |
+| Part of a highly complex nervous system | A simplified computational model inspired by the biological neuron |
+| Needs biological energy | Needs computational resources and electrical power |
+
+### 15. Architecture of a Single-Layer Perceptron with a diagram (Sec 4.2.1)
+
+An SLP has an input layer connected directly to a single output neuron, with no hidden layers.
+
+```
+ x₁ ──(w₁)──┐
+ x₂ ──(w₂)──┤
+  ⋮         ├──→ Σ (weighted sum + bias) ──→ Step function ──→ Output (0 or 1)
+ xₙ ──(wₙ)──┤          ↑
+            └──── bias (b)
+```
+
+**Components**
+1. **Input layer:** receives the input values x₁ … xₙ, each representing a feature. It passes them on without computation.
+2. **Weights:** each input has a weight w₁ … wₙ that decides its contribution to the output.
+3. **Bias (b):** an extra value that adjusts the weighted sum and positions the decision boundary.
+4. **Summation function:** z = w₁x₁ + w₂x₂ + … + wₙxₙ + b
+5. **Activation function:** a standard perceptron uses the **step function**: output 1 if z ≥ 0, otherwise 0.
+6. **Output layer:** gives the classification result, usually 0 or 1 for binary classification.
+
+**Working:** receive inputs, multiply by weights, add bias, apply the activation function, then compare with the expected output during training and update the weights and bias if the prediction is wrong.
+
+**Example:** x₁ = 1, x₂ = 1, w₁ = 0.6, w₂ = 0.4, b = −0.8 gives z = 0.6 + 0.4 − 0.8 = 0.2, so the output is **1**.
+
+### 16. Characteristics and applications of Large Language Models (Sec 4.4)
+
+LLMs are advanced neural networks that process and generate natural language. They are "large" because they are trained on huge datasets and have many parameters (numerical values learned during training).
+
+**Characteristics**
+1. **Large-scale training** on extensive text from various sources.
+2. **Language generation:** paragraphs, explanations, reports and stories.
+3. **Contextual processing:** uses surrounding text to interpret a prompt and continue it.
+4. **Question answering** on many subjects.
+5. **Multilingual capability:** many LLMs handle several languages.
+6. **Task flexibility:** one model can summarize, translate, classify and generate code.
+
+**Applications**
+
+| Application | Example |
+|---|---|
+| Question answering | Explaining a scientific concept |
+| Content generation | Preparing a draft report |
+| Text summarization | Summarizing a chapter |
+| Language translation | English into Kannada |
+| Code generation | Producing a simple Python program |
+| Educational assistance | Explaining a mathematical formula |
+| Customer support | Answering questions about a service |
+
+---
+
+## Section C (8 marks each, answer any 5)
+
+### 17. (a) Logistic Regression and its applications (4 marks) (Sec 1.4.4)
+
+**Logistic Regression** is a classification algorithm that predicts the **probability** that an observation belongs to a class. It uses a **logistic function** to map the output to a value between 0 and 1, so it suits binary classification.
+
+**Working**
+- It calculates a probability from the input features.
+- If the probability is above a threshold (e.g., 0.5), the item goes to class 1, otherwise class 0.
+- **Example:** a student who studied 5 hours gets pass probability 0.8, so the student is classified as "Pass".
+- For more than two classes, multinomial logistic regression gives a probability for each class and picks the highest.
+
+**Applications**
+- Spam detection in email.
+- Predicting customer churn.
+- Fraud detection.
+- Predicting disease in healthcare.
+- Credit risk and loan default prediction in finance.
+- Sentiment analysis and text classification in NLP.
+- Predicting customer purchasing behaviour in marketing.
+
+### 17. (b) Working of the K-Nearest Neighbors (KNN) algorithm (4 marks) (Sec 1.5)
+
+KNN classifies a new data point by finding the **K closest data points** in the training set and using them for prediction. It is a **lazy learner**: it stores the whole training set and calculates only when a prediction is needed. It makes no assumptions about the data distribution and supports both classification and regression.
+
+**Steps**
+1. **Choose K**, the number of neighbors (a hyperparameter).
+2. **Calculate distance** from the new point to all training points, commonly with Euclidean distance.
+3. **Sort and select** the K points with the smallest distances.
+4. **Classification:** assign the **most common class** among the K neighbors.
+5. **Regression:** predict the **average** (or weighted average) of the K neighbors' target values.
+
+**Choosing K:** for binary classification choose an odd K to avoid ties. Try different values on a validation set, starting with small values like 3 or 5.
+
+**Example:** training data: Apple (8,3), Apple (6,2), Lemon (3,7), Lemon (2,8) as (sweetness, acidity). New fruit: (5,4), K = 3.
+- Distances: 3.16, 2.24, 3.61 and 5.
+- Three nearest: Apple (2.24), Apple (3.16), Lemon (3.61).
+- Majority is Apple, so the new fruit is classified as **Apple**.
+
+### 18. (a) Agglomerative Hierarchical Clustering (4 marks) (Sec 2.3.7)
+
+It is the **bottom-up** approach of hierarchical clustering. Each data point starts as its own cluster, and the **two closest clusters are merged repeatedly** until all points form a single cluster. The result is shown as a **dendrogram**, and the number of clusters need not be specified in advance.
+
+**Steps**
+1. Treat every data point as a separate cluster.
+2. Calculate the distance between all clusters.
+3. Merge the two closest clusters.
+4. Recalculate the distances.
+5. Repeat until one cluster remains.
+6. Cut the dendrogram at the required level to get the clusters.
+
+**Example:** with five points A to E, the closest points merge first, then the next closest, and so on until all five form one cluster.
+
+The number of clusters **decreases** during the process. It is the opposite of divisive clustering, which splits one big cluster top-down.
+
+### 18. (b) Importance of Dimensionality Reduction (4 marks) (Sec 2.4.1)
+
+Dimensionality Reduction reduces the number of features in a dataset while keeping the most important information. It is essential for datasets with many features.
+
+1. **Reduced computational cost:** fewer features make algorithms faster.
+2. **Improved model performance:** removing irrelevant or redundant information can help.
+3. **Reduced storage requirements:** less memory to store and process data.
+4. **Data visualization:** high-dimensional data can be shown in two or three dimensions.
+5. **Reduced overfitting:** removing unnecessary features simplifies the model.
+6. **Noise reduction:** removes unwanted variation and less useful information.
+7. **Handling the curse of dimensionality:** reduces problems from too many features, especially with limited data points.
+
+Two approaches are **Feature Selection** and **Feature Extraction** (e.g., PCA).
+
+### 19. (a) McCulloch-Pitts Neuron Model (4 marks) (Sec 3.2)
+
+It is one of the earliest mathematical models of an artificial neuron, inspired by how a biological neuron makes decisions. It takes **binary inputs**, calculates their weighted sum and gives a **binary output** by comparing the sum with a fixed **threshold**.
+
+**Working**
+1. Receive binary inputs (0 or 1).
+2. Multiply by the **fixed** weights and add them up.
+3. Compare the sum with the threshold.
+4. Output 1 if the sum is at or above the threshold, otherwise 0.
+
+**Uses:** implementing basic logic gates such as AND, OR and NOT by choosing weights and threshold.
+
+**Advantages:** simple, easy to understand, computationally cheap, and the foundation of later neural networks.
+**Limitations:** only binary inputs and outputs, fixed weights and threshold, **no learning**, and it cannot solve non-linearly separable problems such as **XOR**.
+
+### 19. (b) Signum Activation Function (4 marks) (Sec 3.5.3)
+
+**Meaning:** a simple activation function that gives an output based on whether the input is positive, negative or zero. It is used when the sign of the input determines the output.
+
+**Formula**
+
+f(z) = +1 if z > 0
+f(z) = 0 if z = 0
+f(z) = −1 if z < 0
+
+Here z is the weighted sum of inputs and bias. The output range is {−1, 0, +1}.
+
+**Graph:** a step-shaped graph that is −1 for negative z, 0 at z = 0 and +1 for positive z.
+
+```
+   f(z)
+  +1 |           ●━━━━━━━━━━
+     |           ○
+   0 |━━━━━━━━━━━●━━━━━━━━━━━ z
+     |           
+  −1 |━━━━━━━━━━○
+```
+
+**Example:** for z = −3, f(−3) = −1.
+
+**Advantages:** simple to understand and implement, very little computation, and useful for positive and negative classes.
+**Disadvantages:** only three possible outputs, cannot show gradual changes, and is unsuitable for gradient-based training because its derivative is zero where defined and undefined at zero.
+
+### 20. Decision Tree algorithm with a suitable diagram (Sec 1.7)
+
+A **Decision Tree** is a tree-like model that makes decisions based on input data. **Internal nodes** test an attribute, **branches** are the outcomes of the test, and **leaf nodes** are the final decisions. It is used for classification and prediction, and algorithms include ID3, C4.5 and CART.
+
+**Algorithm**
+1. Begin with the **root node (S)**, which contains the complete dataset.
+2. Find the best attribute using an **Attribute Selection Measure (ASM)**: Information Gain, Gini Index or Gain Ratio.
+3. Divide the dataset into subsets, one for each value of the best attribute.
+4. Create a decision node containing the best attribute.
+5. **Recursively** build new subtrees from the subsets until the nodes cannot be classified further. These are the leaf nodes.
+6. The tree is complete when the whole dataset is classified at the leaf nodes.
+
+**Entropy and Information Gain**
+- Entropy(D) = −p(Yes) log₂ p(Yes) − p(No) log₂ p(No) measures impurity. For 6 Yes and 4 No among 10 examples, the entropy is **0.971**. Lower entropy means a more pure dataset.
+- Gain(A) = Entropy(D) − Entropy after splitting on A. The attribute with the **highest gain** is chosen for the split.
+
+**Illustrative diagram** (pass or fail example, made up for illustration, not copied from the book)
+
+```
+              [ Study hours ≥ 4? ]          ← root node
+               /                \
+            Yes                  No
+            /                      \
+     [ Attendance ≥ 75%? ]        (Fail)     ← leaf node
+        /          \
+      Yes           No
+      (Pass)       (Fail)                    ← leaf nodes
+```
+
+**Overfitting:** a tree can become too complex and fit noise. It is reduced by limiting depth and minimum samples per split or leaf, by **pruning**, and by checking with cross-validation.
+
+**Advantages:** easy to interpret and visualize, shows feature importance, captures non-linear relationships.
+**Limitation:** prone to overfitting.
+
+### 21. Perceptron Learning Algorithm and its steps (Sec 3.4)
+
+**Definition:** It is a supervised algorithm that trains a perceptron by repeatedly comparing predicted outputs with actual outputs and adjusting the weights and bias to correct classification errors.
+
+**Key terms:** training data, weight, bias, learning rate (η), actual output (t), predicted output (y), error (e = t − y) and epoch (one complete pass through the training data).
+
+**Perceptron Learning Rule**
+- Weighted sum: z = Σwᵢxᵢ + b
+- Prediction (step function): y = 1 if z ≥ 0, else 0
+- Error: e = t − y
+- **wᵢ(new) = wᵢ(old) + η(t − y)xᵢ**
+- **b(new) = b(old) + η(t − y)**
+
+| t | y | Error | Action |
+|---|---|---|---|
+| 0 | 0 | 0 | No update |
+| 0 | 1 | −1 | Decrease the weighted score |
+| 1 | 0 | 1 | Increase the weighted score |
+| 1 | 1 | 0 | No update |
+
+**Steps**
+1. **Initialize** the weights and bias (zero or small values).
+2. **Select a learning rate** η.
+3. **Take a training example** with its target output.
+4. **Calculate the weighted sum** with the bias.
+5. **Generate the predicted output** with the step function.
+6. **Calculate the error** e = t − y.
+7. **Update the weights and bias** if the error is not zero.
+8. **Repeat** for the remaining examples and further epochs until all examples are classified correctly or the training limit is reached.
+
+**Example:** w₁ = 0.2, w₂ = 0.3, b = −0.6, x = (1,1), η = 0.1, t = 1. Here z = −0.1, so y = 0 and e = 1. The updates give w₁ = 0.3, w₂ = 0.4 and b = −0.5.
+
+### 22. Gradient Descent and comparison of Batch, Stochastic and Mini-Batch (Sec 4.2.5, 4.2.6)
+
+**Gradient Descent** is an optimization algorithm used to minimize a loss function. It repeatedly adjusts the weights and biases in the **opposite direction of the gradient**, which reduces the loss over successive iterations.
+
+**Update formula:** w(new) = w(old) − η (∂L/∂w)
+
+**Example from the book:** with w = 0.5, b = 0, x = 2, target 3 and η = 0.1, one update gives w = 0.9 and b = 0.2. The loss falls from 2 to 0.5.
+
+| | Batch GD | Stochastic GD (SGD) | Mini-Batch GD |
+|---|---|---|---|
+| Data used per update | **Entire** training dataset | **One** training example | A **small group** (mini-batch) |
+| Updates per epoch | 1 | N (one per example) | N / batch size |
+| Example (120 records) | 1 update | 120 updates | 6 updates (batch size 20) |
+| Stability | Relatively stable updates | Loss may fluctuate | Between the two |
+| Memory/computation | Heavy for large datasets | Little memory per update | Needs a suitable batch size |
+| Suitable for | Small datasets | Online learning (new data over time) | Larger datasets, a middle ground |
+| Limitations | Slow for large data, one update per epoch | Noisy gradients, sensitive to learning rate | Batch size must be chosen well, small batches are noisy, large ones need more memory |
+
+### 23. Architecture and working of a Multilayer Perceptron (MLP) (Sec 4.3)
+
+An MLP is a feedforward neural network with an input layer, **one or more hidden layers** and an output layer. It can learn non-linear relationships.
+
+```
+  Input Layer      Hidden Layer 1     Hidden Layer 2     Output Layer
+     (x₁) ───────→   (h₁) ──────────→   (h₁) ──────────→   (y)
+     (x₂) ───────→   (h₂) ──────────→   (h₂) ──────────→
+     (x₃) ───────→   (h₃) ──────────→
+        ── forward flow of information ─→
+```
+
+**Architecture**
+1. **Input layer:** receives the data, with one neuron per feature, and passes it to the first hidden layer.
+2. **Hidden layers:** do the main computation. Each neuron calculates a weighted sum, adds a bias and applies an activation function. At least one is needed.
+3. **Output layer:** produces the prediction. The number of neurons and the activation depend on the problem.
+4. **Weights and biases:** weights set the influence of connections, and biases adjust the sums. Both are learned.
+5. **Activation functions:** non-linear functions let the MLP learn non-linear relationships. Sigmoid (0 to 1), Tanh (−1 to 1), ReLU (hidden layers), Linear (regression output) and Softmax (class probabilities).
+
+**Working**
+1. **Input processing:** the input layer passes the features to the first hidden layer.
+2. **Weighted sum:** each hidden neuron calculates z = Σwx + b.
+3. **Activation:** apply h = f(z).
+4. **Hidden-layer processing:** outputs pass layer by layer until the last hidden layer.
+5. **Output generation:** the output layer produces the prediction.
+6. **Error calculation:** during training, compare the prediction with the target using a loss function.
+7. **Weight and bias update:** backpropagation calculates the gradients, and an optimizer such as Gradient Descent updates the weights and biases.
+
+**Advantages over SLP:** an MLP can solve non-linearly separable problems such as XOR and learn complex patterns, and it works for both classification and estimation.
+

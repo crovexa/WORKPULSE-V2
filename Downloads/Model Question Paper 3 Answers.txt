@@ -1,0 +1,314 @@
+Model Question Paper 3: Answers
+
+These come from the textbook, simplified, with section numbers where I found them.
+
+## Section A (2 marks each, answer any 8)
+
+**1. Regression** (Sec 1.3.3)
+Regression is a supervised learning technique where the goal is to predict continuous (quantitative) output from input features. Unlike classification, the output is a continuous value, such as a house price.
+
+**2. Random Forest** (Sec 1.8)
+It is a supervised ensemble algorithm that combines multiple Decision Trees. For classification it uses majority voting, and for regression it averages the tree outputs. This reduces the risk of overfitting.
+
+**3. Confusion Matrix** (Sec 1.11.4)
+It is a table that describes the performance of a classification model. It shows the counts of True Positives (TP), True Negatives (TN), False Positives (FP) and False Negatives (FN).
+
+**4. Hierarchical Clustering** (Sec 2.3.7)
+It is an unsupervised algorithm that organizes data points into a hierarchy of clusters based on similarity or distance. It shows the result as a tree called a dendrogram and does not need the number of clusters in advance.
+
+**5. Association Rule Mining** (Sec 2.6)
+It is an unsupervised learning technique used to identify frequent item combinations and discover relationships among items in a dataset. Example: Bread, Butter → Jam in market basket analysis.
+
+**6. Perceptron** (Sec 3.3.1)
+A perceptron is a simple artificial neuron that takes inputs, calculates their weighted sum, adds a bias and applies an activation function to give a binary output. It learns by adjusting its weights and bias.
+
+**7. Loss Function** (Sec 3.6.2)
+It is a mathematical function that measures the difference between the actual output and the predicted output of a model. It gives a numerical value that guides the learning process.
+
+**8. Hidden Layer in MLP** (Sec 4.3.2)
+Hidden layers lie between the input and output layers and perform the main computations. Each neuron calculates a weighted sum, adds a bias and applies an activation function. An MLP has at least one hidden layer.
+
+**9. Stochastic Gradient Descent (SGD)** (Sec 3.7.3)
+It is a type of Gradient Descent that uses **one training example at a time** to calculate the gradient and update the weights and biases.
+
+**10. Prompt Engineering** (Sec 4.6)
+It is the process of designing and improving the instructions given to an AI model to obtain useful, relevant and properly formatted responses.
+
+---
+
+## Section B (6 marks each, answer any 4)
+
+### 11. Sigmoid Function used in Logistic Regression (Sec 3.5.4, 1.4.4)
+
+**Meaning:** The Sigmoid function is a non-linear function that converts any input value into a smooth output between **0 and 1**. Its graph is an S-shaped curve.
+
+**Formula:** f(z) = 1 / (1 + e⁻ᶻ)
+- z = weighted sum of inputs and bias
+- e = Euler's number (about 2.718)
+- Output range: 0 < f(z) < 1
+
+**Behaviour:** negative inputs give values below 0.5, positive inputs give values above 0.5, and an input of 0 gives exactly 0.5.
+
+| z | −4 | −2 | 0 | 2 | 4 |
+|---|---|---|---|---|---|
+| f(z) | 0.018 | 0.119 | 0.5 | 0.881 | 0.982 |
+
+**Use in Logistic Regression:** Logistic Regression uses this kind of logistic function to turn the model's output into a **probability**. If the probability is above a threshold (e.g., 0.5), the item goes to class 1, otherwise to class 0. Example: a student who studied 5 hours gets probability 0.8, so the student is classified as "Pass".
+
+**Where it is used:** mainly in the output layer for binary classification, whenever the output represents a probability.
+
+### 12. Hyperplane, Margin and Support Vectors in SVM (Sec 1.9)
+
+SVM is a supervised algorithm that finds the best boundary to separate classes.
+
+- **Hyperplane:** the decision boundary that separates observations of different classes. It is a line for 2 features, a plane for 3 features and a hyperplane for more features.
+- **Margin:** the distance between the decision boundary and the closest observations of each class. SVM chooses the hyperplane that gives the **maximum margin**.
+- **Support Vectors:** the observations closest to the decision boundary. They decide the position of the optimal hyperplane.
+
+**Working:** represent data as points, find a separating hyperplane, maximize the margin, identify the support vectors and classify new points by their side of the boundary. For non-linear data, SVM uses **kernel functions** (Linear, Polynomial, RBF, Sigmoid).
+
+### 13. Association Rule Mining with an example (Sec 2.6)
+
+**Meaning:** an unsupervised technique that finds frequent item combinations and relationships in large datasets. It is used in **market basket analysis**.
+
+**Example:** a supermarket finds that customers who buy bread and butter also buy jam. The rule is **{Bread, Butter} → {Jam}**. (It shows association, not cause and effect.)
+
+**Key terms:** an itemset is a group of items, a transaction is one purchase record, and a frequent itemset meets the minimum support. In a rule X → Y, X is the antecedent and Y is the consequent.
+
+**Measures**
+- **Support** = transactions with X and Y / total transactions. Example: 4 of 10 gives 40%.
+- **Confidence** = Support(X∪Y) / Support(X). Example: bread in 5 and bread+butter in 4 gives 80%.
+- **Lift** = Confidence / Support(Y). Example: 0.80/0.50 = **1.6**.
+
+**Uses:** market basket analysis, recommendation systems, healthcare and web usage mining.
+
+### 14. Advantages and limitations of the McCulloch-Pitts Neuron (Sec 3.2.5)
+
+**Advantages**
+- Simple structure, easy to understand and implement.
+- Processes binary inputs and outputs, suitable for basic logic.
+- Can implement AND, OR and NOT gates by choosing weights and threshold.
+- Computationally simple.
+- Gave the foundation for later artificial neural networks.
+
+**Limitations**
+- Works only with binary inputs and outputs.
+- Weights are fixed and the threshold is fixed (set manually).
+- **No learning mechanism**, so it cannot learn from examples.
+- Cannot implement non-linearly separable operations such as **XOR**.
+- It is a very simplified model of a biological neuron.
+
+The perceptron extends it by adding a learning algorithm.
+
+### 15. Need for Multilayer Perceptrons (Sec 4.3.1)
+
+A Single-Layer Perceptron can solve only **linearly separable** problems, but many real problems cannot be separated by a straight line. For example, an SLP cannot solve XOR. An MLP overcomes this using **hidden layers with non-linear activation functions**.
+
+**Main reasons for using MLPs**
+1. **Handle non-linear problems:** they learn relationships that one straight boundary cannot represent.
+2. **Learn complex patterns** through the hidden layers.
+3. **Solve the XOR problem** with a suitable hidden layer.
+4. **Multiple levels of processing:** each hidden layer transforms information from the previous one, giving more complex representations.
+5. **Classification and estimation:** they can classify inputs and predict numerical values.
+6. **Better representation** of complex input-output relationships (accuracy still depends on data, architecture and training).
+
+### 16. Importance of Prompt Engineering (Sec 4.6.1)
+
+Prompt Engineering is designing clear instructions for an AI model. The quality of a prompt strongly affects the usefulness of the response. For example, "Explain machine learning" is vague, while "Explain machine learning in simple English for undergraduate students with a definition, three applications and one example" is better.
+
+**Importance**
+1. **Clear communication** of the task and expectations to the model.
+2. **Relevant responses**, because context helps the model stay on the task.
+3. **Improved output format**, such as a table or numbered list.
+4. **Reduced ambiguity**, since clear instructions reduce misunderstanding.
+5. **Efficient interaction**, because a good prompt reduces repeated corrections.
+
+---
+
+## Section C (8 marks each, answer any 5)
+
+### 17. (a) Applications of Supervised Learning (4 marks) (Sec 1.2.1)
+
+Supervised learning trains a model on labelled data. Its applications are:
+- **Image classification:** recognizing objects, faces and features in images.
+- **Natural language processing:** sentiment analysis, entity identification and relationship extraction.
+- **Speech recognition:** converting speech into text.
+- **Recommendation systems:** personalized suggestions based on preferences.
+- **Predictive analytics:** forecasting sales, customer retention and stock trends.
+- **Medical diagnosis:** identifying diseases from patient data.
+- **Fraud detection:** flagging suspicious transactions.
+- **Autonomous vehicles:** detecting and responding to surrounding objects.
+- **Email spam detection:** classifying emails as spam or legitimate.
+- **Quality control in manufacturing:** detecting product defects.
+- **Credit scoring:** assessing credit risk and predicting loan default.
+
+### 17. (b) Advantages of Decision Trees (4 marks) (Sec 1.7.7)
+
+- Easy to interpret and understand, so they can explain the reasoning behind predictions to others.
+- Show **feature importance**, which helps with feature selection.
+- Can capture **non-linear relationships** between features and the target.
+- Can handle missing values without imputation, which simplifies preprocessing.
+- Robust to outliers and can handle noisy data.
+
+(Limitations: prone to overfitting, high variance, bias towards features with many levels, and trouble with imbalanced data.)
+
+### 18. (a) Hard and Soft Clustering (4 marks) (Sec 2.3.4)
+
+| Hard Clustering | Soft Clustering |
+|---|---|
+| Each data point belongs to **only one cluster** | A data point can belong to **more than one cluster** |
+| Clear, separate group assignment | Each point has a membership value for every cluster |
+| Example: K-Means | Example: Fuzzy C-Means (Fuzzy K-Means) |
+
+In **fuzzy (soft) clustering**, each object has membership coefficients showing the degree to which it belongs to each cluster. These values represent the likelihood of belonging to each cluster, unlike hard clustering, where a point is assigned to a single cluster.
+
+### 18. (b) Support, Confidence and Lift (4 marks) (Sec 2.6.2)
+
+These three measures evaluate association rules (X → Y).
+
+| Measure | Formula | Meaning |
+|---|---|---|
+| **Support** | Transactions with X and Y / Total transactions | How frequently the itemset appears. Example: 4 of 10 gives 40%. |
+| **Confidence** | Support(X∪Y) / Support(X) | Share of transactions with X that also contain Y. Example: 4/5 = 80%. |
+| **Lift** | Support(X∪Y) / (Support(X) × Support(Y)), or Confidence / Support(Y) | Strength of association compared with independence. |
+
+**Lift interpretation**
+- Lift > 1: positive association.
+- Lift = 1: independent.
+- Lift < 1: negative association.
+
+**Example:** Bread → Butter with confidence 80% and support of Butter 50% gives Lift = 0.80/0.50 = 1.6, a positive association.
+
+### 19. (a) Softmax Activation Function (4 marks) (Sec 3.5.6)
+
+Softmax is used mainly in the **output layer** for **multiclass classification** (three or more classes). It converts a group of scores into **probabilities between 0 and 1 that add up to 1**.
+
+**Formula:** f(zᵢ) = e^(zᵢ) / Σ e^(zⱼ)  (sum over all K classes)
+
+**Example (Cat, Dog, Bird)** with scores 2.0, 1.0 and 0.1:
+- Exponentials are 7.389, 2.718 and 1.105, with a sum of 11.212.
+- Probabilities: Cat = 0.659 (65.9%), Dog = 0.242 (24.2%), Bird = 0.099 (9.9%).
+- Cat has the highest probability, so the image is classified as a cat.
+
+**Advantages:** suitable for multiclass problems, gives probabilities that sum to 1, and lets class predictions be compared.
+**Disadvantages:** meant for mutually exclusive classes, needs exponential calculations, and its probabilities may not be accurate real-world probabilities unless the model is well calibrated.
+
+### 19. (b) MSE and MAE loss functions (4 marks) (Sec 3.6.4, 3.6.5)
+
+Both are **regression loss functions**.
+
+**Mean Squared Error (MSE)**
+- It is the average of the **squared differences** between actual and predicted values: MSE = (1/n) Σ (yᵢ − ŷᵢ)²
+- It is always ≥ 0. A lower value means a smaller error.
+- **Example:** actual prices 20, 30, 40 and predicted 21, 31, 38 give squared errors 1, 1, 4, so MSE = 6/3 = **2**.
+- **Advantages:** simple, gives more importance to large errors, and is differentiable so it suits gradient-based learning.
+
+**Mean Absolute Error (MAE)**
+- It is the average of the **absolute differences**: MAE = (1/n) Σ |yᵢ − ŷᵢ|
+- **Example:** the same data gives errors 1, 1, 2, so MAE = 4/3 ≈ **1.33** lakh.
+- **Advantages:** simple, in the original units, and less sensitive to outliers than MSE because errors are not squared.
+- **Disadvantages:** it does not stress large errors, and it is not differentiable at zero error.
+
+### 20. Different types of Machine Learning with examples (Sec 1.2)
+
+There are four main types.
+
+**1. Supervised Learning**
+- The machine learns from **labelled data** (input with correct output) and then predicts outputs for new data.
+- Two types: **Classification** (discrete classes) and **Regression** (continuous values).
+- Examples: spam detection, house price prediction, credit scoring.
+
+**2. Unsupervised Learning**
+- The algorithm finds hidden patterns and structures in **unlabelled data**, without predefined labels.
+- Techniques: clustering, dimensionality reduction, association rule learning, anomaly detection.
+- Examples: customer segmentation, market basket analysis.
+
+**3. Semi-Supervised Learning**
+- It lies between supervised and unsupervised learning and uses a **combination of a few labelled and mostly unlabelled** data.
+- The labelled data guides learning, and the unlabelled data helps find patterns.
+- Examples: medical image analysis, sentiment analysis and spam detection, social network analysis.
+
+**4. Reinforcement Learning**
+- A feedback-based method in which an **agent** interacts with an environment and gets a **reward for right actions and a penalty for wrong ones**.
+- It learns automatically from this feedback to get the most reward. Trial, error and delay are its main characteristics.
+
+### 21. Apriori Algorithm and its working (Sec 2.7)
+
+**Apriori** is an association rule mining algorithm that finds **frequent itemsets** by repeatedly generating candidate itemsets and removing those below the minimum support. It then generates association rules. It works **level by level** and uses the **Apriori property**: all non-empty subsets of a frequent itemset must also be frequent. This removes unnecessary candidates.
+
+**Working**
+1. Set the minimum support and minimum confidence.
+2. Find frequent one-itemsets (items meeting minimum support).
+3. Generate candidate two-itemsets and calculate their support.
+4. Remove the infrequent itemsets.
+5. Generate larger itemsets and repeat until no more frequent itemsets are found.
+6. Generate rules from the frequent itemsets and keep those meeting minimum confidence.
+7. Output the frequent itemsets and the rules.
+
+**Example (5 transactions, min support 40%, min confidence 60%)**
+Transactions: T1 {Bread, Milk}, T2 {Bread, Butter}, T3 {Bread, Milk, Butter}, T4 {Milk, Butter}, T5 {Bread, Milk, Butter}.
+- Minimum support count = 40% × 5 = 2.
+- One-itemsets: Bread, Milk and Butter each appear 4 times (80%), so all are frequent.
+- Two-itemsets: {Bread, Milk}, {Bread, Butter} and {Milk, Butter} each appear 3 times (60%), so all are frequent.
+- Three-itemset: {Bread, Milk, Butter} appears 2 times (40%), so it is frequent. No larger set exists, so the process stops.
+- Rules: Bread → Milk (support 60%, confidence 75%) and similar rules, and {Bread, Milk} → Butter (support 40%, confidence 66.67%).
+
+**Applications:** market basket analysis, recommendation systems, healthcare and web usage mining.
+
+### 22. Backpropagation in MLP with its main steps (Sec 4.3.3)
+
+**Meaning:** Backpropagation is a training algorithm that calculates the gradients of the loss function with respect to the weights and biases of an MLP. It first does forward propagation and then applies the **chain rule** to calculate gradients backward, from the output layer towards the earlier layers. An optimizer such as Gradient Descent uses these gradients to update the weights. The goal is to reduce the difference between predicted and target output.
+
+**Main steps**
+1. **Initialize weights and biases** (commonly with random values).
+2. **Forward propagation:** pass the input through the hidden and output layers to get the predicted output.
+3. **Calculate the loss:** compare the predicted output with the target, e.g., L = ½(t − y)².
+4. **Output-layer gradients:** calculate how changes in the output weights and biases affect the loss.
+5. **Hidden-layer gradients:** propagate the output error backward to find each hidden neuron's contribution. For several hidden layers, continue backward.
+6. **Update weights and biases:** w_new = w_old − η (∂L/∂w).
+7. **Repeat** for further training iterations.
+
+**Example:** in the book's small MLP (one input, one hidden and one output neuron), one update reduces the loss from 0.32 to about **0.2257**. This shows that backpropagation calculates the gradients and Gradient Descent uses them to adjust the weights.
+
+### 23. Architecture of the Transformer model with a neat diagram (Sec 4.5)
+
+A **Transformer** is a neural network architecture introduced in 2017 (*Attention Is All You Need*). It uses an attention mechanism to learn relationships between tokens and can process many tokens in parallel. It is the basis of many modern LLMs.
+
+**Simplified encoder-decoder diagram**
+
+```
+   INPUT TOKENS                         OUTPUT TOKENS (so far)
+        |                                       |
+ Input Embedding +                      Output Embedding +
+ Positional Information                 Positional Information
+        |                                       |
+ +-----------------+                    +---------------------+
+ |    ENCODER      |                    |      DECODER        |
+ | Multi-Head      |                    | Masked              |
+ | Self-Attention  |                    | Self-Attention      |
+ |       |         |  ---------------→  |       |             |
+ | Feedforward     |   (encoded info)   | Encoder-Decoder     |
+ | Network         |                    | Attention           |
+ +-----------------+                    |       |             |
+                                        | Feedforward Network |
+                                        +---------------------+
+                                                |
+                                   Linear Layer + Softmax
+                                                |
+                                       Output Probabilities
+```
+
+**Components**
+1. **Input embedding:** converts tokens into numerical vectors.
+2. **Positional information:** added to the embeddings, because attention alone does not give the order of tokens.
+3. **Self-attention:** each token uses information from other relevant tokens.
+4. **Multi-head attention:** several attention operations run in parallel, and each head learns different relationships.
+5. **Feedforward network:** processes the attention outputs (linear transformations plus a non-linear activation).
+6. **Encoder:** processes the input using self-attention and feedforward layers to give contextual representations.
+7. **Decoder:** generates the output sequence using masked self-attention, encoder-decoder attention and feedforward layers. Masking stops it from seeing future tokens during training.
+8. **Output layer:** converts the output into scores for possible tokens, and Softmax turns them into probabilities.
+
+The original Transformer also uses residual connections and layer normalization for stable training.
+
+**Applications:** machine translation, text summarization, question answering, large language models, speech recognition and image classification. Some models use only an encoder, while many generative LLMs use a decoder-only design.
+

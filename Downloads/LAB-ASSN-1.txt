@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>College Event</title>
+</head>
+<body>
+
+<header>
+    <h1>College Annual Fest 2026</h1>
+    <p>Sri Aurobindo College, Bengaluru</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a> |
+    <a href="#schedule">Schedule</a> |
+    <a href="#speakers">Speakers</a> |
+    <a href="#contact">Contact</a>
+</nav>
+
+<section id="home">
+    <h2>About the Event</h2>
+    <p>Welcome to our College Annual Fest 2026.</p>
+
+    <img src="https://via.placeholder.com/400x200" alt="College Event">
+
+    <p>
+        The event includes cultural programs, technical activities
+        and guest lectures.
+    </p>
+</section>
+
+<section id="schedule">
+    <h2>Schedule</h2>
+
+    <table border="1" cellpadding="8">
+        <tr>
+            <th>Time</th>
+            <th>Program</th>
+        </tr>
+        <tr>
+            <td>10:00 AM</td>
+            <td>Inauguration</td>
+        </tr>
+        <tr>
+            <td>11:00 AM</td>
+            <td>Guest Lecture</td>
+        </tr>
+        <tr>
+            <td>2:00 PM</td>
+            <td>Cultural Program</td>
+        </tr>
+    </table>
+</section>
+
+<section id="speakers">
+    <h2>Speakers</h2>
+
+    <article>
+        <h3>Dr. Rahul Sharma</h3>
+        <p>Technology Expert</p>
+    </article>
+
+    <article>
+        <h3>Ms. Priya Rao</h3>
+        <p>Industry Expert</p>
+    </article>
+</section>
+
+<section id="contact">
+    <h2>Contact</h2>
+    <p>Email: college@example.com</p>
+    <p>Phone: 98765 43210</p>
+</section>
+
+<footer>
+    <p>&copy; 2026 Sri Aurobindo College</p>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Broken UI Example</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+        }
+
+        header {
+            background-color: blue;
+            color: white;
+            padding: 10px;
+        }
+
+        nav a {
+            display: block;
+            padding: 10px;
+        }
+
+        .content {
+            background-color: lightgray;
+            padding: 20px;
+            width: 400px;
+        }
+
+        button {
+            background-color: red;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>SRI AUROBINDO COLLEGE</h1>
+    </header>
+
+    <nav>
+        <a href="#">Home</a>
+        <a href="#">About us</a>
+        <a href="#">Courses</a>
+        <a href="#">Contact</a>
+    </nav>
+
+    <div class="content">
+        <h2>Welcome</h2>
+        <p>Welcome to Sri Aurobindo College website.</p>
+        <button>Know More about the College</button>
+    </div>
+
+</body>
+</html>

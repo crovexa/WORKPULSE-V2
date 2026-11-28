@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Create Sales Order — Savi Nutrition Sales Module</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  .page-title{margin-bottom:18px;}
+  .page-title h2{font-size:20px;}
+  .page-title p{margin:2px 0 0;font-size:13px;color:var(--muted);}
+  .order-grid{display:grid;grid-template-columns:1fr 1.35fr;gap:18px;align-items:start;}
+  .step-head{display:flex;align-items:center;gap:10px;padding:16px 20px;border-bottom:1px solid var(--line);font-weight:600;font-size:14.5px;}
+  .step-num{width:24px;height:24px;border-radius:50%;background:var(--green);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;font-weight:700;flex-shrink:0;}
+  .step-body{padding:20px;}
+
+  .cust-photo{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:18px;}
+  .cust-photo .circle{width:80px;height:80px;border-radius:50%;background:linear-gradient(160deg,#1c5c3c,#0e3d27);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;text-align:center;position:relative;overflow:hidden;}
+  .cust-photo .circle img{width:100%;height:100%;object-fit:cover;}
+  .cust-photo .cam{position:absolute;bottom:-2px;right:calc(50% - 44px);width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;border:2px solid #fff;cursor:pointer;}
+
+  .prod-table th, .prod-table td{padding:11px 14px;}
+  .prod-row-name{display:flex;align-items:center;gap:10px;}
+  .prod-thumb{width:34px;height:34px;border-radius:7px;flex-shrink:0;}
+  .qty-control{display:flex;align-items:center;gap:6px;}
+  .qty-control button{width:26px;height:26px;border-radius:6px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:13px;color:var(--ink);}
+  .qty-control button:hover{background:var(--green-light);border-color:var(--green);}
+  .qty-control input{width:36px;text-align:center;border:1px solid var(--line);border-radius:6px;padding:4px 2px;font-size:12.5px;}
+  .row-total{font-weight:700;color:var(--green);}
+  .del-btn{background:none;border:none;color:var(--red);cursor:pointer;font-size:14px;}
+
+  .total-row{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-top:1px solid var(--line);}
+  .total-row .tl{font-size:14px;font-weight:600;color:var(--ink);}
+  .total-row .tv{font-size:22px;font-weight:800;color:var(--green);}
+
+  .bottom-panel{margin-top:18px;display:grid;grid-template-columns:1fr 1fr 1.3fr auto;gap:16px;align-items:end;}
+  .bottom-panel .field{margin-bottom:0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar">
+    <div class="brand"><div class="leaf">🐄</div><div><h1>SAVI NUTRITION</h1><p>Better Nutrition, Better Life</p></div></div>
+    <nav>
+      <ul>
+        <li><a href="dashboard.html"><span class="ic">🏠</span> Dashboard</a></li>
+        <li><a href="customers.html"><span class="ic">👥</span> Customer Management</a></li>
+        <li><a href="#"><span class="ic">📦</span> Product Categories</a></li>
+        <li><a href="create-order.html" class="active"><span class="ic">🧾</span> Create Sales Order</a></li>
+        <li><a href="inventory.html"><span class="ic">🗃️</span> View Inventories</a></li>
+      </ul>
+    </nav>
+    <div class="help-box">
+      <div class="ht"><div class="hi">🎧</div><div class="htext"><b>Need Help?</b><span>Contact Support Team</span></div></div>
+      <button>Contact Support</button>
+    </div>
+  </aside>
+
+  <div>
+    <header class="topbar">
+      <div class="tb-left"><span class="module-badge">Sales Module</span></div>
+      <div class="top-right">
+        <div class="date-pill">📅 Wednesday, 28 May 2025</div>
+        <div class="bell">🔔<span class="dot">3</span></div>
+        <div class="profile"><div class="avatar">👤</div><div class="info"><div class="name">Rohit Kumar</div><div class="role">Sales Executive</div></div><div class="chev">▾</div></div>
+      </div>
+    </header>
+
+    <main>
+      <div class="page-title"><h2>Create Sales Order</h2><p>Fill in the details below to create a new sales order.</p></div>
+
+      <div class="order-grid">
+        <div>
+          <div class="panel" style="margin-bottom:18px;">
+            <div class="step-head"><span class="step-num">1</span> Customer Details</div>
+            <div class="step-body">
+              <div class="cust-photo">
+                <div class="circle" id="custCircle">Green<br>Mart</div>
+                <div class="cam" id="custCam">📷</div>
+                <input type="file" id="custPhotoInput" accept="image/*" style="display:none;">
+              </div>
+              <div class="field no-icon"><label>Customer Name</label><input type="text" id="custName" value="Green Mart"></div>
+              <div class="field no-icon"><label>Phone Number</label><input type="text" id="custPhone" value="+91 98765 43210"></div>
+              <button class="btn btn-outline btn-block" id="uploadPhotoBtn">⬆ Upload / Take Photo</button>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="step-head"><span class="step-num">2</span> Delivery Address</div>
+            <div class="step-body">
+              <div class="field no-icon"><label>Address</label><textarea rows="2">#12, Market Road, Dharwad, Karnataka – 580001</textarea></div>
+              <div class="field-row cols-4">
+                <div class="field no-icon"><label>State</label><select><option>Karnataka</option></select></div>
+                <div class="field no-icon"><label>District</label><select><option>Dharwad</option></select></div>
+                <div class="field no-icon"><label>City</label><select><option>Dharwad</option></select></div>
+                <div class="field no-icon"><label>Pincode</label><input type="text" value="580001"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="step-head"><span class="step-num">3</span> Product Selection</div>
+          <div style="overflow-x:auto;">
+            <table class="prod-table">
+              <thead><tr><th>Product</th><th>Unit Price (₹)</th><th>Quantity</th><th>Total (₹)</th><th></th></tr></thead>
+              <tbody id="productBody"></tbody>
+            </table>
+          </div>
+          <div class="total-row"><span class="tl">Total Amount</span><span class="tv" id="totalAmount">₹ 0</span></div>
+        </div>
+      </div>
+
+      <div class="panel bottom-panel" style="padding:20px;margin-top:18px;">
+        <div class="field no-icon"><label>📅 Expected Delivery Date</label><input type="date" value="2025-06-02"></div>
+        <div class="field no-icon"><label>💳 Payment Method</label><select><option>Cash on Delivery</option><option>UPI</option><option>Bank Transfer</option><option>Credit</option></select></div>
+        <div class="field no-icon"><label>📝 Order Notes (Optional)</label><textarea rows="1" placeholder="Add any special notes..."></textarea></div>
+        <button class="btn btn-primary btn-lg" id="submitOrderBtn">📄 Submit Order</button>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+const products = [
+  {name:"Promin", price:2200, qty:2, color:"#7c5fc4"},
+  {name:"Promin Gold", price:2200, qty:1, color:"#e0a72e"},
+  {name:"Promin Plus", price:2200, qty:3, color:"#3f9142"},
+  {name:"SAVI SUPREME", price:1350, qty:2, color:"#1e4d8f"},
+  {name:"SAVI GOLD PLUS", price:2000, qty:1, color:"#c9a227"},
+  {name:"SAVI GOLD", price:1500, qty:2, color:"#c9a227"},
+];
+
+function renderProducts(){
+  const body = document.getElementById('productBody');
+  body.innerHTML = products.map((p,i)=>`
+    <tr>
+      <td><div class="prod-row-name"><div class="prod-thumb" style="background:${p.color};"></div>${i+1}. ${p.name}</div></td>
+      <td>${p.price.toLocaleString('en-IN')}</td>
+      <td>
+        <div class="qty-control">
+          <button onclick="changeQty(${i},-1)">−</button>
+          <input type="text" value="${p.qty}" readonly>
+          <button onclick="changeQty(${i},1)">+</button>
+        </div>
+      </td>
+      <td class="row-total">${(p.price*p.qty).toLocaleString('en-IN')}</td>
+      <td><button class="del-btn" onclick="removeProduct(${i})">🗑️</button></td>
+    </tr>
+  `).join('');
+  updateTotal();
+}
+
+function changeQty(i, delta){
+  products[i].qty = Math.max(0, products[i].qty + delta);
+  if(products[i].qty === 0){ products.splice(i,1); }
+  renderProducts();
+}
+function removeProduct(i){ products.splice(i,1); renderProducts(); }
+function updateTotal(){
+  const total = products.reduce((sum,p)=> sum + p.price*p.qty, 0);
+  document.getElementById('totalAmount').textContent = '₹ ' + total.toLocaleString('en-IN');
+}
+
+document.getElementById('custName').addEventListener('input', (e)=>{
+  const words = e.target.value.trim().split(' ').slice(0,2).join('<br>') || 'New<br>Customer';
+  document.getElementById('custCircle').innerHTML = words;
+});
+document.getElementById('uploadPhotoBtn').addEventListener('click', ()=> document.getElementById('custPhotoInput').click());
+document.getElementById('custCam').addEventListener('click', ()=> document.getElementById('custPhotoInput').click());
+document.getElementById('custPhotoInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById('custCircle').innerHTML = `<img src="${ev.target.result}">`; };
+  reader.readAsDataURL(file);
+});
+
+document.getElementById('submitOrderBtn').addEventListener('click', ()=>{
+  if(products.length === 0){ alert('Please add at least one product to the order.'); return; }
+  const total = document.getElementById('totalAmount').textContent;
+  alert(`Order created for ${document.getElementById('custName').value}\nTotal: ${total}`);
+});
+
+renderProducts();
+</script>
+</body>
+</html>

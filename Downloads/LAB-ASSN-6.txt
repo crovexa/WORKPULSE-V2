@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Simple Calculator</title>
+<!-- Tailwind CSS CDN --><script src="https://cdn.tailwindcss.com"></script></head>
+<body class="bg-gray-100">
+
+<!-- Calculator --> 
+<div class="w-80 mx-auto mt-10 bg-white p-5 rounded-xl shadow-lg">
+
+<h1 class="text-2xl font-bold text-center text-blue-600 mb-5">Simple Calculator </h1>
+
+<!-- Display --> 
+<input type="text"  id="display" readonly  class="w-full border-2 
+border-gray-300 rounded-lg p-3 text-right text-2xl mb-4"  value="">
+
+<!-- Error Message -->
+<p id="error" class="text-red-500 text-center mb-3"> </p>
+
+<!-- Calculator Buttons -->
+<div class="grid grid-cols-4 gap-2"><button onclick="clearDisplay()" 
+class="bg-red-500 text-white p-4 rounded-lg"> C </button>
+
+<button onclick="press('/')" class="bg-gray-300 p-4 rounded-lg"> ÷  </button>
+<button onclick="press('*')" class="bg-gray-300 p-4 rounded-lg"> ×  </button>
+<button onclick="press('-')" class="bg-gray-300 p-4 rounded-lg"> −  </button>
+<button onclick="press('7')" class="bg-gray-200 p-4 rounded-lg"> 7  </button>
+<button onclick="press('8')" class="bg-gray-200 p-4 rounded-lg"> 8  </button>
+<button onclick="press('9')" class="bg-gray-200 p-4 rounded-lg"> 9  </button>
+<button onclick="press('+')" class="bg-gray-300 p-4 rounded-lg"> +  </button>
+<button onclick="press('4')" class="bg-gray-200 p-4 rounded-lg"> 4  </button>
+<button onclick="press('5')" class="bg-gray-200 p-4 rounded-lg"> 5  </button>
+<button onclick="press('6')" class="bg-gray-200 p-4 rounded-lg"> 6  </button>
+<button onclick="calculate()" class="bg-blue-500 text-white p-4 rounded-lg row-span-2"> = </button>
+<button onclick="press('1')" class="bg-gray-200 p-4 rounded-lg"> 1  </button>
+<button onclick="press('2')" class="bg-gray-200 p-4 rounded-lg"> 2  </button>
+<button onclick="press('3')" class="bg-gray-200 p-4 rounded-lg"> 3  </button>
+<button onclick="press('0')" class="bg-gray-200 p-4 rounded-lg col-span-2"> 0 </button>
+<button onclick="press('.')" class="bg-gray-200 p-4 rounded-lg"> .  </button> </div> </div>
+
+<script>
+// Get display
+let display = document.getElementById("display"); let error = document.getElementById("error");
+
+// Display button value
+function press(value) {display.value += value;error.textContent = ""; }
+
+// Calculate result
+function calculate() { try { let expression = display.value;
+
+// Check divide by zero
+if (expression.includes("/0")) { error.textContent = "Error: Cannot divide by zero."; return; }
+
+// Calculate expression
+display.value = eval(expression);  }
+catch {error.textContent = "Invalid calculation.";      }    }
+
+// Clear calculator
+function clearDisplay() { display.value = "";  error.textContent = "";   }
+
+// Keyboard Input
+document.addEventListener("keydown", function(event) {
+
+let key = event.key;
+
+// Numbers and operators
+if ("0123456789+-*/.".includes(key)) {    press(key);     }
+
+// Enter key
+else if (key === "Enter") {  calculate();     }
+
+// Escape key
+else if (key === "Escape") {  clearDisplay();  }
+
+// Backspace
+else if (key === "Backspace") { display.value =  display.value.slice(0, -1);     }  });
+</script></body></html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Executive Profile — Savi Nutrition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{background:var(--bg);}
+  .topbar-plain{background:#fff;border-bottom:1px solid var(--line);padding:16px 40px;display:flex;align-items:center;justify-content:space-between;}
+  .topbar-plain .brand{display:flex;align-items:center;gap:12px;}
+  .topbar-plain .brand .leaf{width:36px;height:36px;border-radius:9px;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .topbar-plain .brand h1{font-size:16px;color:var(--ink);}
+  .topbar-plain .brand p{margin:0;font-size:10px;color:var(--muted);}
+  .topbar-plain .module{color:var(--green);font-weight:600;font-size:14px;padding-left:14px;border-left:1px solid var(--line);}
+
+  main.profile-main{max-width:1100px;margin:0 auto;padding:30px 24px 60px;}
+  .page-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+  .page-head .lead{display:flex;align-items:center;gap:14px;}
+  .page-head .pic{width:48px;height:48px;border-radius:50%;background:var(--green-light);color:var(--green);display:flex;align-items:center;justify-content:center;font-size:20px;}
+  .page-head h2{font-size:20px;}
+  .page-head p{margin:2px 0 0;font-size:13px;color:var(--muted);}
+
+  .profile-hero{position:relative;border-radius:var(--radius);overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);padding:26px 30px;display:grid;grid-template-columns:150px 1fr;gap:26px;align-items:center;}
+  .profile-hero::after{content:'';position:absolute;right:0;top:0;bottom:0;width:44%;background:linear-gradient(90deg, rgba(255,255,255,1), rgba(255,255,255,.4) 40%, transparent), linear-gradient(160deg,#a9c4b2,#6f9179);z-index:0;}
+  .avatar-wrap{position:relative;z-index:1;}
+  .avatar-wrap .av{width:130px;height:130px;border-radius:50%;background:linear-gradient(160deg,#1c5c3c,#0e3d27);display:flex;align-items:center;justify-content:center;font-size:50px;overflow:hidden;border:4px solid var(--green-light);}
+  .avatar-wrap .av img{width:100%;height:100%;object-fit:cover;}
+  .avatar-wrap .cam{position:absolute;bottom:4px;right:4px;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;border:3px solid #fff;cursor:pointer;}
+  .profile-info{position:relative;z-index:1;}
+  .profile-info h3{font-size:22px;margin-bottom:8px;}
+  .details-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 40px;margin-top:16px;max-width:640px;}
+  .detail-row{display:flex;align-items:center;gap:10px;padding:9px 0;font-size:13px;}
+  .detail-row .di{color:var(--green);width:18px;}
+  .detail-row b{min-width:130px;color:var(--ink);font-weight:600;}
+  .detail-row span{color:var(--muted);}
+
+  .territory-panel{margin-top:20px;padding:24px 30px;}
+  .territory-panel h3{display:flex;align-items:center;gap:9px;font-size:16px;margin-bottom:18px;}
+  .terr-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 40px;}
+  .terr-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px;}
+  .terr-row:last-child{border-bottom:none;}
+  .terr-row span:first-child{color:var(--muted);}
+  .terr-row span:last-child{font-weight:600;}
+
+  .bottom-actions{display:flex;justify-content:flex-end;margin-top:24px;}
+</style>
+</head>
+<body>
+
+<header class="topbar-plain">
+  <div class="brand"><div class="leaf">🐄</div><div><h1>SAVI NUTRITION</h1><p>Better Nutrition, Better Production</p></div><span class="module">| Sales Module</span></div>
+  <div class="top-right">
+    <div class="bell">🔔<span class="dot">3</span></div>
+    <div class="profile"><div class="avatar">👤</div><div class="info"><div class="name">Admin User</div></div><div class="chev">▾</div></div>
+  </div>
+</header>
+
+<main class="profile-main">
+  <div class="page-head">
+    <div class="lead">
+      <div class="pic">👤</div>
+      <div><h2>Sales Executive Profile</h2><p>View and manage your profile details</p></div>
+    </div>
+    <button class="btn btn-outline" id="editBtn">✏️ Edit Profile</button>
+  </div>
+
+  <div class="profile-hero">
+    <div class="avatar-wrap">
+      <div class="av" id="avatarImg">👤</div>
+      <div class="cam" id="camBtn">📷</div>
+      <input type="file" id="avatarInput" accept="image/*" style="display:none;">
+    </div>
+    <div class="profile-info">
+      <h3 id="pName">Rohit Kumar</h3>
+      <span class="badge badge-green"><span class="dt" style="background:#0f9488;"></span>Active</span>
+      <div class="details-grid">
+        <div class="detail-row"><span class="di">🆔</span><b>Employee ID</b><span>:&nbsp; SE2025001</span></div>
+        <div class="detail-row"><span class="di">📞</span><b>Mobile Number</b><span>:&nbsp; +91 98765 43210</span></div>
+        <div class="detail-row"><span class="di">💼</span><b>Designation</b><span>:&nbsp; Sales Executive</span></div>
+        <div class="detail-row"><span class="di">✉️</span><b>Email Address</b><span>:&nbsp; rohit.kumar@savinutrition.com</span></div>
+        <div class="detail-row"><span class="di">📍</span><b>Assigned Territory</b><span>:&nbsp; Karnataka - North</span></div>
+        <div class="detail-row"><span class="di">👤</span><b>Manager Name</b><span>:&nbsp; Vikram Singh</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel territory-panel">
+    <h3>📍 Territory Details</h3>
+    <div class="terr-grid">
+      <div class="terr-row"><span>Region</span><span>Karnataka</span></div>
+      <div class="terr-row"><span>Total Outlets</span><span>64</span></div>
+      <div class="terr-row"><span>Zone</span><span>North Zone</span></div>
+      <div class="terr-row"><span>Status</span><span class="badge badge-green" style="padding:3px 10px;">Active</span></div>
+      <div class="terr-row"><span>Area</span><span>Belagavi, Dharwad, Hubli</span></div>
+    </div>
+  </div>
+
+  <div class="bottom-actions">
+    <a href="dashboard.html" class="btn btn-primary btn-lg">Continue →</a>
+  </div>
+</main>
+
+<script>
+document.getElementById('camBtn').addEventListener('click', ()=> document.getElementById('avatarInput').click());
+document.getElementById('avatarInput').addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => { document.getElementById('avatarImg').innerHTML = `<img src="${ev.target.result}">`; };
+  reader.readAsDataURL(file);
+});
+
+const editBtn = document.getElementById('editBtn');
+let editing = false;
+editBtn.addEventListener('click', ()=>{
+  editing = !editing;
+  const rows = document.querySelectorAll('.detail-row span:last-child');
+  if(editing){
+    editBtn.innerHTML = '💾 Save Profile';
+    rows.forEach(r=>{
+      const text = r.textContent.replace(/^:\s*/,'');
+      r.innerHTML = `<input type="text" value="${text}" style="border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:12.5px;width:100%;">`;
+    });
+  } else {
+    editBtn.innerHTML = '✏️ Edit Profile';
+    rows.forEach(r=>{
+      const input = r.querySelector('input');
+      const val = input ? input.value : r.textContent;
+      r.textContent = ': ' + val;
+    });
+  }
+});
+</script>
+</body>
+</html>

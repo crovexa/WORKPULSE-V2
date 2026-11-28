@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — Savi Nutrition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-dark:#0b3d2e;
+    --green-accent:#16a34a;
+    --green-light:#e8f5ee;
+    --blue:#2563eb;
+    --blue-light:#e6edfd;
+    --orange:#f59e0b;
+    --orange-light:#fef3e0;
+    --red:#ef4444;
+    --ink:#1c2530;
+    --muted:#6b7686;
+    --line:#e7ebef;
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);}
+  h1,h2,h3{font-family:'Poppins',sans-serif;margin:0;}
+
+  .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+
+  /* ---------- SIDEBAR (shared with Scales Men Tracking page) ---------- */
+  .sidebar{background:linear-gradient(180deg,var(--green-dark),#08281e);color:#dff3e7;padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 26px;}
+  .brand .leaf{width:34px;height:34px;border-radius:9px;background:#e9f7ee;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .brand h1{font-size:16px;color:#fff;letter-spacing:.3px;}
+  .brand p{margin:0;font-size:11px;color:#9fd6b6;}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+  nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#c9e8d7;text-decoration:none;font-size:14px;font-weight:500;transition:.15s;}
+  nav a:hover{background:rgba(255,255,255,.06);color:#fff;}
+  nav a.active{background:#ffffff;color:var(--green-dark);font-weight:600;box-shadow:var(--shadow);}
+  nav .ic{width:18px;text-align:center;font-size:15px;}
+  nav .divider{height:1px;background:rgba(255,255,255,.08);margin:10px 4px;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;}
+  .greet{display:flex;flex-direction:column;}
+  .greet h2{font-size:18px;display:flex;align-items:center;gap:8px;}
+  .greet p{margin:2px 0 0;color:var(--muted);font-size:12.5px;}
+  .top-right{display:flex;align-items:center;gap:18px;}
+  .date-pill{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:9px;padding:9px 14px;font-size:12.5px;color:var(--ink);cursor:pointer;background:#fff;}
+  .bell{position:relative;font-size:18px;color:var(--muted);cursor:pointer;}
+  .bell .dot{position:absolute;top:-3px;right:-6px;min-width:16px;height:16px;background:var(--red);border-radius:50%;color:#fff;font-size:10px;display:flex;align-items:center;justify-content:center;font-weight:700;border:2px solid #fff;}
+  .profile{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .profile .avatar{width:36px;height:36px;border-radius:50%;background:#dfe4ea;display:flex;align-items:center;justify-content:center;color:#7a8494;font-size:16px;}
+  .profile .info{line-height:1.25;}
+  .profile .info .name{font-size:13px;font-weight:600;}
+  .profile .info .role{font-size:11px;color:var(--muted);}
+  .profile .chev{color:var(--muted);font-size:11px;}
+
+  /* ---------- MAIN ---------- */
+  main{padding:24px 28px 40px;}
+
+  /* stat cards */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:22px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);transition:.15s;}
+  .stat:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.09);}
+  .stat .top-row{display:flex;align-items:center;gap:10px;margin-bottom:14px;}
+  .stat .icon{width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+  .stat .label{font-size:13px;color:var(--muted);font-weight:500;}
+  .stat .value{font-size:26px;font-weight:700;margin-bottom:6px;}
+  .stat .delta{font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:4px;}
+  .delta.up{color:var(--green-accent);}
+  .delta.down{color:var(--red);}
+  .delta .vs{color:var(--muted);font-weight:400;}
+  .ic-today{background:var(--green-light);color:var(--green-accent);}
+  .ic-monthly{background:var(--blue-light);color:var(--blue);}
+  .ic-pending{background:var(--orange-light);color:var(--orange);}
+
+  /* chart panels */
+  .charts-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:18px;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line);}
+  .panel-head .ph-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:600;}
+  .panel-head .ph-icon{font-size:15px;}
+  .panel-head select{border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;color:var(--ink);background:#fff;font-family:inherit;}
+  .panel-body{padding:20px 22px 10px;}
+
+  /* line chart */
+  .line-chart-wrap{position:relative;}
+  .line-chart-wrap svg{width:100%;height:260px;overflow:visible;}
+  .lc-point-label{font-size:11px;font-weight:700;fill:var(--ink);}
+  .lc-point-label.peak{fill:var(--green-accent);}
+  .lc-axis-label{font-size:11px;fill:var(--muted);}
+  .lc-xaxis{display:flex;justify-content:space-between;margin-top:8px;padding:0 2px;}
+  .lc-xaxis span{font-size:11.5px;color:var(--muted);}
+
+  /* bar chart */
+  .bar-chart{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;height:260px;padding-top:30px;}
+  .bar-col{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;justify-content:flex-end;gap:8px;}
+  .bar-value{font-size:11.5px;font-weight:700;color:var(--ink);}
+  .bar{width:100%;max-width:38px;background:linear-gradient(180deg,#22c55e,var(--green-accent));border-radius:6px 6px 3px 3px;transition:height .6s ease;position:relative;}
+  .bar-label{font-size:10.5px;color:var(--muted);text-align:center;margin-top:2px;white-space:nowrap;}
+
+  @media (max-width:1050px){
+    .charts-grid{grid-template-columns:1fr;}
+    .stats{grid-template-columns:1fr;}
+  }
+  @media (max-width:720px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="leaf">🌿</div>
+      <div>
+        <h1>SAVI NUTRITION</h1>
+        <p>Better Nutrition, Better Life</p>
+      </div>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="dashboard.html" class="active"><span class="ic">🏠</span> Dashboard</a></li>
+        <li><a href="#"><span class="ic">📦</span> Products</a></li>
+        <li><a href="#"><span class="ic">📈</span> Production Update</a></li>
+        <li><a href="#"><span class="ic">📄</span> View Orders</a></li>
+        <li><a href="#"><span class="ic">🧾</span> Allocate Orders</a></li>
+        <li><a href="#"><span class="ic">🚚</span> Delivery Allocation</a></li>
+        <li><a href="scales-men-tracking.html"><span class="ic">📍</span> Scales Men Tracking</a></li>
+        <li><a href="#"><span class="ic">🗃️</span> View Inventories</a></li>
+        <li><a href="#"><span class="ic">📊</span> Reports</a></li>
+        <li><a href="#"><span class="ic">🔔</span> Notifications</a></li>
+        <li><a href="#"><span class="ic">⚙️</span> Settings</a></li>
+        <div class="divider"></div>
+        <li><a href="#"><span class="ic">↩️</span> Logout</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div>
+    <header class="topbar">
+      <div class="greet">
+        <h2>Hello, Rohit Kumar! 👋</h2>
+        <p>Here's your sales performance overview.</p>
+      </div>
+      <div class="top-right">
+        <div class="date-pill">📅 Wednesday, 28 May 2025 ▾</div>
+        <div class="bell">🔔<span class="dot">3</span></div>
+        <div class="profile">
+          <div class="avatar">👤</div>
+          <div class="info">
+            <div class="name">Rohit Kumar</div>
+            <div class="role">Sales Executive</div>
+          </div>
+          <div class="chev">▾</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- STAT CARDS: only Today's Sales, Monthly Sales, Pending Orders -->
+      <div class="stats">
+        <div class="stat">
+          <div class="top-row">
+            <div class="icon ic-today">₹</div>
+            <div class="label">Today's Sales</div>
+          </div>
+          <div class="value">₹ 48,750</div>
+          <div class="delta up">↑ 12% <span class="vs">vs yesterday</span></div>
+        </div>
+
+        <div class="stat">
+          <div class="top-row">
+            <div class="icon ic-monthly">📊</div>
+            <div class="label">Monthly Sales</div>
+          </div>
+          <div class="value">₹ 12,48,600</div>
+          <div class="delta up">↑ 18% <span class="vs">vs last month</span></div>
+        </div>
+
+        <div class="stat">
+          <div class="top-row">
+            <div class="icon ic-pending">⏳</div>
+            <div class="label">Pending Orders</div>
+          </div>
+          <div class="value">32</div>
+          <div class="delta down">↓ 5% <span class="vs">vs yesterday</span></div>
+        </div>
+      </div>
+
+      <!-- GRAPHS -->
+      <div class="charts-grid">
+        <div class="panel">
+          <div class="panel-head">
+            <div class="ph-title"><span class="ph-icon">📅</span> Daily Sales Overview</div>
+            <select><option>This Week</option><option>Last Week</option></select>
+          </div>
+          <div class="panel-body">
+            <div class="line-chart-wrap" id="lineChart"></div>
+            <div class="lc-xaxis" id="lineXAxis"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <div class="ph-title"><span class="ph-icon">📶</span> Monthly Sales Trend</div>
+            <select><option>This Month</option><option>Last Month</option></select>
+          </div>
+          <div class="panel-body">
+            <div class="bar-chart" id="barChart"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+/* ---------------- DAILY SALES (line/area chart, pure SVG) ---------------- */
+const daily = [
+  {d:"Mon", v:8450},
+  {d:"Tue", v:11230},
+  {d:"Wed", v:15680},
+  {d:"Thu", v:13420},
+  {d:"Fri", v:17230},
+  {d:"Sat", v:12890},
+  {d:"Sun", v:18750},
+];
+
+(function renderLineChart(){
+  const W = 620, H = 260, padL = 46, padR = 10, padT = 34, padB = 26;
+  const maxV = Math.ceil(Math.max(...daily.map(p=>p.v)) / 4000) * 4000; // round up
+  const innerW = W - padL - padR, innerH = H - padT - padB;
+  const stepX = innerW / (daily.length - 1);
+
+  const xy = daily.map((p,i)=>({
+    x: padL + i*stepX,
+    y: padT + innerH - (p.v/maxV)*innerH,
+    v: p.v, d:p.d
+  }));
+
+  const linePath = xy.map((p,i)=> (i===0?'M':'L') + p.x.toFixed(1) + ',' + p.y.toFixed(1)).join(' ');
+  const areaPath = linePath + ` L${xy[xy.length-1].x.toFixed(1)},${padT+innerH} L${xy[0].x.toFixed(1)},${padT+innerH} Z`;
+
+  const gridLines = [0,1,2,3,4].map(i=>{
+    const y = padT + innerH - (i/4)*innerH;
+    const val = Math.round(maxV * i/4);
+    return `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#eef1f0" stroke-width="1"/>
+            <text x="${padL-10}" y="${y+4}" text-anchor="end" class="lc-axis-label">₹${val>=1000? (val/1000)+'K':val}</text>`;
+  }).join('');
+
+  const peakIdx = xy.reduce((best,p,i,arr)=> p.v>arr[best].v ? i : best, 0);
+
+  const points = xy.map((p,i)=>`
+      <circle cx="${p.x}" cy="${p.y}" r="4.5" fill="${i===peakIdx?'#16a34a':'#fff'}" stroke="#16a34a" stroke-width="2"/>
+      <text x="${p.x}" y="${p.y-14}" text-anchor="middle" class="lc-point-label ${i===peakIdx?'peak':''}">₹${p.v.toLocaleString('en-IN')}</text>
+  `).join('');
+
+  const vLine = `<line x1="${xy[peakIdx].x}" y1="${xy[peakIdx].y+4}" x2="${xy[peakIdx].x}" y2="${padT+innerH}" stroke="#c9e8d7" stroke-width="1.5" stroke-dasharray="3,3"/>`;
+
+  document.getElementById('lineChart').innerHTML = `
+    <svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#16a34a" stop-opacity="0.22"/>
+          <stop offset="100%" stop-color="#16a34a" stop-opacity="0"/>
+        </linearGradient>
+      </defs>
+      ${gridLines}
+      ${vLine}
+      <path d="${areaPath}" fill="url(#areaFill)"/>
+      <path d="${linePath}" fill="none" stroke="#16a34a" stroke-width="2.5"/>
+      ${points}
+    </svg>
+  `;
+  document.getElementById('lineXAxis').innerHTML = daily.map(p=>`<span>${p.d}</span>`).join('');
+})();
+
+/* ---------------- MONTHLY SALES TREND (bar chart, pure CSS) ---------------- */
+const monthly = [
+  {label:"1-5 May", v:4.8},
+  {label:"6-10 May", v:8.6},
+  {label:"11-15 May", v:11.7},
+  {label:"16-20 May", v:13.9},
+  {label:"21-25 May", v:16.2},
+  {label:"26-31 May", v:17.5},
+];
+
+(function renderBarChart(){
+  const maxV = Math.ceil(Math.max(...monthly.map(m=>m.v)) / 5) * 5; // round up to nearest 5
+  const track = document.getElementById('barChart');
+  track.innerHTML = monthly.map(m=>{
+    const pct = Math.max((m.v/maxV)*100, 4);
+    return `
+      <div class="bar-col">
+        <div class="bar-value">₹${m.v}L</div>
+        <div class="bar" style="height:${pct}%"></div>
+        <div class="bar-label">${m.label}</div>
+      </div>
+    `;
+  }).join('');
+})();
+</script>
+</body>
+</html>

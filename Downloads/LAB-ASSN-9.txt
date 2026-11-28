@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Student Information</title>
+
+    <!-- React CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js"
+        crossorigin></script>
+
+    <!-- React DOM CDN -->
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"
+        crossorigin></script>
+
+    <!-- Babel CDN: allows the browser to understand JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        body {            font-family: Arial, sans-serif;        background-color: #f0f4f8;
+            text-align: center;        padding: 20px;     }
+
+        .card {          background-color: white;       width: 320px;        margin: 20px auto;
+            padding: 20px;            border-radius: 10px;    box-shadow: 0 2px 8px #cccccc;    }
+
+        h1 {            color: darkblue;        }
+
+        button {         background-color: darkblue;      color: white;      padding: 10px 15px;
+            border: none;         border-radius: 5px;        cursor: pointer;
+        }    </style></head>
+<body>
+    <!-- React will display the webpage inside this element -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // Reusable component: receives data through props
+        function StudentCard(props) {
+            return (    <div className="card">
+                    <h2>{props.name}</h2>
+                    <p>Course: {props.course}</p>
+                    <p>Semester: {props.semester}</p>
+                    <p>Attendance: {props.attendance}%</p>
+                    <button onClick={props.onIncrease}>    Increase Attendance  </button>
+                </div>        );        }
+
+        // Main component
+        function App() {
+            const [attendance, setAttendance] = useState(75);
+
+            function increaseAttendance() {
+                setAttendance(previous => Math.min(previous + 1, 100));          }
+
+            return (
+                <div>
+                    <h1>Sri Aurobindo College</h1>
+                    <h3>Department of Computer Science</h3>
+                    <p>Student Information System</p>
+
+                    <StudentCard
+                        name="Rahul"
+                        course="BCA"
+                        semester="V Semester"
+                        attendance={attendance}
+                        onIncrease={increaseAttendance}       />      </div>            );        }
+
+        // Display the App component inside the root element
+        const root = ReactDOM.createRoot( document.getElementById("root")      );
+
+        root.render(<App />);
+    </script></body></html>

@@ -1,21 +1,19 @@
 """WorkPulse Telegram purchase bot (V2).
 
-Implements the purchase conversation flow:
+Flow:
   /start -> greeting (new vs existing) -> /plans -> choose term -> seats ->
-  quote -> confirm -> checkout -> (webhook activates) -> receipt + expiry.
+  quote -> confirm -> PAYMENT QR (HR scans to pay) -> after verified payment the
+  backend activates the subscription and the bot sends receipt + expiry.
 
-This is a SAFE STUB: it uses python-telegram-bot if TELEGRAM_BOT_TOKEN is set,
-otherwise it runs in DRY-RUN mode and prints the conversation to the console so
-the flow can be tested without a real bot token. The owner plugs in the real
-token + payment provider later; no secrets are ever sent to the client.
-
-Never collect card details / passwords in chat. Keep tokens in backend env.
+Uses python-telegram-bot if TELEGRAM_BOT_TOKEN is set, otherwise a DRY-RUN
+console mode for testing. No card details/passwords are collected in chat.
+Tokens stay in the backend env.
 """
 import os
-import sys
 
 API_BASE = os.environ.get("API_BASE", "http://127.0.0.1:8000")
 BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+QR_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "payment_qr.jpg")
 
 PLANS = {
     "monthly": {"label": "Monthly", "unit_price": 125.0, "term_days": 31},
@@ -41,32 +39,53 @@ def quote(plan: str, seats: int) -> str:
             f"₹{amount} for {p['term_days']} days.")
 
 
-def handle(text: str) -> str:
-    """Pure conversation handler (testable without Telegram)."""
-    t = text.strip().lower()
+# per-chat state: plan + seats
+STATE: dict[int, dict] = {}
+
+
+def respond(chat_id: int, text: str) -> tuple[str, bool]:
+    """Return (reply_text, send_qr). Pure + testable without Telegram."""
+    t = (text or "").strip().lower()
+    st = STATE.setdefault(chat_id, {})
+
     if t in ("/start", "/help", "hi", "hello"):
         return ("Welcome to WorkPulse! 👋\n\n" + HELP +
-                "\n\nExisting customer? Send your registered organization ID.")
+                "\n\nExisting customer? Send your registered organization ID.", False)
     if t == "/plans":
         return ("Monthly: ₹125/employee/31 days\n"
                 "Annual: ₹1375/employee/365 days\n\n"
-                "Reply with /monthly or /annual, then the employee count.")
+                "Reply with /monthly or /annual, then the employee count.", False)
     if t.startswith("/monthly") or t.startswith("/annual"):
-        plan = "annual" if t.startswith("/annual") else "monthly"
-        return f"{plan.title()} selected. How many employees? (e.g. 10)"
+        st["plan"] = "annual" if t.startswith("/annual") else "monthly"
+        st.pop("seats", None)
+        return f"{st['plan'].title()} selected. How many employees? (e.g. 10)", False
     if t.isdigit():
-        # In a real bot the last selected plan would be stored per chat.
-        return quote("monthly", int(t)) + "\n\nReply CONFIRM to proceed to payment."
+        seats = max(1, int(t))
+        plan = st.get("plan", "monthly")
+        st["seats"] = seats
+        return (quote(plan, seats) +
+                "\n\nReply CONFIRM to get the payment QR and complete purchase.",
+                False)
     if t == "confirm":
-        return ("Opening secure checkout… (stub). After verified payment your "
-                "subscription activates automatically and you'll get a receipt.")
+        plan = st.get("plan", "monthly")
+        seats = st.get("seats", 0)
+        if not seats:
+            return "First tell me the plan and employee count (e.g. /monthly then 10).", False
+        return ("Here is the payment QR. Scan it with your HR/bank app to pay "
+                f"₹{round(PLANS[plan]['unit_price'] * seats, 2)}.\n\n"
+                "After payment, your subscription activates automatically and "
+                "you'll receive a receipt here.", True)
     if t == "/status":
-        return "You have no active subscription yet. Use /plans to get started."
+        return "You have no active subscription yet. Use /plans to get started.", False
     if t == "/renew":
-        return "Use /plans to renew. Your data is preserved on renewal."
+        return "Use /plans to renew. Your data is preserved on renewal.", False
     if t == "/support":
-        return "Support: support@workpulse.com"
-    return "I didn't understand. Try /plans or /help."
+        return "Support: support@workpulse.com", False
+    return "I didn't understand. Try /plans or /help.", False
+
+
+def handle(text: str) -> str:                       # kept for dry-run / tests
+    return respond(0, text)[0]
 
 
 def run_stub():
@@ -78,25 +97,32 @@ def run_stub():
         except (EOFError, KeyboardInterrupt):
             print("\nbye")
             return
-        print("bot>", handle(msg), "\n")
+        reply, qr = respond(0, msg)
+        print("bot>", reply, ("[+QR]" if qr else ""), "\n")
 
 
 def run_telegram():
     from telegram import Update
-    from telegram.ext import Application, CommandHandler, MessageHandler, ContextTypes, filters
+    from telegram.ext import (Application, CommandHandler, MessageHandler,
+                              ContextTypes, filters)
+    from telegram.request import HTTPXRequest
 
     async def on_text(update: Update, ctx: ContextTypes.DEFAULT_TYPE):
-        await update.message.reply_text(handle(update.message.text or ""))
+        reply, send_qr = respond(update.effective_chat.id, update.message.text or "")
+        if send_qr and os.path.isfile(QR_PATH):
+            with open(QR_PATH, "rb") as photo:
+                await update.message.reply_photo(photo, caption=reply)
+        else:
+            await update.message.reply_text(reply)
 
-    app = Application.builder().token(BOT_TOKEN).build()
-    app.add_handler(CommandHandler("start", on_text))
-    app.add_handler(CommandHandler("help", on_text))
-    app.add_handler(CommandHandler("plans", on_text))
-    app.add_handler(CommandHandler("monthly", on_text))
-    app.add_handler(CommandHandler("annual", on_text))
-    app.add_handler(CommandHandler("status", on_text))
-    app.add_handler(CommandHandler("renew", on_text))
-    app.add_handler(CommandHandler("support", on_text))
+    # longer timeouts for slow/remote connections (avoids bootstrap TimedOut)
+    request = HTTPXRequest(connect_timeout=30, read_timeout=60, write_timeout=60,
+                           pool_timeout=30)
+    app = (Application.builder().token(BOT_TOKEN).request(request)
+           .get_updates_request(request).build())
+    for cmd in ("start", "help", "plans", "monthly", "annual", "status",
+                "renew", "support"):
+        app.add_handler(CommandHandler(cmd, on_text))
     app.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, on_text))
     print("Telegram bot running (polling)...")
     app.run_polling()

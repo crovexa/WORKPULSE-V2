@@ -1,0 +1,35 @@
+Solve UI Problem using AI with Minimal Prompts:
+
+a. Given a broken UI (layout or styling issue), fix it using AI assistance.
+
+b. Reduce prompt size step-by-step and document improvements.
+
+Step 1: Create the broken webpage
+Create a file named BROKENPAGE.html
+
+Copy the following code:
+
+Consider the given sample webpage containing a header, navigation menu, content section and button.
+
+The webpage has the following problems:
+1. Header text is not properly aligned.
+2. Navigation links are displayed vertically.
+3. Content is not centred.
+4. Button is not properly styled.
+5. The page does not look attractive.
+
+Experiment 1: Long prompt
+Prompt given to AI:
+I have created a webpage using HTML and CSS. The webpage has a header, navigation menu, content section and a button. The navigation links are appearing vertically instead of horizontally. The content section is not centred, the header needs proper alignment, and the button does not have proper styling. Please correct the CSS, improve the overall appearance, add suitable spacing, colours and make the webpage responsive for mobile devices. Do not change the HTML structure.
+
+Experiment 2: Medium-sized prompt (Now reduce the prompt size)
+
+Prompt given to AI:Fix the alignment, navigation, spacing and button styling in this HTML/CSS webpage. Make it responsive.
+
+Experiment 3: Short prompt (Reduce the prompt further)
+
+Prompt given to AI: Fix this broken UI and make it responsive.
+
+Experiment 4: Minimal prompt (Try using only two words)
+Prompt given to AI: Fix UI.
+

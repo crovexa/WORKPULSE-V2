@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Scales Men Live Tracking — Savi Nutrition</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green-dark:#0b3d2e;
+    --green-mid:#0f5132;
+    --green-accent:#16a34a;
+    --green-light:#e8f5ee;
+    --blue:#2563eb;
+    --blue-light:#e6edfd;
+    --orange:#f59e0b;
+    --orange-light:#fef3e0;
+    --red:#ef4444;
+    --red-light:#fde9e9;
+    --ink:#1c2530;
+    --muted:#6b7686;
+    --line:#e7ebef;
+    --bg:#f4f6f8;
+    --card:#ffffff;
+    --radius:14px;
+    --shadow:0 2px 10px rgba(16,24,40,.06);
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:'Inter',sans-serif;background:var(--bg);color:var(--ink);}
+  h1,h2,h3{font-family:'Poppins',sans-serif;margin:0;}
+
+  /* ---------- LAYOUT ---------- */
+  .app{display:grid;grid-template-columns:250px 1fr;min-height:100vh;}
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{background:linear-gradient(180deg,var(--green-dark),#08281e);color:#dff3e7;padding:22px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 26px;}
+  .brand .leaf{width:34px;height:34px;border-radius:9px;background:#e9f7ee;display:flex;align-items:center;justify-content:center;font-size:18px;}
+  .brand h1{font-size:16px;color:#fff;letter-spacing:.3px;}
+  .brand p{margin:0;font-size:11px;color:#9fd6b6;}
+  nav ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;}
+  nav a{display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:10px;color:#c9e8d7;text-decoration:none;font-size:14px;font-weight:500;transition:.15s;}
+  nav a:hover{background:rgba(255,255,255,.06);color:#fff;}
+  nav a.active{background:#ffffff;color:var(--green-dark);font-weight:600;box-shadow:var(--shadow);}
+  nav .ic{width:18px;text-align:center;font-size:15px;}
+  nav .divider{height:1px;background:rgba(255,255,255,.08);margin:10px 4px;}
+
+  /* ---------- TOPBAR ---------- */
+  .topbar{background:#fff;border-bottom:1px solid var(--line);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:5;}
+  .burger{font-size:18px;color:var(--muted);cursor:pointer;}
+  .top-right{display:flex;align-items:center;gap:18px;}
+  .bell{position:relative;font-size:18px;color:var(--muted);cursor:pointer;}
+  .bell .dot{position:absolute;top:-2px;right:-2px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid #fff;}
+  .profile{display:flex;align-items:center;gap:10px;cursor:pointer;}
+  .profile .avatar{width:34px;height:34px;border-radius:50%;background:#dfe4ea;display:flex;align-items:center;justify-content:center;color:#7a8494;font-size:15px;}
+  .profile .info{line-height:1.25;}
+  .profile .info .name{font-size:13px;font-weight:600;}
+  .profile .info .role{font-size:11px;color:var(--muted);}
+  .profile .chev{color:var(--muted);font-size:11px;}
+
+  /* ---------- MAIN ---------- */
+  main{padding:24px 28px 40px;}
+  .page-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:14px;}
+  .page-head .title-row{display:flex;align-items:center;gap:10px;}
+  .page-head .pin-badge{width:34px;height:34px;border-radius:10px;background:var(--green-light);color:var(--green-accent);display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .page-head h2{font-size:21px;}
+  .page-head p{margin:2px 0 0;color:var(--muted);font-size:13px;}
+  .refresh-toggle{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;box-shadow:var(--shadow);font-size:13px;color:var(--ink);}
+  .switch{width:38px;height:21px;border-radius:20px;background:var(--green-accent);position:relative;cursor:pointer;transition:.2s;}
+  .switch.off{background:#cfd6dd;}
+  .switch::after{content:'';position:absolute;top:2px;left:19px;width:17px;height:17px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25);}
+  .switch.off::after{left:2px;}
+
+  /* stat cards */
+  .stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:22px;}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:16px 18px;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);cursor:pointer;transition:.15s;}
+  .stat:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,24,40,.09);}
+  .stat.active{outline:2px solid var(--green-accent);outline-offset:-2px;}
+  .stat .icon{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;flex-shrink:0;}
+  .stat .label{font-size:12.5px;color:var(--muted);margin-bottom:2px;}
+  .stat .value{font-size:20px;font-weight:700;}
+  .ic-total{background:var(--green-accent);}
+  .ic-onduty{background:#14b8a6;}
+  .ic-transit{background:var(--blue);}
+  .ic-customer{background:var(--orange);}
+  .ic-offline{background:var(--red);}
+
+  /* content grid */
+  .content-grid{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;align-items:start;}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--line);}
+  .panel-head h3{font-size:15px;}
+  .panel-head a{font-size:12.5px;color:var(--green-accent);text-decoration:none;font-weight:600;}
+
+  /* map */
+  .map-wrap{position:relative;height:520px;background:
+      linear-gradient(0deg, rgba(0,0,0,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px),
+      #eef1e8;
+    background-size:34px 34px,34px 34px, auto;
+    overflow:hidden;
+  }
+  .map-wrap svg.roads{position:absolute;inset:0;width:100%;height:100%;}
+  .map-city-label{position:absolute;left:50%;top:50%;transform:translate(-50%,-40%);text-align:center;pointer-events:none;}
+  .map-city-label .en{font-size:26px;font-weight:700;color:#c8cec0;font-family:'Poppins',sans-serif;}
+  .map-city-label .kn{font-size:15px;color:#c8cec0;margin-top:2px;}
+  .area-label{position:absolute;font-size:10.5px;color:#9aa393;letter-spacing:.5px;font-weight:600;pointer-events:none;}
+
+  .pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;display:flex;flex-direction:column;align-items:center;transition:.15s;z-index:2;}
+  .pin.dim{opacity:.18;pointer-events:none;}
+  .pin.highlight .pin-head{box-shadow:0 0 0 6px rgba(22,163,74,.25);}
+  .pin-head{width:40px;height:40px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.25);border:2px solid #fff;overflow:hidden;}
+  .pin-head img{width:100%;height:100%;object-fit:cover;transform:rotate(45deg) scale(1.4);}
+  .pin-onduty .pin-head{background:#14b8a6;}
+  .pin-transit .pin-head{background:var(--blue);}
+  .pin-customer .pin-head{background:var(--orange);}
+  .pin-offline .pin-head{background:var(--red);}
+  .pin-card{margin-top:6px;background:#fff;border-radius:8px;padding:5px 10px;box-shadow:0 3px 10px rgba(0,0,0,.15);white-space:nowrap;text-align:center;}
+  .pin-card .pn{font-size:12px;font-weight:700;color:var(--ink);}
+  .pin-card .ps{font-size:10.5px;font-weight:600;}
+  .ps-onduty{color:#0f9488;} .ps-transit{color:var(--blue);} .ps-customer{color:var(--orange);} .ps-offline{color:var(--red);}
+
+  .map-controls{position:absolute;right:14px;top:14px;display:flex;flex-direction:column;gap:8px;z-index:3;}
+  .map-controls button{width:34px;height:34px;background:#fff;border:1px solid var(--line);border-radius:8px;cursor:pointer;font-size:15px;box-shadow:var(--shadow);}
+  .map-controls .expand{margin-bottom:2px;}
+  .zoom-group{background:#fff;border:1px solid var(--line);border-radius:8px;overflow:hidden;box-shadow:var(--shadow);}
+  .zoom-group button{border-radius:0;border:none;border-bottom:1px solid var(--line);}
+  .zoom-group button:last-child{border-bottom:none;}
+
+  .legend{position:absolute;left:14px;bottom:14px;background:#fff;border:1px solid var(--line);border-radius:9px;padding:9px 14px;display:flex;gap:16px;font-size:12px;box-shadow:var(--shadow);z-index:3;}
+  .legend span{display:flex;align-items:center;gap:6px;color:var(--ink);font-weight:500;}
+  .legend .dot{width:9px;height:9px;border-radius:50%;}
+
+  /* list panel */
+  .search-box{margin:14px 16px 8px;position:relative;}
+  .search-box input{width:100%;padding:10px 34px 10px 34px;border:1px solid var(--line);border-radius:9px;font-size:13px;outline:none;}
+  .search-box input:focus{border-color:var(--green-accent);}
+  .search-box .sic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;}
+  .filter-btn{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:26px;height:26px;border:1px solid var(--line);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--muted);cursor:pointer;}
+
+  .list{max-height:430px;overflow-y:auto;padding:4px 10px 12px;}
+  .person{display:flex;align-items:center;gap:11px;padding:11px 8px;border-radius:10px;cursor:pointer;transition:.12s;}
+  .person:hover{background:#f6f8f7;}
+  .person.selected{background:var(--green-light);}
+  .person .ph{width:42px;height:42px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1px solid var(--line);}
+  .person .pd{flex:1;min-width:0;}
+  .person .pname{font-size:13.5px;font-weight:600;}
+  .person .pstat{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:4px;margin-left:2px;}
+  .person .pstat .dt{width:7px;height:7px;border-radius:50%;}
+  .person .ploc{font-size:11.5px;color:var(--muted);margin-top:1px;}
+  .person .pupd{font-size:10.5px;color:#a2acb8;margin-top:1px;}
+  .person .actions{display:flex;gap:6px;}
+  .person .actions button{width:28px;height:28px;border-radius:7px;border:1px solid var(--green-accent);background:#fff;color:var(--green-accent);font-size:12px;cursor:pointer;}
+  .person .actions button:hover{background:var(--green-light);}
+  .empty-msg{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px;}
+
+  /* activities */
+  .activities{margin-top:18px;}
+  table{width:100%;border-collapse:collapse;font-size:13px;}
+  th{text-align:left;padding:12px 18px;color:var(--muted);font-weight:600;font-size:12px;border-bottom:1px solid var(--line);}
+  td{padding:13px 18px;border-bottom:1px solid var(--line);}
+  tr:last-child td{border-bottom:none;}
+  .status-pill{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12.5px;}
+  .status-pill .dt{width:7px;height:7px;border-radius:50%;}
+
+  @media (max-width:1100px){
+    .content-grid{grid-template-columns:1fr;}
+    .stats{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:720px){
+    .app{grid-template-columns:1fr;}
+    .sidebar{display:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="leaf">🌿</div>
+      <div>
+        <h1>SAVI NUTRITION</h1>
+        <p>Better Nutrition, Better Life</p>
+      </div>
+    </div>
+    <nav>
+      <ul>
+        <li><a href="#"><span class="ic">🏠</span> Dashboard</a></li>
+        <li><a href="#"><span class="ic">📦</span> Products</a></li>
+        <li><a href="#"><span class="ic">📈</span> Production Update</a></li>
+        <li><a href="#"><span class="ic">📄</span> View Orders</a></li>
+        <li><a href="#"><span class="ic">🧾</span> Allocate Orders</a></li>
+        <li><a href="#"><span class="ic">🚚</span> Delivery Allocation</a></li>
+        <li><a href="#" class="active"><span class="ic">📍</span> Scales Men Tracking</a></li>
+        <li><a href="#"><span class="ic">🗃️</span> View Inventories</a></li>
+        <li><a href="#"><span class="ic">📊</span> Reports</a></li>
+        <li><a href="#"><span class="ic">🔔</span> Notifications</a></li>
+        <li><a href="#"><span class="ic">⚙️</span> Settings</a></li>
+        <div class="divider"></div>
+        <li><a href="#"><span class="ic">↩️</span> Logout</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div>
+    <header class="topbar">
+      <div class="burger">☰</div>
+      <div class="top-right">
+        <div class="bell">🔔<span class="dot"></span></div>
+        <div class="profile">
+          <div class="avatar">👤</div>
+          <div class="info">
+            <div class="name">Inventory Team</div>
+            <div class="role">Admin</div>
+          </div>
+          <div class="chev">▾</div>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="page-head">
+        <div class="title-row">
+          <div class="pin-badge">📍</div>
+          <div>
+            <h2>Scales Men Live Tracking</h2>
+            <p>Track all scales men in real-time on map and view their current activities.</p>
+          </div>
+        </div>
+        <div class="refresh-toggle">
+          <span>⟳ Auto Refresh</span>
+          <div class="switch" id="refreshSwitch"></div>
+        </div>
+      </div>
+
+      <!-- MAP + LIST -->
+      <div class="content-grid">
+        <div class="panel">
+          <div class="panel-head"><h3>Live Location Map</h3></div>
+          <div class="map-wrap" id="mapWrap">
+            <svg class="roads" viewBox="0 0 100 100" preserveAspectRatio="none">
+              <path d="M0,30 L100,22" stroke="#d8dccb" stroke-width="0.8" fill="none"/>
+              <path d="M0,55 L100,60" stroke="#d8dccb" stroke-width="0.8" fill="none"/>
+              <path d="M20,0 L28,100" stroke="#d8dccb" stroke-width="0.8" fill="none"/>
+              <path d="M70,0 L64,100" stroke="#d8dccb" stroke-width="0.8" fill="none"/>
+              <path d="M0,75 L100,80" stroke="#e6c66b" stroke-width="1.1" fill="none"/>
+              <path d="M45,0 L45,100" stroke="#e6c66b" stroke-width="1.1" fill="none"/>
+            </svg>
+            <div class="map-city-label"><div class="en">Bengaluru</div><div class="kn">ಬೆಂಗಳೂರು</div></div>
+            <div class="area-label" style="left:8%;top:12%;">YELAHANKA</div>
+            <div class="area-label" style="left:30%;top:6%;">HENNUR</div>
+            <div class="area-label" style="left:75%;top:15%;">KRISHNARAJAPURA</div>
+            <div class="area-label" style="left:4%;top:60%;">BANASHANKARI</div>
+            <div class="area-label" style="left:22%;top:70%;">JAYANAGAR</div>
+            <div class="area-label" style="left:62%;top:58%;">HSR LAYOUT</div>
+            <div class="area-label" style="left:80%;top:70%;">BOMMASANDRA</div>
+            <div class="map-controls">
+              <button class="expand" title="Expand">⛶</button>
+              <div class="zoom-group"><button title="Zoom in">+</button><button title="Zoom out">−</button></div>
+            </div>
+            <div class="legend">
+              <span><span class="dot" style="background:#14b8a6"></span>On Duty (<span id="legOnDuty">0</span>)</span>
+              <span><span class="dot" style="background:var(--blue)"></span>In Transit (<span id="legTransit">0</span>)</span>
+              <span><span class="dot" style="background:var(--orange)"></span>At Customer (<span id="legCustomer">0</span>)</span>
+              <span><span class="dot" style="background:var(--red)"></span>Offline (<span id="legOffline">0</span>)</span>
+            </div>
+            <!-- pins injected by JS -->
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head"><h3>Scales Men List</h3></div>
+          <div class="search-box">
+            <span class="sic">🔍</span>
+            <input type="text" id="searchInput" placeholder="Search scales men...">
+            <div class="filter-btn">▾</div>
+          </div>
+          <div class="list" id="peopleList"></div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+</div>
+
+<script>
+/* ---------------- DATA ---------------- */
+const STATUS_META = {
+  "On Duty":     {cls:"onduty",   dotColor:"#14b8a6"},
+  "In Transit":  {cls:"transit",  dotColor:"#2563eb"},
+  "At Customer": {cls:"customer", dotColor:"#f59e0b"},
+  "Offline":     {cls:"offline",  dotColor:"#ef4444"},
+};
+
+const people = [
+  {id:1,  name:"Suresh Kumar", status:"On Duty",     location:"Koramangala, Bengaluru", updated:"2 mins ago", x:60, y:52, img:33},
+  {id:2,  name:"Manoj Patel",  status:"At Customer",  location:"HSR Layout, Bengaluru",  updated:"1 min ago",  x:35, y:48, img:12},
+  {id:3,  name:"Ramesh Yadav", status:"In Transit",   location:"Marathahalli, Bengaluru",updated:"1 min ago",  x:68, y:32, img:15},
+  {id:4,  name:"Arun Kumar",   status:"In Transit",   location:"Whitefield, Bengaluru",  updated:"3 mins ago", x:82, y:65, img:22},
+  {id:5,  name:"Kiran Babu",   status:"On Duty",      location:"Jayanagar, Bengaluru",   updated:"2 mins ago", x:32, y:66, img:14},
+  {id:6,  name:"Vikram Singh", status:"Offline",      location:"Bommasandra, Bengaluru", updated:"30 mins ago",x:60, y:70, img:51},
+  {id:7,  name:"Deepak Rao",   status:"On Duty",      location:"Indiranagar, Bengaluru", updated:"4 mins ago", x:74, y:44, img:19},
+  {id:8,  name:"Naveen S",     status:"On Duty",      location:"Malleshwaram, Bengaluru",updated:"6 mins ago", x:26, y:33, img:8},
+  {id:9,  name:"Prakash M",    status:"On Duty",      location:"Basavanagudi, Bengaluru",updated:"5 mins ago", x:22, y:58, img:26},
+  {id:10, name:"Santosh K",    status:"On Duty",      location:"RT Nagar, Bengaluru",    updated:"3 mins ago", x:44, y:20, img:17},
+  {id:11, name:"Harish V",     status:"On Duty",      location:"Banashankari, Bengaluru",updated:"7 mins ago", x:12, y:75, img:29},
+  {id:12, name:"Mahesh N",     status:"On Duty",      location:"Rajajinagar, Bengaluru", updated:"2 mins ago", x:18, y:44, img:24},
+  {id:13, name:"Vinay T",      status:"In Transit",   location:"Electronic City, Bengaluru",updated:"1 min ago",x:55, y:88, img:9},
+  {id:14, name:"Ganesh P",     status:"In Transit",   location:"Yelahanka, Bengaluru",   updated:"4 mins ago", x:14, y:14, img:11},
+  {id:15, name:"Ravi Shankar", status:"At Customer",  location:"BTM Layout, Bengaluru",  updated:"2 mins ago", x:46, y:63, img:13},
+  {id:16, name:"Ashok D",      status:"At Customer",  location:"JP Nagar, Bengaluru",    updated:"5 mins ago", x:38, y:80, img:31},
+  {id:17, name:"Karthik R",    status:"At Customer",  location:"Sarjapur Road, Bengaluru",updated:"3 mins ago",x:88, y:50, img:16},
+  {id:18, name:"Sunil Kumar",  status:"Offline",      location:"Marathahalli, Bengaluru",updated:"45 mins ago",x:78, y:28, img:6},
+];
+
+let activeFilter = "all";
+let selectedId = null;
+
+/* ---------------- RENDER ---------------- */
+function statusDotClass(status){ return STATUS_META[status].cls; }
+
+function updateStats(){
+  const counts = {total: people.length, "On Duty":0, "In Transit":0, "At Customer":0, "Offline":0};
+  people.forEach(p => counts[p.status]++);
+  document.getElementById('legOnDuty').textContent = counts["On Duty"];
+  document.getElementById('legTransit').textContent = counts["In Transit"];
+  document.getElementById('legCustomer').textContent = counts["At Customer"];
+  document.getElementById('legOffline').textContent = counts["Offline"];
+}
+
+function renderPins(filtered){
+  document.querySelectorAll('.pin').forEach(p=>p.remove());
+  const wrap = document.getElementById('mapWrap');
+  const filteredIds = new Set(filtered.map(p=>p.id));
+  people.forEach(p=>{
+    const meta = STATUS_META[p.status];
+    const pin = document.createElement('div');
+    pin.className = 'pin pin-' + meta.cls;
+    pin.style.left = p.x + '%';
+    pin.style.top = p.y + '%';
+    pin.dataset.id = p.id;
+    if(!filteredIds.has(p.id)) pin.classList.add('dim');
+    if(selectedId === p.id) pin.classList.add('highlight');
+    pin.innerHTML = `
+      <div class="pin-head"><img src="https://i.pravatar.cc/80?img=${p.img}" alt=""></div>
+      <div class="pin-card"><div class="pn">${p.name}</div></div>
+    `;
+    pin.addEventListener('click', ()=>{ selectedId = p.id; render(); scrollToPerson(p.id); });
+    wrap.appendChild(pin);
+  });
+}
+
+function renderList(filtered){
+  const list = document.getElementById('peopleList');
+  list.innerHTML = '';
+  if(filtered.length === 0){
+    list.innerHTML = `<div class="empty-msg">No scales men match this search / filter.</div>`;
+    return;
+  }
+  filtered.forEach(p=>{
+    const meta = STATUS_META[p.status];
+    const row = document.createElement('div');
+    row.className = 'person' + (selectedId === p.id ? ' selected' : '');
+    row.dataset.id = p.id;
+    row.innerHTML = `
+      <img class="ph" src="https://i.pravatar.cc/80?img=${p.img}" alt="">
+      <div class="pd">
+        <div class="pname">${p.name}</div>
+        <div class="ploc">${p.location}</div>
+        <div class="pstat" style="color:${meta.dotColor}"><span class="dt" style="background:${meta.dotColor}"></span>${p.status}</div>
+      </div>
+      <div class="actions">
+        <button title="Call" onclick="event.stopPropagation(); alert('Calling ${p.name}...')">📞</button>
+        <button title="Locate" onclick="event.stopPropagation(); locateOnMap(${p.id})">➤</button>
+      </div>
+    `;
+    row.addEventListener('click', ()=>{ selectedId = p.id; render(); });
+    list.appendChild(row);
+  });
+}
+
+function getFiltered(){
+  const query = document.getElementById('searchInput').value.trim().toLowerCase();
+  return people.filter(p=>{
+    const matchesFilter = activeFilter === 'all' || p.status === activeFilter;
+    const matchesSearch = !query || p.name.toLowerCase().includes(query) || p.location.toLowerCase().includes(query);
+    return matchesFilter && matchesSearch;
+  });
+}
+
+function render(){
+  const filtered = getFiltered();
+  renderList(filtered);
+  renderPins(filtered);
+}
+
+function locateOnMap(id){
+  selectedId = id;
+  render();
+  document.getElementById('mapWrap').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+function scrollToPerson(id){
+  const el = document.querySelector(`.person[data-id="${id}"]`);
+  if(el) el.scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+/* ---------------- EVENTS ---------------- */
+document.getElementById('searchInput').addEventListener('input', render);
+
+const refreshSwitch = document.getElementById('refreshSwitch');
+let autoRefreshOn = true;
+let refreshTimer = null;
+refreshSwitch.addEventListener('click', ()=>{
+  autoRefreshOn = !autoRefreshOn;
+  refreshSwitch.classList.toggle('off', !autoRefreshOn);
+  if(autoRefreshOn) startAutoRefresh(); else clearInterval(refreshTimer);
+});
+function startAutoRefresh(){
+  clearInterval(refreshTimer);
+  refreshTimer = setInterval(()=>{
+    // lightly nudge a random person's "updated" timestamp to simulate live tracking
+    const p = people[Math.floor(Math.random()*people.length)];
+    p.updated = "just now";
+    render();
+  }, 6000);
+}
+
+/* ---------------- INIT ---------------- */
+updateStats();
+render();
+startAutoRefresh();
+</script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!doctype html><html><head><meta charset="utf-8">
+<title>WorkPulse Dashboard</title>
+<style>
+ body{font-family:'Segoe UI',system-ui,sans-serif;margin:0;background:#f4f6fb;color:#1f2a44}
+ header{background:#1f2a44;color:#fff;padding:22px 32px}
+ header h1{margin:0;font-size:22px} header p{margin:4px 0 0;opacity:.8;font-size:13px}
+ .wrap{max-width:980px;margin:24px auto;padding:0 20px}
+ .cards{display:flex;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+ .card{background:#fff;border-radius:12px;padding:18px 22px;box-shadow:0 1px 4px rgba(0,0,0,.06);flex:1;min-width:150px}
+ .card .big{font-size:30px;font-weight:700;color:#2d6cdf}
+ .panel{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:22px;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+ .panel h2{margin:0 0 14px;font-size:15px;color:#2d6cdf}
+ .row{display:flex;align-items:center;margin:7px 0;gap:12px}
+ .label{width:200px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .track{flex:1;background:#eef2fb;border-radius:6px;height:16px;overflow:hidden}
+ .fill{background:linear-gradient(90deg,#2d6cdf,#38d39f);height:100%}
+ .val{width:70px;text-align:right;font-size:12px;color:#6b7280}
+ table{width:100%;border-collapse:collapse;font-size:13px}
+ th,td{text-align:left;padding:9px 10px;border-bottom:1px solid #eef2fb}
+ th{color:#6b7280;font-weight:600}
+ .pill{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700}
+ .pill.ok{background:#dcfce7;color:#166534} .pill.off{background:#f1f5f9;color:#64748b}
+ .empty{color:#9aa4b2}
+ footer{text-align:center;color:#9aa4b2;font-size:12px;padding:16px}
+</style></head><body>
+<header><h1>WorkPulse Dashboard &mdash; Your Company</h1><p>Activity for 2026-11-02</p></header>
+<div class="wrap">
+  <div class="cards">
+    <div class="card"><div class="big">3</div><div>Laptops reporting</div></div>
+    <div class="card"><div class="big">3</div><div>Active now</div></div>
+    <div class="card"><div class="big">6</div><div>Apps seen</div></div>
+  </div>
+  <div class="panel"><h2>Most-used applications (all users)</h2>
+      <div class="row">
+        <div class="label" title="Chrome">Chrome</div>
+        <div class="track"><div class="fill" style="width:100.0%"></div></div>
+        <div class="val">167.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Excel">Excel</div>
+        <div class="track"><div class="fill" style="width:59.4%"></div></div>
+        <div class="val">99.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Code">Code</div>
+        <div class="track"><div class="fill" style="width:38.5%"></div></div>
+        <div class="val">64.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Outlook">Outlook</div>
+        <div class="track"><div class="fill" style="width:35.8%"></div></div>
+        <div class="val">60.0 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Word">Word</div>
+        <div class="track"><div class="fill" style="width:18.8%"></div></div>
+        <div class="val">31.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Slack">Slack</div>
+        <div class="track"><div class="fill" style="width:16.1%"></div></div>
+        <div class="val">27.0 min</div>
+      </div></div>
+  <div class="panel"><h2>Most-used browser tabs (all users)</h2>
+      <div class="row">
+        <div class="label" title="YouTube - Music">YouTube - Music</div>
+        <div class="track"><div class="fill" style="width:100.0%"></div></div>
+        <div class="val">25.0 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Company CRM - Leads">Company CRM - Leads</div>
+        <div class="track"><div class="fill" style="width:96.0%"></div></div>
+        <div class="val">24.0 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Stack Overflow - Python">Stack Overflow - Python</div>
+        <div class="track"><div class="fill" style="width:96.0%"></div></div>
+        <div class="val">24.0 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Gmail - Inbox">Gmail - Inbox</div>
+        <div class="track"><div class="fill" style="width:94.0%"></div></div>
+        <div class="val">23.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="LinkedIn - Feed">LinkedIn - Feed</div>
+        <div class="track"><div class="fill" style="width:86.0%"></div></div>
+        <div class="val">21.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Google Sheets - Budget">Google Sheets - Budget</div>
+        <div class="track"><div class="fill" style="width:78.0%"></div></div>
+        <div class="val">19.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="WhatsApp Web">WhatsApp Web</div>
+        <div class="track"><div class="fill" style="width:62.0%"></div></div>
+        <div class="val">15.5 min</div>
+      </div>
+      <div class="row">
+        <div class="label" title="Jira - Sprint board">Jira - Sprint board</div>
+        <div class="track"><div class="fill" style="width:58.0%"></div></div>
+        <div class="val">14.5 min</div>
+      </div></div>
+  <div class="panel"><h2>Per user</h2>
+    <table><tr><th>User</th><th>Laptop</th><th>Status</th><th>Minutes</th><th>Top app</th><th>Top tab</th></tr>
+    <tr><td>Priya N</td><td>DESIGN-LAP-03</td><td><span class='pill ok'>ACTIVE</span></td><td>150</td><td>Chrome</td><td>Gmail - Inbox</td></tr><tr><td>Asha R</td><td>HR-LAP-01</td><td><span class='pill ok'>ACTIVE</span></td><td>150</td><td>Chrome</td><td>Stack Overflow - Python</td></tr><tr><td>Vikram S</td><td>SALES-LAP-02</td><td><span class='pill ok'>ACTIVE</span></td><td>150</td><td>Chrome</td><td>YouTube - Music</td></tr></table>
+  </div>
+</div>
+<footer>Generated by WorkPulse &middot; transparent monitoring &middot; no database, no server</footer>
+</body></html>
