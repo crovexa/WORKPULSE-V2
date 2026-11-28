@@ -89,3 +89,44 @@ def activity_live(limit: int = 25, db: Session = Depends(get_db),
 
     items.sort(key=lambda x: x["ts"], reverse=True)
     return items[:limit]
+
+
+@router.get("/activity/records")
+def activity_records(device: str = "", day: str = "", limit: int = 200,
+                     db: Session = Depends(get_db), user: User = Depends(current_user)):
+    """Per-device history for the HR console worker-detail view.
+
+    Merges app sessions + browser + agent events for one device (optionally one
+    day), newest first. `device` is the device identity (e.g. USER@HOST).
+    """
+    org = tenant_org(user)
+    limit = max(1, min(int(limit), 1000))
+    dev = db.query(Device).filter(Device.organization_id == org,
+                                  Device.identity == device).first()
+    if not dev:
+        return []
+    items: list[dict] = []
+
+    q = db.query(ApplicationSession)
+    q = q.filter(ApplicationSession.organization_id == org,
+                 ApplicationSession.device_id == dev.device_id)
+    if day:
+        q = q.filter(ApplicationSession.day == day)
+    for s in q.order_by(ApplicationSession.session_id.desc()).limit(limit).all():
+        items.append({"ts": s.day, "type": "app", "app": s.app,
+                      "detail": f"{s.duration_secs}s"})
+
+    for b in db.query(BrowserEvent).filter(BrowserEvent.organization_id == org,
+                                           BrowserEvent.device_id == dev.device_id)\
+            .order_by(BrowserEvent.event_id.desc()).limit(limit).all():
+        items.append({"ts": b.ts.isoformat() if b.ts else "", "type": b.kind,
+                      "app": "Browser", "detail": b.title or b.detail})
+
+    for e in db.query(AgentEvent).filter(AgentEvent.organization_id == org,
+                                         AgentEvent.device_id == dev.device_id)\
+            .order_by(AgentEvent.event_id.desc()).limit(limit).all():
+        items.append({"ts": e.ts.isoformat() if e.ts else "", "type": "event",
+                      "app": e.event_type, "detail": ""})
+
+    items.sort(key=lambda x: x["ts"], reverse=True)
+    return items[:limit]
