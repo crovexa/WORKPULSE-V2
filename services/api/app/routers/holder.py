@@ -116,16 +116,26 @@ def block_admin(user_id: int, body: OrgStatusIn, db: Session = Depends(get_db),
     return {"ok": True, "user_id": user_id, "status": u.status}
 
 
+@router.get("/maintenance")
+def get_maintenance(_: User = Depends(_holder)):
+    """Current maintenance state (persisted)."""
+    from ..store import get_json
+    st = get_json("maintenance", {"enabled": False, "scope": "", "window": ""})
+    return st
+
+
 @router.post("/maintenance")
 def maintenance(body: dict, db: Session = Depends(get_db), holder: User = Depends(_holder)):
     """Authorized maintenance state - notice, scope, time window, audited.
 
-    In a full deployment this flips a global flag the agents/admins read to show
-    a maintenance notice. Stored as an audit record + in-memory marker here.
+    Persisted so all agents/admins see a consistent state. Toggling requires the
+    holder role and is always written to the audit trail.
     """
+    from ..store import set_json
     enabled = bool(body.get("enabled", True))
     scope = str(body.get("scope", "all"))[:80]
     window = str(body.get("window", ""))[:80]
+    set_json("maintenance", {"enabled": enabled, "scope": scope, "window": window})
     audit(db, holder.email, "maintenance.on" if enabled else "maintenance.off",
           scope, window)
     return {"ok": True, "enabled": enabled, "scope": scope, "window": window}

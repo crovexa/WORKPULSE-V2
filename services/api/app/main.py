@@ -10,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import Base, engine
+from . import store  # noqa: F401 - register Setting table
 from .routers import (
     agents,
     audit,

@@ -92,3 +92,108 @@ async def webhook(request: Request, db: Session = Depends(get_db),
     db.add(pay)
     db.commit()
     return {"ok": True, "status": pay.status}
+
+
+@router.post("/verify-txn")
+def verify_txn(body: dict, db: Session = Depends(get_db)):
+    """Manual verification (Telegram QR flow): the customer submits the bank/QR
+    transaction id (UTR/reference). The holder later confirms it in the portal.
+
+    For the QR flow there is no signed gateway webhook, so activation happens
+    after the transaction id is recorded and confirmed. This endpoint records the
+    txn id against the latest pending order of the organization and, when
+    `confirm` is true (holder/admin action), activates exactly once.
+    """
+    txn = str(body.get("txn_id", "")).strip()[:120]
+    org_id = body.get("organization_id")
+    confirm = bool(body.get("confirm", False))
+    if not txn:
+        raise HTTPException(status_code=400, detail="txn_id required")
+
+    # find the most recent pending payment (optionally scoped to an org)
+    q = db.query(Payment).filter(Payment.status == "pending")
+    if org_id:
+        q = q.filter(Payment.organization_id == int(org_id))
+    pay = q.order_by(Payment.payment_id.desc()).first()
+    if not pay:
+        # QR/Telegram flow: no authenticated checkout happened, so create a
+        # pending order from the supplied plan/seats (first org by default).
+        from ..models import Organization
+        if not org_id:
+            org = db.query(Organization).order_by(Organization.organization_id).first()
+            if not org:
+                raise HTTPException(status_code=400, detail="no organization exists")
+            org_id = org.organization_id
+        plan = str(body.get("plan", "monthly"))[:20]
+        seats = max(1, int(body.get("seats", 1) or 1))
+        q2 = subscriptions.PRICING.get(plan, subscriptions.PRICING["monthly"])
+        pay = Payment(organization_id=int(org_id), provider="qr",
+                      reference="", order_id=f"order_{uuid.uuid4().hex[:16]}",
+                      amount=round(q2["unit_price"] * seats, 2), status="pending",
+                      seats=seats, plan=plan)
+        db.add(pay)
+        db.flush()
+
+    pay.reference = txn                              # store the UTR/transaction id
+    if confirm:
+        if pay.status == "paid":
+            return {"ok": True, "already_processed": True, "payment_id": pay.payment_id}
+        pay.status = "paid"
+        pay.verified_at = dt.datetime.now(dt.timezone.utc)
+        db.add(pay)
+        db.commit()
+        sub = subscriptions.activate(db, pay.organization_id, pay.plan or "monthly",
+                                     pay.seats or 1)
+        audit(db, "holder", "payment.verified", txn, organization_id=pay.organization_id)
+        return {
+            "ok": True, "activated": True, "payment_id": pay.payment_id,
+            "amount": pay.amount, "currency": pay.currency, "txn_id": txn,
+            "plan": sub.plan, "seats": sub.seats,
+            "expiry": sub.end.isoformat(), "entitlement_id": sub.entitlement_id,
+        }
+    db.add(pay)
+    db.commit()
+    audit(db, "telegram-bot", "payment.txn_submitted", txn,
+          organization_id=pay.organization_id)
+    return {"ok": True, "recorded": True, "payment_id": pay.payment_id,
+            "message": "Transaction id recorded. Awaiting confirmation."}
+
+
+@router.get("/bill/{payment_id}")
+def bill(payment_id: int, db: Session = Depends(get_db)):
+    """Public bill/receipt PDF for a paid payment (sent by the Telegram bot)."""
+    import io
+    from fastapi.responses import StreamingResponse
+    from reportlab.lib.pagesizes import A4
+    from reportlab.pdfgen import canvas
+
+    pay = db.get(Payment, payment_id)
+    if not pay or pay.status != "paid":
+        raise HTTPException(status_code=404, detail="paid bill not found")
+    org = db.get(Organization, pay.organization_id)
+    buf = io.BytesIO()
+    c = canvas.Canvas(buf, pagesize=A4)
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(50, 790, "WorkPulse - Payment Receipt")
+    c.setFont("Helvetica", 11)
+    lines = [
+        f"Bill ID     : WP-BILL-{pay.payment_id}",
+        f"Organization: {org.name if org else pay.organization_id}",
+        f"Plan        : {pay.plan}",
+        f"Seats       : {pay.seats}",
+        f"Amount      : {pay.currency} {pay.amount}",
+        f"Provider    : {pay.provider}",
+        f"Reference   : {pay.reference}",
+        f"Paid at     : {pay.verified_at}",
+    ]
+    y = 750
+    for ln in lines:
+        c.drawString(50, y, ln)
+        y -= 20
+    c.setFont("Helvetica-Bold", 12)
+    c.drawString(50, y - 20, "Thank you for choosing WorkPulse.")
+    c.save()
+    buf.seek(0)
+    return StreamingResponse(buf, media_type="application/pdf",
+                             headers={"Content-Disposition":
+                                      f'attachment; filename="bill_{pay.payment_id}.pdf"'})

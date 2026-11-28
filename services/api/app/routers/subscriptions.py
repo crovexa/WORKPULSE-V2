@@ -48,8 +48,12 @@ def activate(db: Session, org_id: int, plan: str, seats: int) -> Subscription:
     existing = db.query(Subscription).filter(Subscription.organization_id == org_id,
                                              Subscription.status == "active").first()
     start = now
-    if existing and existing.end > now:
-        start = existing.end                       # renew: extend from current end
+    if existing and existing.end:
+        end = existing.end
+        if end.tzinfo is None:                     # DB may return naive datetimes
+            end = end.replace(tzinfo=dt.timezone.utc)
+        if end > now:
+            start = end                            # renew: extend from current end
         db.delete(existing)
     sub = Subscription(
         organization_id=org_id, plan=plan, seats=seats, start=start,
