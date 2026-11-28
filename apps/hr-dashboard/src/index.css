@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg1: #05070f;
+  --bg2: #0a1024;
+  --accent: #3b82f6;
+  --accent2: #60a5fa;
+  --neon: rgba(59, 130, 246, 0.5);
+}
+
+.theme-vampire {
+  --bg1: #0a0000;
+  --bg2: #1a0000;
+  --accent: #ef4444;
+  --accent2: #f87171;
+  --neon: rgba(239, 68, 68, 0.55);
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: radial-gradient(circle at 20% 20%, var(--bg2), var(--bg1));
+  color: #e5e7eb;
+  min-height: 100vh;
+}
+
+.glass {
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(14px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.35);
+}
+
+.glass-hover:hover {
+  box-shadow: 0 0 25px var(--neon);
+  border-color: var(--accent2);
+}
+
+.accent-text {
+  color: var(--accent2);
+}
+
+.btn-accent {
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 18px var(--neon);
+  transition: all 0.25s ease;
+}
+.btn-accent:hover {
+  box-shadow: 0 0 30px var(--neon);
+  transform: translateY(-1px);
+}
+
+.liquid-bar {
+  background: linear-gradient(90deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 12px var(--neon);
+  animation: liquid 2s ease-in-out infinite;
+}
+@keyframes liquid {
+  0%, 100% { opacity: 0.85; }
+  50% { opacity: 1; }
+}
+
+.sparkle {
+  animation: sparkle 1.4s ease-in-out infinite;
+}
+@keyframes sparkle {
+  0%, 100% { opacity: 0.3; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+.fade-in {
+  animation: fade 0.4s ease;
+}
+@keyframes fade {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}

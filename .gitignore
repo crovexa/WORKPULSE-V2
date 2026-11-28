@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.db
+*.sqlite
+services/api/.env
+
+# Node
+node_modules/
+dist/
+dist-ssr/
+*.local
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build / storage
+storage/
+*.log
+
+# V1 heavy / generated (regenerable - do not commit)
+work-V1/android-build/
+work-V1/hr-monitor/build/
+work-V1/hr-monitor/dist/
+work-V1/hr-monitor/**/__pycache__/
+work-V1/hr-monitor/.git/
+work-V1/hr-monitor/mobile/.gradle/
+work-V1/hr-monitor/mobile/app/build/
+work-V1/hr-monitor/mobile/build/
