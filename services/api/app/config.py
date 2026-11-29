@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     r2_bucket: str = ""
 
     # --- CORS ---
-    cors_origins: str = "http://localhost:5173,http://localhost:5174"
+    cors_origins: str = "http://localhost:5173"
 
 
 @lru_cache

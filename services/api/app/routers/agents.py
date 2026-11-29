@@ -1,5 +1,6 @@
 """Agent management: health inventory, controlled maintenance (holder only)."""
 import datetime as dt
+import json
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
@@ -9,6 +10,11 @@ from ..deps import audit, current_user
 from ..models import AgentHealth, User
 
 router = APIRouter(prefix="/api/agents", tags=["agents"])
+
+# In-memory mesh task queue (pending tasks per agent). A real multi-instance
+# deploy would back this with the DB; fine for single-node coordination.
+_TASKS: dict[str, list[dict]] = {}
+_TASK_LOCK = __import__("threading").Lock()
 
 
 @router.get("/")
@@ -59,3 +65,41 @@ def maintenance(agent_id: str, body: dict, db: Session = Depends(get_db),
           str(body.get("reason", "")), organization_id=a.organization_id)
     return {"ok": True, "agent_id": agent_id, "action": action,
             "note": "queued for the agent's next check-in"}
+
+
+# --------------------------------------------------------------------------- mesh
+def _new_task_id() -> str:
+    import uuid
+    return uuid.uuid4().hex[:12]
+
+
+@router.post("/{agent_id}/tasks")
+def enqueue_task(agent_id: str, body: dict, db: Session = Depends(get_db),
+                 user: User = Depends(current_user)):
+    """Coordinator/holder enqueues a mesh task for an agent (collect/restart/...)."""
+    if user.role not in ("holder", "hr"):
+        raise HTTPException(status_code=403, detail="holder/hr role required")
+    action = str(body.get("action", "restart"))[:40]
+    task = {"task_id": _new_task_id(), "action": action,
+            "reason": str(body.get("reason", ""))[:200],
+            "created_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+    with _TASK_LOCK:
+        _TASKS.setdefault(agent_id, []).append(task)
+    audit(db, user.email, "agent.task", agent_id, action,
+          organization_id=user.organization_id)
+    return {"ok": True, "task_id": task["task_id"], "action": action}
+
+
+@router.get("/{agent_id}/tasks")
+def list_tasks(agent_id: str):
+    """Agent polls its pending mesh tasks (drains the queue)."""
+    with _TASK_LOCK:
+        tasks = _TASKS.get(agent_id, [])
+        _TASKS[agent_id] = []
+    return tasks
+
+
+@router.post("/{agent_id}/tasks/{task_id}/ack")
+def ack_task(agent_id: str, task_id: str, body: dict):
+    """Agent reports a task result (mesh observability)."""
+    return {"ok": True, "task_id": task_id, "result": body}

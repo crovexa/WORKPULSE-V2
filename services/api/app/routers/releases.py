@@ -14,6 +14,43 @@ from ..schemas import ReleaseCreate, ReleaseOut
 router = APIRouter(prefix="/api/releases", tags=["releases"])
 
 
+def _ver_tuple(v: str):
+    parts = []
+    for p in str(v or "0").split("."):
+        try:
+            parts.append(int(p))
+        except ValueError:
+            parts.append(0)
+    return tuple(parts)
+
+
+@router.get("/check")
+def check_update(platform: str = "windows", current: str = "0.0.0",
+                 db: Session = Depends(get_db)):
+    """Public self-update check for agents (no auth; returns latest release).
+
+    Agents call this with their platform + current version. If a newer release
+    exists (and current >= min_compatible), they get the download URL + sha256
+    to self-update. Returns {update_available, version, url, sha256, notes}.
+    """
+    rel = db.query(AgentRelease).filter(AgentRelease.platform == platform)\
+        .order_by(AgentRelease.release_id.desc()).first()
+    if not rel:
+        return {"update_available": False, "version": current}
+    newer = _ver_tuple(rel.version) > _ver_tuple(current)
+    compatible = _ver_tuple(current) >= _ver_tuple(rel.min_compatible or "0")
+    if not (newer and compatible):
+        return {"update_available": False, "version": current,
+                "latest": rel.version}
+    return {
+        "update_available": True,
+        "version": rel.version,
+        "url": f"/api/releases/{rel.release_id}/download",
+        "sha256": rel.sha256,
+        "notes": rel.notes,
+    }
+
+
 @router.get("/", response_model=list[ReleaseOut])
 def list_releases(db: Session = Depends(get_db), user: User = Depends(current_user)):
     return db.query(AgentRelease).order_by(AgentRelease.release_id.desc()).all()
