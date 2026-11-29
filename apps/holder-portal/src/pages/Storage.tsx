@@ -35,7 +35,7 @@ export default function Storage() {
       <div className="grid md:grid-cols-3 gap-4">
         <StatCard label="Used" value={gb(u.used_bytes)} accent />
         <StatCard label="Quota" value={gb(u.quota_bytes)} />
-        <StatCard label="Health" value={<Badge color="green">{u.health}</Badge>} />
+        <StatCard label="Health" value={<Badge color="good">{u.health}</Badge>} />
       </div>
       <Card title={`Usage ${u.used_percent}%`}>
         <ProgressBar percent={u.used_percent} />

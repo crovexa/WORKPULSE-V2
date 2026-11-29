@@ -41,3 +41,5 @@ work-V1/hr-monitor/.git/
 work-V1/hr-monitor/mobile/.gradle/
 work-V1/hr-monitor/mobile/app/build/
 work-V1/hr-monitor/mobile/build/
+# TS build cache
+*.tsbuildinfo

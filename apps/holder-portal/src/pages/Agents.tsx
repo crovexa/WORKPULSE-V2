@@ -46,7 +46,7 @@ export default function Agents() {
             a.organization_id,
             a.platform,
             a.version,
-            <Badge color={a.status === "healthy" ? "green" : "yellow"}>{a.status}</Badge>,
+            <Badge color={a.status === "healthy" ? "good" : "warn"}>{a.status}</Badge>,
             new Date(a.last_heartbeat).toLocaleString(),
             <button
               onClick={() => repair(a.agent_id)}

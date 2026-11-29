@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-type Theme = "dark" | "vampire";
+export type Theme = "dark" | "vampire" | "light";
 const Ctx = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({
   theme: "dark",
   setTheme: () => {},
@@ -11,7 +11,9 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     (localStorage.getItem("wp_theme") as Theme) || "dark"
   );
   useEffect(() => {
-    document.documentElement.classList.toggle("theme-vampire", theme === "vampire");
+    const root = document.documentElement;
+    root.classList.remove("theme-dark", "theme-vampire", "theme-light");
+    root.classList.add(`theme-${theme}`);
     localStorage.setItem("wp_theme", theme);
   }, [theme]);
   return <Ctx.Provider value={{ theme, setTheme }}>{children}</Ctx.Provider>;

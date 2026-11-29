@@ -95,7 +95,7 @@ export default function Admins() {
             a.email,
             a.role,
             a.organization_id ?? "-",
-            <Badge color={a.status === "active" ? "green" : "red"}>{a.status}</Badge>,
+            <Badge color={a.status === "active" ? "good" : "bad"}>{a.status}</Badge>,
             a.role === "holder" ? (
               "-"
             ) : (

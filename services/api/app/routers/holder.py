@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import audit, current_user, require_roles
+from . import subscriptions
+import datetime as dt
 from ..models import (
     AgentHealth,
     Device,
@@ -32,24 +34,64 @@ def _holder(user: User = Depends(require_roles("holder"))) -> User:
 @cached(ttl=6.0)
 def _dashboard_stats() -> dict:
     """Global holder stats. Cached briefly so the dashboard loads instantly
-    instead of waiting on 8 separate TiDB round-trips every poll."""
+    instead of waiting on many separate TiDB round-trips every poll."""
     from ..database import SessionLocal
     db = SessionLocal()
     try:
+        now = dt.datetime.now(dt.timezone.utc)
         orgs = db.query(Organization).count()
         admins = db.query(User).filter(User.role == "hr").count()
         employees = db.query(Employee).count()
         devices = db.query(Device).count()
         online = db.query(Device).filter(Device.status == "online").count()
+
         active_subs = db.query(Subscription).filter(Subscription.status == "active").count()
-        revenue = db.query(func.coalesce(func.sum(Payment.amount), 0.0))\
+        # expired = active-status subs whose end is in the past, plus status=='expired'
+        expired_subs = db.query(Subscription).filter(
+            Subscription.status == "expired").count()
+
+        # revenue totals + pending/failed counts
+        total_rev = db.query(func.coalesce(func.sum(Payment.amount), 0.0))\
             .filter(Payment.status == "paid").scalar() or 0.0
+        pending = db.query(Payment).filter(Payment.status == "pending").count()
+        failed = db.query(Payment).filter(Payment.status == "failed").count()
+        paid_count = db.query(Payment).filter(Payment.status == "paid").count()
+
+        # MRR: sum of active monthly-equivalent (annual/12) per active sub
+        mrr = 0.0
+        for s in db.query(Subscription).filter(Subscription.status == "active").all():
+            unit = subscriptions.PRICING.get(s.plan, subscriptions.PRICING["monthly"])["unit_price"]
+            monthly = unit if s.plan == "monthly" else unit / 12.0
+            mrr += monthly * (s.seats or 1)
+
         unhealthy = db.query(AgentHealth).filter(AgentHealth.status != "healthy").count()
+        total_agents = db.query(AgentHealth).count()
+
+        # 30-day revenue series (real)
+        series = []
+        for d in range(29, -1, -1):
+            day = (now - dt.timedelta(days=d)).date()
+            start = dt.datetime(day.year, day.month, day.day, tzinfo=dt.timezone.utc)
+            end = start + dt.timedelta(days=1)
+            amt = db.query(func.coalesce(func.sum(Payment.amount), 0.0))\
+                .filter(Payment.status == "paid",
+                        Payment.verified_at >= start,
+                        Payment.verified_at < end).scalar() or 0.0
+            series.append({"date": str(day), "amount": round(float(amt), 2)})
+
         return {
             "organizations": orgs, "admins": admins, "employees": employees,
             "devices": devices, "devices_online": online,
-            "active_subscriptions": active_subs, "revenue": revenue,
-            "agents_unhealthy": unhealthy,
+            "devices_offline": devices - online,
+            "active_subscriptions": active_subs,
+            "expired_subscriptions": expired_subs,
+            "revenue": round(float(total_rev), 2),
+            "mrr": round(float(mrr), 2),
+            "payments_pending": pending, "payments_failed": failed,
+            "payments_paid": paid_count,
+            "agents_total": total_agents, "agents_unhealthy": unhealthy,
+            "agents_online": total_agents - unhealthy,
+            "revenue_series": series,
         }
     finally:
         db.close()
@@ -170,3 +212,43 @@ def maintenance(body: dict, db: Session = Depends(get_db), holder: User = Depend
     audit(db, holder.email, "maintenance.on" if enabled else "maintenance.off",
           scope, window)
     return {"ok": True, "enabled": enabled, "scope": scope, "window": window}
+
+
+@router.get("/employees")
+def list_all_employees(db: Session = Depends(get_db), _=Depends(_holder)):
+    """All employees across every org (holder license view)."""
+    rows = db.query(Employee).order_by(Employee.employee_id).all()
+    return [
+        {"employee_id": e.employee_id, "organization_id": e.organization_id,
+         "name": e.name, "email": e.email, "team": e.team}
+        for e in rows
+    ]
+
+
+@router.get("/subscriptions")
+def list_all_subscriptions(db: Session = Depends(get_db), _=Depends(_holder)):
+    """All subscriptions across every org (holder subscription centre)."""
+    rows = db.query(Subscription).order_by(Subscription.subscription_id.desc()).all()
+    return [
+        {"subscription_id": s.subscription_id, "organization_id": s.organization_id,
+         "plan": s.plan, "seats": s.seats, "status": s.status,
+         "start": s.start.isoformat() if s.start else None,
+         "end": s.end.isoformat() if s.end else None,
+         "entitlement_id": s.entitlement_id}
+        for s in rows
+    ]
+
+
+@router.get("/payments")
+def list_all_payments(db: Session = Depends(get_db), _=Depends(_holder)):
+    """All payments across every org (holder finance centre)."""
+    rows = db.query(Payment).order_by(Payment.payment_id.desc()).all()
+    return [
+        {"payment_id": p.payment_id, "organization_id": p.organization_id,
+         "provider": p.provider, "order_id": p.order_id, "amount": p.amount,
+         "currency": p.currency, "status": p.status, "plan": p.plan,
+         "seats": p.seats, "reference": p.reference,
+         "created_at": p.created_at.isoformat() if p.created_at else None,
+         "verified_at": p.verified_at.isoformat() if p.verified_at else None}
+        for p in rows
+    ]
