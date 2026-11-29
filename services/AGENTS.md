@@ -38,3 +38,15 @@ alerts, audit, PDF reports. Run `python hr_console.py`.
 ## Mesh task dispatch
 `POST /api/agents/{agent_id}/tasks` `{"action":"collect"|"restart"}` (holder/hr).
 The agent drains it on its next loop and acks.
+
+## Telegram bots (two, separate tokens)
+- **Purchase bot** — `telegram-bot/bot.py` (env `TELEGRAM_BOT_TOKEN`). For HR /
+  new customers: plans, quote, pay, then receives bill + WorkPulse kit.
+- **Holder bot** — `telegram-bot/holder_bot.py` (env `TELEGRAM_HOLDER_BOT_TOKEN`).
+  For the holder (who receives the money): sign in with holder email + password,
+  then `/summary` (revenue/MRR/pending/failed/fleet), `/payments` (who paid, how
+  much, status), `/pending`, `/bill <id>` (download receipt PDF). JWT stays in
+  per-chat memory only. Falls back to a dry-run console when no token is set.
+
+Run either with `python bot.py` / `python holder_bot.py` (polling) once its token
+is set; `API_BASE` must point at the backend (default `http://127.0.0.1:8000`).
