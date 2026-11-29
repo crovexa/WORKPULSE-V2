@@ -33,6 +33,9 @@ class Settings(BaseSettings):
     payment_webhook_secret: str = ""
     telegram_bot_token: str = ""
     telegram_admin_ids: str = ""            # comma separated
+    # shared secret the Telegram purchase bot sends (X-Bot-Token) to use the
+    # customer register/search endpoints without a user login.
+    bot_service_token: str = "change-me-bot-token"
 
     # --- WorkPulse Pay (our own self-hosted UPI gateway) ---
     gateway_base_url: str = "http://127.0.0.1:6200"

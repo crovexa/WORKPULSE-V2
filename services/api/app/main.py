@@ -11,10 +11,12 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .database import Base, engine
 from . import store  # noqa: F401 - register Setting table
+from .migrate import run_migrations
 from .routers import (
     agents,
     audit,
     auth,
+    customers,
     employees,
     holder,
     ingestion,
@@ -26,6 +28,7 @@ from .routers import (
 )
 
 Base.metadata.create_all(bind=engine)
+run_migrations(engine)
 
 app = FastAPI(title=settings.app_name, version="2.0.0")
 
@@ -37,8 +40,8 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth, holder, employees, ingestion, subscriptions, payments,
-          reports, agents, releases, storage, audit):
+for r in (auth, holder, customers, employees, ingestion, subscriptions,
+          payments, reports, agents, releases, storage, audit):
     app.include_router(r.router)
 
 

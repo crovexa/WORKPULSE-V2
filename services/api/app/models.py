@@ -33,6 +33,7 @@ class Organization(Base):
     seat_limit: Mapped[int] = mapped_column(Integer, default=10)
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=_now)
     settings: Mapped[str] = mapped_column(Text, default="{}")
+    address: Mapped[str] = mapped_column(Text, default="")
 
     users: Mapped[list["User"]] = relationship(back_populates="organization")
     employees: Mapped[list["Employee"]] = relationship(back_populates="organization")
@@ -147,6 +148,12 @@ class Payment(Base):
     plan: Mapped[str] = mapped_column(String(30), default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime, default=_now)
     verified_at: Mapped[dt.datetime | None] = mapped_column(DateTime, nullable=True)
+    # billing snapshot captured at purchase time (for the receipt/bill)
+    billing_name: Mapped[str] = mapped_column(String(200), default="")
+    billing_company: Mapped[str] = mapped_column(String(200), default="")
+    billing_address: Mapped[str] = mapped_column(Text, default="")
+    billing_email: Mapped[str] = mapped_column(String(255), default="")
+    months: Mapped[int] = mapped_column(Integer, default=0)
 
 
 class AgentRelease(Base):

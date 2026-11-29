@@ -127,12 +127,20 @@ def verify_txn(body: dict, db: Session = Depends(get_db)):
     after the transaction id is recorded and confirmed. This endpoint records the
     txn id against the latest pending order of the organization and, when
     `confirm` is true (holder/admin action), activates exactly once.
+
+    Accepts an optional billing snapshot (name, company, address, email, months)
+    which is stored on the payment and printed on the receipt/bill.
     """
     txn = str(body.get("txn_id", "")).strip()[:120]
     org_id = body.get("organization_id")
     confirm = bool(body.get("confirm", False))
     if not txn:
         raise HTTPException(status_code=400, detail="txn_id required")
+
+    b_name = str(body.get("billing_name", "")).strip()[:200]
+    b_company = str(body.get("billing_company", "")).strip()[:200]
+    b_address = str(body.get("billing_address", "")).strip()[:1000]
+    b_email = str(body.get("billing_email", "")).strip().lower()[:255]
 
     # find the most recent pending payment (optionally scoped to an org)
     q = db.query(Payment).filter(Payment.status == "pending")
@@ -158,6 +166,24 @@ def verify_txn(body: dict, db: Session = Depends(get_db)):
         db.add(pay)
         db.flush()
 
+    # attach billing snapshot + months to this payment
+    months = body.get("months")
+    if months in (None, ""):
+        months = 12 if (pay.plan == "annual") else 1
+    pay.billing_name = b_name or pay.billing_name
+    pay.billing_company = b_company or pay.billing_company
+    pay.billing_address = b_address or pay.billing_address
+    pay.billing_email = b_email or pay.billing_email
+    pay.months = int(months or 1)
+    # mirror onto the organization so future bills/renewals have the details
+    org = db.get(Organization, pay.organization_id)
+    if org:
+        if b_company:
+            org.name = b_company
+        if b_address:
+            org.address = b_address
+        db.add(org)
+
     pay.reference = txn                              # store the UTR/transaction id
     if confirm:
         if pay.status == "paid":
@@ -172,8 +198,11 @@ def verify_txn(body: dict, db: Session = Depends(get_db)):
         return {
             "ok": True, "activated": True, "payment_id": pay.payment_id,
             "amount": pay.amount, "currency": pay.currency, "txn_id": txn,
-            "plan": sub.plan, "seats": sub.seats,
-            "expiry": sub.end.isoformat(), "entitlement_id": sub.entitlement_id,
+            "plan": sub.plan, "seats": sub.seats, "months": pay.months,
+            "billing_name": pay.billing_name, "billing_company": pay.billing_company,
+            "billing_address": pay.billing_address, "billing_email": pay.billing_email,
+            "start": sub.start.isoformat(), "expiry": sub.end.isoformat(),
+            "entitlement_id": sub.entitlement_id,
         }
     db.add(pay)
     db.commit()
@@ -272,32 +301,96 @@ def bill(payment_id: int, db: Session = Depends(get_db)):
     from fastapi.responses import StreamingResponse
     from reportlab.lib.pagesizes import A4
     from reportlab.pdfgen import canvas
+    from ..models import Subscription
 
     pay = db.get(Payment, payment_id)
     if not pay or pay.status != "paid":
         raise HTTPException(status_code=404, detail="paid bill not found")
     org = db.get(Organization, pay.organization_id)
+
+    # billing snapshot (fallback to org / payment fields for older records)
+    name = pay.billing_name or (org.name if org else "")
+    company = pay.billing_company or (org.name if org else "")
+    address = pay.billing_address or (org.address if org else "")
+    email = pay.billing_email or ""
+    months = pay.months or (12 if pay.plan == "annual" else 1)
+
+    # subscription dates for this org (latest = the one this payment activated)
+    sub = (db.query(Subscription)
+           .filter(Subscription.organization_id == pay.organization_id)
+           .order_by(Subscription.subscription_id.desc()).first())
+    start = sub.start if sub else pay.verified_at
+    expiry = sub.end if sub else None
+
+    def d(x):
+        if not x:
+            return "—"
+        return x.strftime("%d %b %Y")
+
     buf = io.BytesIO()
     c = canvas.Canvas(buf, pagesize=A4)
-    c.setFont("Helvetica-Bold", 18)
-    c.drawString(50, 790, "WorkPulse - Payment Receipt")
+    W = A4[0]
+
+    # header band
+    c.setFillColorRGB(0.06, 0.09, 0.16)
+    c.rect(0, 770, W, 72, fill=1, stroke=0)
+    c.setFillColorRGB(1, 1, 1)
+    c.setFont("Helvetica-Bold", 20)
+    c.drawString(50, 800, "WorkPulse")
     c.setFont("Helvetica", 11)
-    lines = [
-        f"Bill ID     : WP-BILL-{pay.payment_id}",
-        f"Organization: {org.name if org else pay.organization_id}",
-        f"Plan        : {pay.plan}",
-        f"Seats       : {pay.seats}",
-        f"Amount      : {pay.currency} {pay.amount}",
-        f"Provider    : {pay.provider}",
-        f"Reference   : {pay.reference}",
-        f"Paid at     : {pay.verified_at}",
-    ]
-    y = 750
-    for ln in lines:
-        c.drawString(50, y, ln)
-        y -= 20
+    c.drawRightString(W - 50, 800, "PAYMENT RECEIPT")
+    c.setFillColorRGB(0, 0, 0)
+
+    c.setFont("Helvetica-Bold", 13)
+    c.drawString(50, 735, f"Bill ID: WP-BILL-{pay.payment_id}")
+    c.setFont("Helvetica", 11)
+
+    y = 705
+    row_gap = 22
+
+    def row(label, value):
+        nonlocal y
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(50, y, f"{label}:")
+        c.setFont("Helvetica", 11)
+        # wrap long values (e.g. address) across lines
+        words = str(value).split()
+        line = ""
+        first = True
+        for w in words:
+            if c.stringWidth((line + " " + w).strip(), "Helvetica", 11) > W - 240:
+                c.drawString(190, y, line)
+                y -= 16
+                line = w
+            else:
+                line = (line + " " + w).strip()
+        c.drawString(190, y, line)
+        y -= row_gap
+
+    row("Name", name or "—")
+    row("Company", company or "—")
+    if address:
+        row("Address", address)
+    row("Email", email or "—")
+    row("Transaction No", pay.reference or pay.order_id or "—")
+    y -= 4
+    c.setStrokeColorRGB(0.8, 0.8, 0.8)
+    c.line(50, y, W - 50, y)
+    y -= 24
+    row("Plan", f"{pay.plan}  ({pay.seats} seat(s))")
+    row("Amount Paid", f"{pay.currency} {pay.amount:,.2f}")
+    row("Duration", f"{months} month(s)")
+    row("Start Date", d(start))
+    row("Expiry Date", d(expiry))
+    row("Paid At", d(pay.verified_at))
+
+    y -= 10
     c.setFont("Helvetica-Bold", 12)
-    c.drawString(50, y - 20, "Thank you for choosing WorkPulse.")
+    c.drawString(50, y, "Thank you for choosing WorkPulse.")
+    c.setFont("Helvetica", 9)
+    c.setFillColorRGB(0.4, 0.4, 0.4)
+    c.drawString(50, y - 18,
+                 "This is a computer-generated receipt and is valid without a seal.")
     c.save()
     buf.seek(0)
     return StreamingResponse(buf, media_type="application/pdf",
