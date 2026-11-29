@@ -1,6 +1,6 @@
 import { FormEvent, useEffect, useState } from "react";
 import { api } from "../api";
-import { Badge, Card, DataTable, Spinner } from "../ui";
+import { Badge, Card, DataTable, Spinner, ErrorState } from "../ui";
 
 interface Admin {
   user_id: number;
@@ -20,8 +20,10 @@ export default function Admins() {
   const [password, setPassword] = useState("");
   const [orgName, setOrgName] = useState("");
 
-  const load = () =>
-    api<Admin[]>("/api/holder/admins").then(setRows).catch((e) => setErr(e.message));
+  const load = () => {
+    setErr("");
+    return api<Admin[]>("/api/holder/admins").then(setRows).catch((e) => setErr(e.message));
+  };
   useEffect(() => {
     load();
   }, []);
@@ -59,7 +61,7 @@ export default function Admins() {
     }
   };
 
-  if (err) return <div className="text-red-400 mb-4">{err}</div>;
+  if (err && !rows) return <ErrorState message={err} onRetry={load} />;
   if (!rows) return <Spinner />;
 
   return (

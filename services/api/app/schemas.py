@@ -56,7 +56,7 @@ class OrgStatusIn(BaseModel):
 
 class AdminOut(BaseModel):
     user_id: int
-    organization_id: int
+    organization_id: int | None = None
     email: str
     name: str
     phone: str

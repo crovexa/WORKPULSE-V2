@@ -89,13 +89,31 @@ export async function api<T = any>(
     return (await res.blob()) as any;
   };
 
+  // Ride out a Render free-tier cold start: retry network failures a few times
+  // with backoff before surfacing the error. Only for idempotent GETs.
+  const fetchWithRetry = async (): Promise<T> => {
+    const delays = [1500, 3000, 6000, 12000];
+    let lastErr: unknown;
+    for (let attempt = 0; attempt <= delays.length; attempt++) {
+      try {
+        return await doFetch();
+      } catch (e) {
+        lastErr = e;
+        const isNetwork = (e as Error)?.message?.startsWith("Cannot reach");
+        if (!isNetwork || attempt === delays.length) throw e;
+        await new Promise((r) => setTimeout(r, delays[attempt]));
+      }
+    }
+    throw lastErr;
+  };
+
   if (!cacheable) return doFetch();
 
   const cached = readCache(path);
   const fresh = cached && Date.now() - cached.t < DEFAULT_TTL;
   if (fresh) return cached!.data as T;
 
-  const refresh = doFetch()
+  const refresh = fetchWithRetry()
     .then((d) => {
       writeCache(path, d);
       return d;
