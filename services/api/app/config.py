@@ -48,7 +48,7 @@ class Settings(BaseSettings):
     r2_bucket: str = ""
 
     # --- CORS ---
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5173,https://workpulse-holder.crovexa26.workers.dev"
 
 
 @lru_cache
