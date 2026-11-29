@@ -43,3 +43,7 @@ work-V1/hr-monitor/mobile/app/build/
 work-V1/hr-monitor/mobile/build/
 # TS build cache
 *.tsbuildinfo
+
+# local bot launchers (contain secret tokens)
+services/telegram-bot/run_purchase.bat
+services/telegram-bot/run_holder.bat
