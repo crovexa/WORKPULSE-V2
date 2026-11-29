@@ -29,6 +29,9 @@ Thumbs.db
 storage/
 *.log
 
+# V1 reference (kept locally, never deployed - was a gitlink that broke clones)
+work-V1/
+
 # V1 heavy / generated (regenerable - do not commit)
 work-V1/android-build/
 work-V1/hr-monitor/build/
