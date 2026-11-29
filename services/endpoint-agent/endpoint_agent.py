@@ -27,7 +27,7 @@ import time
 import urllib.request
 import uuid
 
-API_BASE = os.environ.get("API_BASE", "http://127.0.0.1:8000").rstrip("/")
+API_BASE = os.environ.get("API_BASE", "https://workpulse-api-4ac4.onrender.com").rstrip("/")
 ORG_ID = int(os.environ.get("WP_ORG_ID", "1"))
 INTERVAL = max(2, int(os.environ.get("WP_INTERVAL", "10")))
 HEARTBEAT = max(5, int(os.environ.get("WP_HEARTBEAT", "30")))

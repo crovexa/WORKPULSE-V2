@@ -64,7 +64,7 @@ def app_dir() -> str:
 
 CONFIG_PATH = os.path.join(app_dir(), "hr_console_config.json")
 DEFAULT_CFG = {
-    "api_base": os.environ.get("WP_API_BASE", "http://127.0.0.1:8000"),
+    "api_base": os.environ.get("WP_API_BASE", "https://workpulse-api-4ac4.onrender.com"),
     "email": os.environ.get("WP_HR_EMAIL", "hr@demo.com"),
     "password": os.environ.get("WP_HR_PASSWORD", "Hr@123"),
     "token": "",

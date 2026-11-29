@@ -18,7 +18,7 @@ import time
 import urllib.request
 import json
 
-API_BASE = os.environ.get("API_BASE", "http://127.0.0.1:8000").rstrip("/")
+API_BASE = os.environ.get("API_BASE", "https://workpulse-api-4ac4.onrender.com").rstrip("/")
 INTERVAL = int(os.environ.get("HEAD_AGENT_INTERVAL", "30"))
 TOKEN = os.environ.get("HEAD_AGENT_TOKEN", "")
 
