@@ -29,10 +29,15 @@ class Settings(BaseSettings):
     mfa_issuer: str = "WorkPulse"
 
     # --- integrations (provided later by the owner) ---
-    payment_provider: str = "stub"          # stub | razorpay | stripe | custom
+    payment_provider: str = "stub"          # stub | razorpay | stripe | custom | workpulse
     payment_webhook_secret: str = ""
     telegram_bot_token: str = ""
     telegram_admin_ids: str = ""            # comma separated
+
+    # --- WorkPulse Pay (our own self-hosted UPI gateway) ---
+    gateway_base_url: str = "http://127.0.0.1:6200"
+    gateway_api_key: str = "change-me-api-key"
+    gateway_webhook_secret: str = "change-me-webhook-secret"
 
     # --- storage ---
     storage_backend: str = "local"          # local | r2

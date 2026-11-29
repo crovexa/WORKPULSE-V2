@@ -8,6 +8,10 @@ venv/
 *.sqlite
 services/api/.env
 services/hr-console/hr_console_config.json
+services/payment-gateway/gateway.db
+services/payment-gateway/gateway.db-shm
+services/payment-gateway/gateway.db-wal
+services/payment-gateway/.env
 
 # Node
 node_modules/

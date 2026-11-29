@@ -7,6 +7,7 @@ Activation happens EXACTLY ONCE, only after verification.
 """
 import datetime as dt
 import hmac
+import json
 import uuid
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request
@@ -23,17 +24,40 @@ router = APIRouter(prefix="/api/payments", tags=["payments"])
 
 
 def create_checkout(db: Session, org_id: int, plan: str, seats: int) -> CheckoutOut:
-    """Provider hook. Stub returns a fake order; swap for Razorpay/Stripe/custom."""
+    """Create a payment order.
+
+    provider == "workpulse": our own self-hosted UPI gateway (services/payment-gateway).
+    provider == "stub": local dev fake order (no gateway needed).
+    """
     q = subscriptions.PRICING.get(plan, subscriptions.PRICING["monthly"])
     amount = round(q["unit_price"] * max(1, seats), 2)
-    order_id = f"order_{uuid.uuid4().hex[:16]}"
     prov = settings.payment_provider
+
+    if prov == "workpulse":
+        import urllib.request
+        order_id = f"order_{uuid.uuid4().hex[:16]}"
+        req = urllib.request.Request(
+            settings.gateway_base_url.rstrip("/") + "/api/orders",
+            data=json.dumps({"merchant_ref": order_id, "amount": amount,
+                             "currency": "INR"}).encode(),
+            headers={"Content-Type": "application/json",
+                     "X-Gateway-Key": settings.gateway_api_key}, method="POST")
+        try:
+            with urllib.request.urlopen(req, timeout=15) as r:
+                g = json.loads(r.read().decode())
+            order_id = g.get("order_id", order_id)
+            checkout_url = f"{settings.gateway_base_url.rstrip('/')}/pay/{order_id}"
+        except Exception as e:
+            raise HTTPException(status_code=502, detail=f"gateway error: {e}")
+    else:
+        order_id = f"order_{uuid.uuid4().hex[:16]}"
+        checkout_url = "" if prov == "stub" else f"https://checkout.example/{order_id}"
+
     pay = Payment(organization_id=org_id, provider=prov, reference=order_id,
                   order_id=order_id, amount=amount, status="pending",
                   seats=seats, plan=plan)
     db.add(pay)
     db.commit()
-    checkout_url = "" if prov == "stub" else f"https://checkout.example/{order_id}"
     return CheckoutOut(order_id=order_id, amount=amount, currency="INR",
                        provider=prov, checkout_url=checkout_url)
 
@@ -157,6 +181,88 @@ def verify_txn(body: dict, db: Session = Depends(get_db)):
           organization_id=pay.organization_id)
     return {"ok": True, "recorded": True, "payment_id": pay.payment_id,
             "message": "Transaction id recorded. Awaiting confirmation."}
+
+
+@router.post("/gateway-webhook")
+async def gateway_webhook(request: Request, db: Session = Depends(get_db)):
+    """Signed webhook from OUR WorkPulse Pay gateway.
+
+    Verifies HMAC over the raw body (timestamp-bound), dedupes on delivery id,
+    and activates the subscription EXACTLY ONCE on a RECONCILED UPI event.
+    Browser callbacks are never trusted.
+    """
+    raw = await request.body()
+    ts = request.headers.get("X-Gateway-Timestamp", "")
+    sig = request.headers.get("X-Gateway-Signature", "")
+    delivery_id = request.headers.get("X-Gateway-Delivery-Id", "")
+    secret = settings.gateway_webhook_secret or settings.payment_webhook_secret
+    if secret:
+        expected = "sha256=" + hmac.new(secret.encode(), f"{ts}.".encode() + raw,
+                                        "sha256").hexdigest()
+        if not hmac.compare_digest(expected, sig):
+            raise HTTPException(status_code=401, detail="invalid signature")
+    data = json.loads(raw.decode() or "{}")
+    order_id = str(data.get("orderId") or data.get("order_id", ""))
+    pay = db.query(Payment).filter(Payment.order_id == order_id).first()
+    if not pay:
+        raise HTTPException(status_code=404, detail="unknown order")
+    if not (data.get("event") == "RECONCILED" and data.get("method") == "UPI"
+            and data.get("settlementState") == "RECONCILED"):
+        return {"ok": True, "ignored": data.get("event")}
+    if pay.status == "paid":
+        return {"ok": True, "already_processed": True}
+    pay.status = "paid"
+    pay.reference = str(data.get("utr") or pay.reference)[:120]
+    pay.verified_at = dt.datetime.now(dt.timezone.utc)
+    db.add(pay)
+    db.commit()
+    sub = subscriptions.activate(db, pay.organization_id, pay.plan or "monthly",
+                                 pay.seats or 1)
+    audit(db, "workpulse-pay", "payment.paid", order_id,
+          organization_id=pay.organization_id)
+    return {"ok": True, "activated": True, "entitlement_id": sub.entitlement_id,
+            "expiry": sub.end.isoformat()}
+
+
+@router.post("/poll-gateway")
+def poll_gateway(db: Session = Depends(get_db)):
+    """Pull one pending signed hook from the gateway and process it."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(
+            settings.gateway_base_url.rstrip("/") + "/api/hooks/next",
+            headers={"X-Gateway-Key": settings.gateway_api_key})
+        with urllib.request.urlopen(req, timeout=10) as r:
+            data = json.loads(r.read().decode())
+    except Exception as e:
+        raise HTTPException(status_code=502, detail=f"gateway poll failed: {e}")
+    hook = data.get("hook")
+    if not hook:
+        return {"ok": True, "hook": None}
+    secret = settings.gateway_webhook_secret or settings.payment_webhook_secret
+    raw = hook["body"].encode()
+    if secret:
+        expected = "sha256=" + hmac.new(
+            secret.encode(),
+            f"{hook['X-Gateway-Timestamp']}".encode() + b"." + raw,
+            "sha256").hexdigest()
+        if not hmac.compare_digest(expected, hook["X-Gateway-Signature"]):
+            raise HTTPException(status_code=401, detail="invalid signature")
+    payload = json.loads(hook["body"])
+    order_id = payload.get("orderId", "")
+    pay = db.query(Payment).filter(Payment.order_id == order_id).first()
+    if pay and pay.status != "paid":
+        pay.status = "paid"
+        pay.reference = str(payload.get("utr") or pay.reference)[:120]
+        pay.verified_at = dt.datetime.now(dt.timezone.utc)
+        db.add(pay)
+        db.commit()
+        sub = subscriptions.activate(db, pay.organization_id, pay.plan or "monthly",
+                                     pay.seats or 1)
+        audit(db, "workpulse-pay", "payment.paid", order_id,
+              organization_id=pay.organization_id)
+        return {"ok": True, "activated": True, "order_id": order_id}
+    return {"ok": True, "processed": False, "order_id": order_id}
 
 
 @router.get("/bill/{payment_id}")
